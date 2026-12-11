@@ -1,0 +1,2131 @@
+{
+  "info": {
+    "name": "BlueMoon Sprint 1 – kiểm thử API US-001…006",
+    "description": "Chạy tuần tự trên CSDL vừa nạp schema_sprint1.sql + seed_sprint1.sql. Mật khẩu là mật khẩu demo của seed, không phải bí mật thật.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "matKhauDemo",
+      "value": "BlueMoon@2026"
+    },
+    {
+      "key": "matKhauMoi",
+      "value": "BlueMoon@2026-moi"
+    },
+    {
+      "key": "tdnMoi",
+      "value": ""
+    },
+    {
+      "key": "maCanHoMoi",
+      "value": ""
+    },
+    {
+      "key": "maHoMoi",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "S-01 Đăng nhập admin",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/dang-nhap",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "dang-nhap"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tenDangNhap\": \"admin\", \"matKhau\": \"{{matKhauDemo}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('tkAdmin', pm.response.json().token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "S-02 Đăng nhập bqt01",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/dang-nhap",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "dang-nhap"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tenDangNhap\": \"bqt01\", \"matKhau\": \"{{matKhauDemo}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('tkBqt', pm.response.json().token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "S-03 Đăng nhập xem01",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/dang-nhap",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "dang-nhap"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tenDangNhap\": \"xem01\", \"matKhau\": \"{{matKhauDemo}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('tkXem', pm.response.json().token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-001A Đăng ký tài khoản mới -> Chờ duyệt",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/tai-khoan/dang-ky",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tai-khoan",
+            "dang-ky"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tenDangNhap\": \"{{tdnMoi}}\", \"hoTen\": \"Người dùng E2E\", \"soDienThoai\": \"0912345678\", \"email\": \"e2e@example.com\", \"matKhau\": \"{{matKhauDemo}}\", \"xacNhanMatKhau\": \"{{matKhauDemo}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.test('CHO_DUYET', () => pm.expect(pm.response.json().trangThai).to.eql('CHO_DUYET'));pm.collectionVariables.set('idMoi', pm.response.json().id);"
+            ],
+            "type": "text/javascript"
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "if(!pm.collectionVariables.get('tdnMoi')) pm.collectionVariables.set('tdnMoi','e2e'+Date.now()%1000000);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-001B Trùng tên đăng nhập -> 409",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/tai-khoan/dang-ky",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tai-khoan",
+            "dang-ky"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tenDangNhap\": \"admin\", \"hoTen\": \"X\", \"matKhau\": \"{{matKhauDemo}}\", \"xacNhanMatKhau\": \"{{matKhauDemo}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+              "pm.test('ma_loi = TEN_DANG_NHAP_DA_TON_TAI', () => pm.expect(pm.response.json().ma_loi).to.eql('TEN_DANG_NHAP_DA_TON_TAI'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-001E Tự gửi vaiTro khi đăng ký -> 400",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/tai-khoan/dang-ky",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tai-khoan",
+            "dang-ky"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tenDangNhap\": \"hacker01\", \"hoTen\": \"X\", \"matKhau\": \"{{matKhauDemo}}\", \"xacNhanMatKhau\": \"{{matKhauDemo}}\", \"vaiTro\": \"QUAN_TRI\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('ma_loi = TRUONG_KHONG_DUOC_PHEP', () => pm.expect(pm.response.json().ma_loi).to.eql('TRUONG_KHONG_DUOC_PHEP'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-001D Tài khoản chờ duyệt đăng nhập -> 403",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/dang-nhap",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "dang-nhap"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tenDangNhap\": \"{{tdnMoi}}\", \"matKhau\": \"{{matKhauDemo}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "pm.test('ma_loi = TAI_KHOAN_CHO_DUYET', () => pm.expect(pm.response.json().ma_loi).to.eql('TAI_KHOAN_CHO_DUYET'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-001 bqt01 (không phải Quản trị) duyệt -> 403",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkBqt}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/tai-khoan/{{idMoi}}/duyet",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tai-khoan",
+            "{{idMoi}}",
+            "duyet"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"vaiTro\": \"THANH_VIEN_BQT\", \"danhSachQuyen\": [\"HO_DAN_XEM\"]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "pm.test('ma_loi = KHONG_CO_QUYEN', () => pm.expect(pm.response.json().ma_loi).to.eql('KHONG_CO_QUYEN'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-001C Quản trị duyệt, cấp quyền HO_DAN_XEM",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkAdmin}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/tai-khoan/{{idMoi}}/duyet",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tai-khoan",
+            "{{idMoi}}",
+            "duyet"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"vaiTro\": \"THANH_VIEN_BQT\", \"danhSachQuyen\": [\"HO_DAN_XEM\"]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('HOAT_DONG', () => pm.expect(pm.response.json().trangThai).to.eql('HOAT_DONG'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-001F Đăng nhập tài khoản bị từ chối -> 403",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/dang-nhap",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "dang-nhap"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tenDangNhap\": \"tuchoi01\", \"matKhau\": \"{{matKhauDemo}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "pm.test('ma_loi = TAI_KHOAN_BI_TU_CHOI', () => pm.expect(pm.response.json().ma_loi).to.eql('TAI_KHOAN_BI_TU_CHOI'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-002A Tài khoản vừa duyệt đăng nhập",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/dang-nhap",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "dang-nhap"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tenDangNhap\": \"{{tdnMoi}}\", \"matKhau\": \"{{matKhauDemo}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('có token', () => pm.expect(pm.response.json().token).to.be.a('string'));pm.collectionVariables.set('tkMoi', pm.response.json().token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-002B Sai mật khẩu -> 401 thông báo chung",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/dang-nhap",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "dang-nhap"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tenDangNhap\": \"admin\", \"matKhau\": \"sai-mat-khau-123\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "pm.test('ma_loi = SAI_THONG_TIN_DANG_NHAP', () => pm.expect(pm.response.json().ma_loi).to.eql('SAI_THONG_TIN_DANG_NHAP'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-002B Tên không tồn tại -> 401 cùng thông báo",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/dang-nhap",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "dang-nhap"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tenDangNhap\": \"khongtontai\", \"matKhau\": \"sai-mat-khau-123\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "pm.test('ma_loi = SAI_THONG_TIN_DANG_NHAP', () => pm.expect(pm.response.json().ma_loi).to.eql('SAI_THONG_TIN_DANG_NHAP'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "QD-04 Tài khoản bị khóa -> 403",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/dang-nhap",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "dang-nhap"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tenDangNhap\": \"khoa01\", \"matKhau\": \"{{matKhauDemo}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "pm.test('ma_loi = TAI_KHOAN_BI_KHOA', () => pm.expect(pm.response.json().ma_loi).to.eql('TAI_KHOAN_BI_KHOA'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Không token gọi API -> 401",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/ho-dan",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ho-dan"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "pm.test('ma_loi = CHUA_DANG_NHAP', () => pm.expect(pm.response.json().ma_loi).to.eql('CHUA_DANG_NHAP'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Token giả -> 401",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkGia}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/ho-dan",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ho-dan"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "pm.test('ma_loi = TOKEN_KHONG_HOP_LE', () => pm.expect(pm.response.json().ma_loi).to.eql('TOKEN_KHONG_HOP_LE'));"
+            ],
+            "type": "text/javascript"
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set('tkGia', pm.collectionVariables.get('tkAdmin').slice(0,-4)+'abcd');"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-004A Xem hồ sơ của mình",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkMoi}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/tai-khoan/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tai-khoan",
+            "me"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('đúng người', () => pm.expect(pm.response.json().tenDangNhap).to.eql(pm.collectionVariables.get('tdnMoi')));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-004A Sửa hồ sơ hợp lệ",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkMoi}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/tai-khoan/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tai-khoan",
+            "me"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"hoTen\": \"Người dùng E2E (sửa)\", \"soDienThoai\": \"0987654321\", \"email\": \"e2e.sua@example.com\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('đã lưu', () => pm.expect(pm.response.json().hoTen).to.eql('Người dùng E2E (sửa)'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-004B SĐT/email sai định dạng -> 400",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkMoi}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/tai-khoan/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tai-khoan",
+            "me"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"hoTen\": \"A\", \"soDienThoai\": \"12345\", \"email\": \"khong-phai-email\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('ma_loi = DU_LIEU_KHONG_HOP_LE', () => pm.expect(pm.response.json().ma_loi).to.eql('DU_LIEU_KHONG_HOP_LE'));pm.test('lỗi theo trường', () => pm.expect(pm.response.json().loi_truong).to.have.property('soDienThoai'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-004C Tự sửa vai trò qua hồ sơ -> 400",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkMoi}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/tai-khoan/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tai-khoan",
+            "me"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"hoTen\": \"A\", \"vaiTro\": \"QUAN_TRI\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('ma_loi = TRUONG_KHONG_DUOC_PHEP', () => pm.expect(pm.response.json().ma_loi).to.eql('TRUONG_KHONG_DUOC_PHEP'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-005A Có quyền HO_DAN_XEM xem danh sách hộ",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkMoi}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/ho-dan?page=0&size=5",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ho-dan"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "5"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('có phân trang', () => pm.expect(pm.response.json().tongSo).to.be.above(0));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-005C Thiếu quyền HO_DAN_SUA tạo hộ -> 403",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkMoi}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/ho-dan",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ho-dan"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"maHo\": \"HD999\", \"tenChuHo\": \"X\", \"canHoId\": 1, \"ngayBatDau\": \"2026-12-01\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "pm.test('ma_loi = KHONG_CO_QUYEN', () => pm.expect(pm.response.json().ma_loi).to.eql('KHONG_CO_QUYEN'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-005C Thành viên BQT gọi API quản trị -> 403",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkBqt}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/tai-khoan",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tai-khoan"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "pm.test('ma_loi = KHONG_CO_QUYEN', () => pm.expect(pm.response.json().ma_loi).to.eql('KHONG_CO_QUYEN'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-005A Quản trị thêm quyền HO_DAN_SUA (đổi quyền)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkAdmin}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/tai-khoan/{{idMoi}}/vai-tro",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tai-khoan",
+            "{{idMoi}}",
+            "vai-tro"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"vaiTro\": \"THANH_VIEN_BQT\", \"danhSachQuyen\": [\"HO_DAN_XEM\", \"HO_DAN_SUA\"]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "QD-04 Token cũ sau đổi quyền -> 401",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkMoi}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/tai-khoan/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tai-khoan",
+            "me"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "pm.test('ma_loi = PHIEN_HET_HAN', () => pm.expect(pm.response.json().ma_loi).to.eql('PHIEN_HET_HAN'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-005A Đăng nhập lại nhận quyền mới",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/dang-nhap",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "dang-nhap"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tenDangNhap\": \"{{tdnMoi}}\", \"matKhau\": \"{{matKhauDemo}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('tkMoi', pm.response.json().token);pm.test('có HO_DAN_SUA', () => pm.expect(pm.response.json().nguoiDung.danhSachQuyen).to.include('HO_DAN_SUA'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Quản trị không tự đổi vai trò của mình -> 409",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkAdmin}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/tai-khoan/1/vai-tro",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tai-khoan",
+            "1",
+            "vai-tro"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"vaiTro\": \"THANH_VIEN_BQT\", \"danhSachQuyen\": [\"HO_DAN_XEM\"]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+              "pm.test('ma_loi = KHONG_TU_DOI_QUYEN', () => pm.expect(pm.response.json().ma_loi).to.eql('KHONG_TU_DOI_QUYEN'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-006 Tìm căn hộ trống B-301",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkBqt}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/can-ho?tuKhoa=B-301&conTrong=true",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "can-ho"
+          ],
+          "query": [
+            {
+              "key": "tuKhoa",
+              "value": "B-301"
+            },
+            {
+              "key": "conTrong",
+              "value": "true"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('idB301', pm.response.json().items[0].id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-006A Thêm hộ dân mới",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkMoi}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/ho-dan",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ho-dan"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"maHo\": \"{{maHoMoi}}\", \"tenChuHo\": \"Chủ hộ E2E\", \"soDienThoai\": \"0901234567\", \"canHoId\": \"{{idB301}}\", \"ngayBatDau\": \"2026-12-01\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('idHo', pm.response.json().id);"
+            ],
+            "type": "text/javascript"
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "if(!pm.collectionVariables.get('maHoMoi')) pm.collectionVariables.set('maHoMoi','E'+(Date.now()%100000));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-006B Trùng mã hộ -> 409",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkBqt}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/ho-dan",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ho-dan"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"maHo\": \"HD001\", \"tenChuHo\": \"X\", \"canHoId\": \"{{idB301}}\", \"ngayBatDau\": \"2026-12-01\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+              "pm.test('ma_loi = MA_HO_DA_TON_TAI', () => pm.expect(pm.response.json().ma_loi).to.eql('MA_HO_DA_TON_TAI'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-006B Căn hộ đã có hộ -> 409",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkBqt}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/ho-dan",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ho-dan"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"maHo\": \"{{maHoMoi}}X\", \"tenChuHo\": \"X\", \"canHoId\": \"{{idB301}}\", \"ngayBatDau\": \"2026-12-01\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+              "pm.test('ma_loi = CAN_HO_DA_CO_HO', () => pm.expect(pm.response.json().ma_loi).to.eql('CAN_HO_DA_CO_HO'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-006 Thiếu trường bắt buộc -> 400",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkBqt}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/ho-dan",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ho-dan"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"maHo\": \"\", \"tenChuHo\": \"\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('ma_loi = DU_LIEU_KHONG_HOP_LE', () => pm.expect(pm.response.json().ma_loi).to.eql('DU_LIEU_KHONG_HOP_LE'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-006A Sửa thông tin hộ",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkBqt}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/ho-dan/{{idHo}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ho-dan",
+            "{{idHo}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tenChuHo\": \"Chủ hộ E2E (sửa)\", \"soDienThoai\": \"0901234568\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-006D Xóa vật lý hộ -> 409",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkAdmin}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/ho-dan/{{idHo}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ho-dan",
+            "{{idHo}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+              "pm.test('ma_loi = KHONG_XOA_VAT_LY', () => pm.expect(pm.response.json().ma_loi).to.eql('KHONG_XOA_VAT_LY'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-006D Ngừng hiệu lực hộ",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkBqt}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/ho-dan/{{idHo}}/ngung-hieu-luc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ho-dan",
+            "{{idHo}}",
+            "ngung-hieu-luc"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"ngayNgung\": \"2026-12-10\", \"lyDo\": \"Chuyển đi (E2E)\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('NGUNG', () => pm.expect(pm.response.json().trangThai).to.eql('NGUNG'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-006 Xem chi tiết hộ có nhật ký",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkXem}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/ho-dan/{{idHo}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ho-dan",
+            "{{idHo}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('có nhật ký', () => pm.expect(pm.response.json().nhatKy.length).to.be.at.least(3));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-006C Thêm căn hộ mới",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkBqt}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/can-ho",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "can-ho"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"maCanHo\": \"{{maCanHoMoi}}\", \"toaNha\": \"C\", \"tang\": 1, \"dienTich\": 70.5, \"ngayHieuLuc\": \"2026-12-01\", \"ghiChu\": \"E2E\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('idCanHo', pm.response.json().id);"
+            ],
+            "type": "text/javascript"
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "if(!pm.collectionVariables.get('maCanHoMoi')) pm.collectionVariables.set('maCanHoMoi','C-'+(Date.now()%100000));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-006C Diện tích 0 -> 400",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkBqt}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/can-ho/{{idCanHo}}/dien-tich",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "can-ho",
+            "{{idCanHo}}",
+            "dien-tich"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"dienTich\": 0, \"ngayHieuLuc\": \"2027-01-01\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('ma_loi = DU_LIEU_KHONG_HOP_LE', () => pm.expect(pm.response.json().ma_loi).to.eql('DU_LIEU_KHONG_HOP_LE'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-006C Cập nhật diện tích có hiệu lực mới",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkBqt}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/can-ho/{{idCanHo}}/dien-tich",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "can-ho",
+            "{{idCanHo}}",
+            "dien-tich"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"dienTich\": 72.25, \"ngayHieuLuc\": \"2027-01-01\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('lưu lịch sử 2 phiên bản', () => pm.expect(pm.response.json().lichSuDienTich.length).to.eql(2));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-006C Ngày hiệu lực không sau bản hiện tại -> 409",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkBqt}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/can-ho/{{idCanHo}}/dien-tich",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "can-ho",
+            "{{idCanHo}}",
+            "dien-tich"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"dienTich\": 80, \"ngayHieuLuc\": \"2026-12-15\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+              "pm.test('ma_loi = NGAY_HIEU_LUC_KHONG_HOP_LE', () => pm.expect(pm.response.json().ma_loi).to.eql('NGAY_HIEU_LUC_KHONG_HOP_LE'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phân trang size=101 -> 400",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkBqt}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/ho-dan?size=101",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ho-dan"
+          ],
+          "query": [
+            {
+              "key": "size",
+              "value": "101"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('ma_loi = DU_LIEU_KHONG_HOP_LE', () => pm.expect(pm.response.json().ma_loi).to.eql('DU_LIEU_KHONG_HOP_LE'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-003B Mật khẩu hiện tại sai -> 400",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkMoi}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/tai-khoan/me/mat-khau",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tai-khoan",
+            "me",
+            "mat-khau"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"matKhauHienTai\": \"khong-dung-12345\", \"matKhauMoi\": \"{{matKhauMoi}}\", \"xacNhanMatKhauMoi\": \"{{matKhauMoi}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('ma_loi = DU_LIEU_KHONG_HOP_LE', () => pm.expect(pm.response.json().ma_loi).to.eql('DU_LIEU_KHONG_HOP_LE'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-003C Mật khẩu mới quá ngắn -> 400",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkMoi}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/tai-khoan/me/mat-khau",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tai-khoan",
+            "me",
+            "mat-khau"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"matKhauHienTai\": \"{{matKhauDemo}}\", \"matKhauMoi\": \"ngan\", \"xacNhanMatKhauMoi\": \"ngan\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('ma_loi = DU_LIEU_KHONG_HOP_LE', () => pm.expect(pm.response.json().ma_loi).to.eql('DU_LIEU_KHONG_HOP_LE'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-003A Đổi mật khẩu thành công",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkMoi}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/tai-khoan/me/mat-khau",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tai-khoan",
+            "me",
+            "mat-khau"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"matKhauHienTai\": \"{{matKhauDemo}}\", \"matKhauMoi\": \"{{matKhauMoi}}\", \"xacNhanMatKhauMoi\": \"{{matKhauMoi}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-003A Token cũ sau đổi mật khẩu -> 401",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkMoi}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/tai-khoan/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tai-khoan",
+            "me"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "pm.test('ma_loi = PHIEN_HET_HAN', () => pm.expect(pm.response.json().ma_loi).to.eql('PHIEN_HET_HAN'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-003A Mật khẩu cũ không đăng nhập được",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/dang-nhap",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "dang-nhap"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tenDangNhap\": \"{{tdnMoi}}\", \"matKhau\": \"{{matKhauDemo}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-003A Đăng nhập bằng mật khẩu mới",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/dang-nhap",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "dang-nhap"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tenDangNhap\": \"{{tdnMoi}}\", \"matKhau\": \"{{matKhauMoi}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('tkMoi', pm.response.json().token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-002C Đăng xuất",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkMoi}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/dang-xuat",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "dang-xuat"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AC-002C Token sau đăng xuất -> 401",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tkMoi}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/tai-khoan/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tai-khoan",
+            "me"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "pm.test('ma_loi = PHIEN_HET_HAN', () => pm.expect(pm.response.json().ma_loi).to.eql('PHIEN_HET_HAN'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    }
+  ]
+}

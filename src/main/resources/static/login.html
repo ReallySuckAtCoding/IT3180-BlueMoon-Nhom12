@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+  <link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đăng nhập – BlueMoon</title>
+<link rel="stylesheet" href="css/layout.css">
+</head>
+<body class="trang-don">
+<main class="hop-don" aria-labelledby="tieu-de">
+  <div class="logo-don"><span class="bieu-tuong">🌙</span>BlueMoon</div>
+  <h1 id="tieu-de">Đăng nhập</h1>
+  <p class="mo-ta">Hệ thống quản lý cư dân và thu phí chung cư (GUI-01).</p>
+  <div id="thong-bao-trang" class="thong-bao an" role="alert"></div>
+  <form id="form-dang-nhap" novalidate>
+    <div class="loi-chung thong-bao loi an" role="alert"></div>
+    <div class="truong">
+      <label for="tenDangNhap">Tên đăng nhập <span class="bat-buoc">*</span></label>
+      <input class="o-nhap" id="tenDangNhap" name="tenDangNhap" autocomplete="username" autocapitalize="none" required>
+      <div class="loi-truong" data-cho="tenDangNhap"></div>
+    </div>
+    <div class="truong">
+      <label for="matKhau">Mật khẩu <span class="bat-buoc">*</span></label>
+      <div class="o-mat-khau">
+        <input class="o-nhap" id="matKhau" name="matKhau" type="password" autocomplete="current-password" required>
+        <button type="button" aria-label="Hiện mật khẩu">Hiện</button>
+      </div>
+      <div class="loi-truong" data-cho="matKhau"></div>
+    </div>
+    <button class="nut nut-chinh" style="width:100%" type="submit" id="nut-dang-nhap">Đăng nhập</button>
+  </form>
+  <p style="margin-top:16px">Chưa có tài khoản? <a href="dang-ky.html">Gửi yêu cầu đăng ký</a></p>
+  <div class="khoi-demo">
+    <b>Tài khoản demo</b> (mật khẩu demo chung: <code>BlueMoon@2026</code>, chỉ dùng chạy thử):<br>
+    <button type="button" data-tk="admin">admin</button> – Quản trị ·
+    <button type="button" data-tk="bqt01">bqt01</button> – Thành viên BQT (xem + sửa hộ) ·
+    <button type="button" data-tk="xem01">xem01</button> – chỉ xem ·
+    <button type="button" data-tk="cho01">cho01</button> – Chờ duyệt ·
+    <button type="button" data-tk="tuchoi01">tuchoi01</button> – Từ chối ·
+    <button type="button" data-tk="khoa01">khoa01</button> – Bị khóa
+  </div>
+</main>
+<script src="js/common.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  const THONG_BAO_LY_DO = {
+    het_phien: ['loi', 'Phiên đã hết hạn. Vui lòng đăng nhập lại.'],
+    chua_dang_nhap: ['thong-tin', 'Vui lòng đăng nhập để tiếp tục.'],
+    da_dang_xuat: ['thanh-cong', 'Bạn đã đăng xuất.'],
+    doi_mat_khau: ['thanh-cong', 'Đã đổi mật khẩu. Vui lòng đăng nhập lại.'],
+  };
+  const lyDo = new URLSearchParams(location.search).get('ly_do');
+  if (THONG_BAO_LY_DO[lyDo]) {
+    const tb = document.getElementById('thong-bao-trang');
+    tb.className = 'thong-bao ' + THONG_BAO_LY_DO[lyDo][0];
+    tb.textContent = THONG_BAO_LY_DO[lyDo][1];
+  }
+  if (AUTH.daDangNhap() && !lyDo) location.replace('trang-chu.html');
+  ganNutHienMatKhau();
+  document.querySelectorAll('[data-tk]').forEach(b => b.addEventListener('click', () => {
+    document.getElementById('tenDangNhap').value = b.dataset.tk;
+    document.getElementById('matKhau').focus();
+  }));
+
+  const form = document.getElementById('form-dang-nhap');
+  form.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const d = duLieuForm(form);
+    const loi = {};
+    if (!d.tenDangNhap.trim()) loi.tenDangNhap = 'Nhập tên đăng nhập.';
+    if (!d.matKhau) loi.matKhau = 'Nhập mật khẩu.';
+    if (Object.keys(loi).length) return hienLoiForm(form, { loiTruong: loi, message: '' });
+    await dangXuLy(document.getElementById('nut-dang-nhap'), 'Đang đăng nhập…', async () => {
+      try {
+        const kq = await goiApi('/auth/dang-nhap', { method: 'POST', body: d, khongChuyenTrang401: true });
+        AUTH.luuPhien(kq);
+        form.reset();
+        location.replace('trang-chu.html');
+      } catch (err) {
+        form.matKhau.value = '';
+        hienLoiForm(form, { loiTruong: {}, message: err.message });
+      }
+    });
+  });
+</script>
+</body>
+</html>

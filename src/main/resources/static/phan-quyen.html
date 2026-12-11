@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8">
+  <link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tài khoản và phân quyền – BlueMoon</title><link rel="stylesheet" href="css/layout.css"></head>
+<body>
+<main class="noi-dung">
+  <div class="tieu-de-trang"><div><h1>Tài khoản và phân quyền</h1>
+    <p>GUI-03 Duyệt yêu cầu đăng ký · GUI-06 Quản lý quyền · BM-US-001, BM-US-005</p></div></div>
+  <div class="tab" role="tablist">
+    <button type="button" role="tab" data-tab="CHO_DUYET" class="dang-mo">Chờ duyệt <span id="dem-cho"></span></button>
+    <button type="button" role="tab" data-tab="">Tất cả tài khoản</button>
+  </div>
+  <div class="luoi-tach">
+    <section>
+      <form class="thanh-loc" id="form-loc">
+        <div><label class="nhan-truong" for="tuKhoa">Tìm theo tên đăng nhập hoặc họ tên</label>
+          <input class="o-nhap" id="tuKhoa" name="tuKhoa" placeholder="vd. bqt01"></div>
+        <div id="o-loc-trang-thai" class="an"><label class="nhan-truong" for="trangThai">Trạng thái</label>
+          <select class="o-nhap" id="trangThai" name="trangThai">
+            <option value="">Tất cả</option><option value="CHO_DUYET">Chờ duyệt</option><option value="HOAT_DONG">Hoạt động</option>
+            <option value="KHOA">Bị khóa</option><option value="TU_CHOI">Từ chối</option></select></div>
+        <button class="nut nut-chinh" type="submit">Lọc</button>
+        <button class="nut nut-phu" type="reset">Đặt lại</button>
+      </form>
+      <div class="vung-bang"><table class="bang">
+        <thead><tr><th>Tên đăng nhập</th><th>Họ tên</th><th>Trạng thái</th><th>Vai trò</th><th>Ngày tạo</th></tr></thead>
+        <tbody id="than-bang"><tr><td colspan="5" class="trang-thai-bang">Đang tải…</td></tr></tbody>
+      </table></div>
+      <div class="phan-trang" id="phan-trang"></div>
+    </section>
+    <aside class="the" id="chi-tiet" aria-live="polite">
+      <h2>Chi tiết</h2><p class="goi-y">Chọn một tài khoản trong danh sách để xem và xử lý.</p>
+    </aside>
+  </div>
+</main>
+<script src="js/common.js"></script>
+<script src="js/auth.js"></script>
+<script>
+if (AUTH.batDauTrang('phan-quyen', 'QUAN_TRI', 'Hệ thống / <b>Tài khoản và phân quyền</b>')) {
+  let tab = 'CHO_DUYET', trang = 0, dsHienTai = [], dangChon = null, danhMuc = null;
+  const tbody = document.getElementById('than-bang');
+  const formLoc = document.getElementById('form-loc');
+
+  document.querySelectorAll('.tab button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.tab button').forEach(x => x.classList.toggle('dang-mo', x === b));
+    tab = b.dataset.tab;
+    document.getElementById('o-loc-trang-thai').classList.toggle('an', tab === 'CHO_DUYET');
+    formLoc.reset(); dangChon = null; veChiTiet(); taiDanhSach(0);
+  }));
+  formLoc.addEventListener('submit', ev => { ev.preventDefault(); taiDanhSach(0); });
+  formLoc.addEventListener('reset', () => setTimeout(() => taiDanhSach(0), 0));
+
+  async function taiDanhSach(p) {
+    trang = p;
+    const tt = tab === 'CHO_DUYET' ? 'CHO_DUYET' : formLoc.trangThai.value;
+    const q = new URLSearchParams({ page: p, size: 10 });
+    if (tt) q.set('trangThai', tt);
+    if (formLoc.tuKhoa.value.trim()) q.set('tuKhoa', formLoc.tuKhoa.value.trim());
+    tbody.innerHTML = '<tr><td colspan="5" class="trang-thai-bang">Đang tải…</td></tr>';
+    try {
+      const kq = await goiApi('/tai-khoan?' + q);
+      dsHienTai = kq.items;
+      if (tab === 'CHO_DUYET') document.getElementById('dem-cho').textContent = `(${kq.tongSo})`;
+      tbody.innerHTML = kq.items.length ? kq.items.map(t => `
+        <tr class="chon-duoc${dangChon && dangChon.id === t.id ? ' dang-chon' : ''}" data-id="${t.id}" tabindex="0">
+          <td><b>${e(t.tenDangNhap)}</b></td><td>${e(t.hoTen)}</td><td>${nhanTrangThai(t.trangThai)}</td>
+          <td>${e(t.tenVaiTro || '—')}</td><td>${ngay(t.ngayTao)}</td></tr>`).join('')
+        : `<tr><td colspan="5" class="trang-thai-bang">${tab === 'CHO_DUYET' ? 'Không có yêu cầu chờ duyệt.' : 'Không có dữ liệu theo bộ lọc đã chọn.'}</td></tr>`;
+      document.getElementById('phan-trang').innerHTML = phanTrangHtml(kq, 'taiDanhSach');
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="5" class="trang-thai-bang">${e(err.message)} <button class="nut nut-phu nut-nho" onclick="taiDanhSach(${p})">Thử lại</button></td></tr>`;
+    }
+  }
+  window.taiDanhSach = taiDanhSach;
+
+  tbody.addEventListener('click', ev => { const tr = ev.target.closest('tr[data-id]'); if (tr) chon(+tr.dataset.id); });
+  tbody.addEventListener('keydown', ev => { if (ev.key === 'Enter') { const tr = ev.target.closest('tr[data-id]'); if (tr) chon(+tr.dataset.id); } });
+
+  async function chon(id) {
+    try { dangChon = await goiApi('/tai-khoan/' + id); } catch (err) { toast(err.message, 'loi'); return; }
+    tbody.querySelectorAll('tr').forEach(tr => tr.classList.toggle('dang-chon', +tr.dataset.id === id));
+    veChiTiet();
+  }
+
+  const oChonQuyen = (vaiTro, quyen) => `
+    <div class="truong"><label for="vaiTro">Vai trò <span class="bat-buoc">*</span></label>
+      <select class="o-nhap" id="vaiTro" name="vaiTro">
+        <option value="">— Chọn vai trò —</option>
+        ${danhMuc.vaiTro.map(v => `<option value="${v.ma}" ${v.ma === vaiTro ? 'selected' : ''}>${e(v.ten)}</option>`).join('')}
+      </select><div class="loi-truong" data-cho="vaiTro"></div></div>
+    <div class="truong" id="khoi-quyen"><span class="nhan-truong">Quyền nghiệp vụ (cho Thành viên BQT)</span>
+      ${danhMuc.quyen.map(q => `<label class="hop-chon"><input type="checkbox" name="danhSachQuyen" value="${q.ma}" ${(quyen || []).includes(q.ma) ? 'checked' : ''}> ${e(q.ten)} <code>${q.ma}</code></label>`).join('')}
+      <div class="goi-y">Quản trị có toàn bộ quyền. "Tạo/sửa" tự bao gồm quyền xem.</div>
+      <div class="loi-truong" data-cho="danhSachQuyen"></div></div>`;
+
+  const layPhanQuyen = form => ({
+    vaiTro: form.vaiTro.value || null,
+    danhSachQuyen: [...form.querySelectorAll('input[name=danhSachQuyen]:checked')].map(x => x.value),
+  });
+  const moTa = pq => {
+    const v = danhMuc.vaiTro.find(x => x.ma === pq.vaiTro);
+    const q = pq.vaiTro === 'QUAN_TRI' ? 'toàn bộ quyền' : pq.danhSachQuyen.map(m => (danhMuc.quyen.find(x => x.ma === m) || {}).ten || m).join(', ') || 'không có quyền';
+    return `<b>${e(v ? v.ten : '—')}</b> · ${e(q)}`;
+  };
+
+  function veChiTiet() {
+    const khung = document.getElementById('chi-tiet');
+    if (!dangChon) { khung.innerHTML = '<h2>Chi tiết</h2><p class="goi-y">Chọn một tài khoản trong danh sách để xem và xử lý.</p>'; return; }
+    const t = dangChon;
+    let html = `<h2>${e(t.tenDangNhap)}</h2>
+      <dl class="danh-sach-thong-tin">
+        <dt>Mã</dt><dd>TK-${String(t.id).padStart(4, '0')}</dd><dt>Họ tên</dt><dd>${e(t.hoTen)}</dd>
+        <dt>Điện thoại</dt><dd>${e(t.soDienThoai || '—')}</dd><dt>Email</dt><dd>${e(t.email || '—')}</dd>
+        <dt>Trạng thái</dt><dd>${nhanTrangThai(t.trangThai)}</dd><dt>Vai trò</dt><dd>${e(t.tenVaiTro || '—')}</dd>
+        <dt>Ngày gửi</dt><dd>${ngayGio(t.ngayTao)}</dd>
+        ${t.thoiDiemDuyet ? `<dt>Xử lý lúc</dt><dd>${ngayGio(t.thoiDiemDuyet)} (người xử lý TK-${String(t.nguoiDuyetId || 0).padStart(4, '0')})</dd>` : ''}
+        ${t.lyDoTuChoi ? `<dt>Lý do từ chối</dt><dd>${e(t.lyDoTuChoi)}</dd>` : ''}
+      </dl>`;
+    const laChinhMinh = t.id === AUTH.nguoiDung().id;
+    if (t.trangThai === 'CHO_DUYET') {
+      html += `<form id="form-duyet" novalidate><div class="loi-chung thong-bao loi an"></div>${oChonQuyen('THANH_VIEN_BQT', ['HO_DAN_XEM'])}
+        <div class="nhom-nut"><button class="nut nut-chinh" type="submit">Duyệt</button></div></form>
+        <hr style="margin:20px 0;border:none;border-top:1px solid var(--vien)">
+        <form id="form-tu-choi" novalidate><div class="loi-chung thong-bao loi an"></div>
+          <div class="truong"><label for="lyDo">Lý do từ chối <span class="bat-buoc">*</span></label>
+          <textarea class="o-nhap" id="lyDo" name="lyDo" rows="2" maxlength="255"></textarea><div class="loi-truong" data-cho="lyDo"></div></div>
+          <button class="nut nut-canh-bao" type="submit">Từ chối</button></form>`;
+    } else if ((t.trangThai === 'HOAT_DONG' || t.trangThai === 'KHOA') && !laChinhMinh) {
+      html += `<form id="form-vai-tro" novalidate><div class="loi-chung thong-bao loi an"></div>${oChonQuyen(t.vaiTro, t.danhSachQuyen)}
+        <div class="nhom-nut"><button class="nut nut-chinh" type="submit">Lưu quyền</button>
+        ${t.trangThai === 'HOAT_DONG' ? '<button class="nut nut-canh-bao" type="button" id="nut-khoa">Khóa tài khoản</button>' : '<button class="nut nut-phu" type="button" id="nut-mo-khoa">Mở khóa</button>'}
+        </div></form>`;
+    } else if (laChinhMinh) {
+      html += '<p class="goi-y">Đây là tài khoản của bạn. Không thể tự đổi vai trò hoặc tự khóa.</p>';
+    } else {
+      html += '<p class="goi-y">Hồ sơ đã xử lý, chỉ xem quyết định.</p>';
+    }
+    khung.innerHTML = html;
+    ganSuKien();
+  }
+
+  function ganSuKien() {
+    const fDuyet = document.getElementById('form-duyet');
+    if (fDuyet) fDuyet.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const pq = layPhanQuyen(fDuyet);
+      if (!pq.vaiTro) return hienLoiForm(fDuyet, { loiTruong: { vaiTro: 'Chọn vai trò.' }, message: '' });
+      if (pq.vaiTro === 'THANH_VIEN_BQT' && !pq.danhSachQuyen.length) return hienLoiForm(fDuyet, { loiTruong: { danhSachQuyen: 'Chọn ít nhất một quyền nghiệp vụ.' }, message: '' });
+      const ok = await xacNhan({ tieuDe: 'Duyệt yêu cầu ' + dangChon.tenDangNhap, noiDung: 'Tài khoản sẽ chuyển sang <b>Hoạt động</b> với quyền: ' + moTa(pq), nutXacNhan: 'Duyệt' });
+      if (!ok) return;
+      try { await goiApi(`/tai-khoan/${dangChon.id}/duyet`, { method: 'PUT', body: pq }); toast('Đã duyệt tài khoản ' + dangChon.tenDangNhap + '.'); dangChon = null; veChiTiet(); taiDanhSach(trang); }
+      catch (err) { hienLoiForm(fDuyet, err); }
+    });
+    const fTuChoi = document.getElementById('form-tu-choi');
+    if (fTuChoi) fTuChoi.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const lyDo = fTuChoi.lyDo.value.trim();
+      if (!lyDo) return hienLoiForm(fTuChoi, { loiTruong: { lyDo: 'Nhập lý do từ chối.' }, message: '' });
+      const ok = await xacNhan({ tieuDe: 'Từ chối yêu cầu ' + dangChon.tenDangNhap, noiDung: `Yêu cầu sẽ chuyển sang <b>Từ chối</b> và không được cấp quyền. Lý do: “${e(lyDo)}”`, nutXacNhan: 'Từ chối', kieu: 'canh-bao' });
+      if (!ok) return;
+      try { await goiApi(`/tai-khoan/${dangChon.id}/tu-choi`, { method: 'PUT', body: { lyDo } }); toast('Đã từ chối yêu cầu ' + dangChon.tenDangNhap + '.'); dangChon = null; veChiTiet(); taiDanhSach(trang); }
+      catch (err) { hienLoiForm(fTuChoi, err); }
+    });
+    const fVaiTro = document.getElementById('form-vai-tro');
+    if (fVaiTro) fVaiTro.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const pq = layPhanQuyen(fVaiTro);
+      if (!pq.vaiTro) return hienLoiForm(fVaiTro, { loiTruong: { vaiTro: 'Chọn vai trò.' }, message: '' });
+      if (pq.vaiTro === 'THANH_VIEN_BQT' && !pq.danhSachQuyen.length) return hienLoiForm(fVaiTro, { loiTruong: { danhSachQuyen: 'Chọn ít nhất một quyền nghiệp vụ.' }, message: '' });
+      const truoc = { vaiTro: dangChon.vaiTro, danhSachQuyen: dangChon.danhSachQuyen };
+      const ok = await xacNhan({ tieuDe: 'Lưu quyền cho ' + dangChon.tenDangNhap,
+        noiDung: `Trước: ${moTa(truoc)}<br>Sau: ${moTa(pq)}<br><br>Phiên đăng nhập hiện tại của tài khoản này sẽ bị hủy; người dùng đăng nhập lại để nhận quyền mới.`, nutXacNhan: 'Lưu quyền' });
+      if (!ok) return;
+      try { dangChon = await goiApi(`/tai-khoan/${dangChon.id}/vai-tro`, { method: 'PUT', body: pq }); toast('Đã lưu quyền và hủy phiên cũ của ' + dangChon.tenDangNhap + '.'); veChiTiet(); taiDanhSach(trang); }
+      catch (err) { hienLoiForm(fVaiTro, err); }
+    });
+    const nKhoa = document.getElementById('nut-khoa');
+    if (nKhoa) nKhoa.addEventListener('click', async () => {
+      const ok = await xacNhan({ tieuDe: 'Khóa tài khoản ' + dangChon.tenDangNhap, noiDung: 'Tài khoản sẽ không đăng nhập được và mọi phiên hiện tại bị hủy.', nutXacNhan: 'Khóa', kieu: 'canh-bao' });
+      if (!ok) return;
+      try { dangChon = await goiApi(`/tai-khoan/${dangChon.id}/khoa`, { method: 'PUT' }); toast('Đã khóa ' + dangChon.tenDangNhap + '.'); veChiTiet(); taiDanhSach(trang); }
+      catch (err) { toast(err.message, 'loi'); }
+    });
+    const nMo = document.getElementById('nut-mo-khoa');
+    if (nMo) nMo.addEventListener('click', async () => {
+      const ok = await xacNhan({ tieuDe: 'Mở khóa ' + dangChon.tenDangNhap, noiDung: 'Tài khoản sẽ đăng nhập lại được với quyền hiện có.', nutXacNhan: 'Mở khóa' });
+      if (!ok) return;
+      try { dangChon = await goiApi(`/tai-khoan/${dangChon.id}/mo-khoa`, { method: 'PUT' }); toast('Đã mở khóa ' + dangChon.tenDangNhap + '.'); veChiTiet(); taiDanhSach(trang); }
+      catch (err) { toast(err.message, 'loi'); }
+    });
+  }
+
+  (async () => {
+    try { danhMuc = await goiApi('/danh-muc/phan-quyen'); } catch (err) { toast(err.message, 'loi'); }
+    taiDanhSach(0);
+  })();
+}
+</script>
+</body></html>

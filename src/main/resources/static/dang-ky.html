@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+  <link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đăng ký tài khoản – BlueMoon</title>
+<link rel="stylesheet" href="css/layout.css">
+</head>
+<body class="trang-don">
+<main class="hop-don rong" aria-labelledby="tieu-de">
+  <div class="logo-don"><span class="bieu-tuong">🌙</span>BlueMoon</div>
+  <h1 id="tieu-de">Đăng ký tài khoản</h1>
+  <p class="mo-ta">Dành cho người được đề nghị tham gia Ban quản trị (GUI-02). Yêu cầu cần quản trị duyệt trước khi sử dụng.</p>
+  <div id="ket-qua" class="thong-bao thanh-cong an" role="status"></div>
+  <form id="form-dang-ky" novalidate>
+    <div class="loi-chung thong-bao loi an" role="alert"></div>
+    <p class="chu-thich"><span class="bat-buoc" style="color:var(--loi)">*</span> là trường bắt buộc.</p>
+    <div class="luoi-2">
+      <div class="truong">
+        <label for="tenDangNhap">Tên đăng nhập <span class="bat-buoc">*</span></label>
+        <input class="o-nhap" id="tenDangNhap" name="tenDangNhap" autocomplete="username" autocapitalize="none" maxlength="32">
+        <div class="goi-y">4–32 ký tự: chữ không dấu, số, dấu chấm, gạch dưới. Ví dụ: nguyen.an</div>
+        <div class="loi-truong" data-cho="tenDangNhap"></div>
+      </div>
+      <div class="truong">
+        <label for="hoTen">Họ và tên <span class="bat-buoc">*</span></label>
+        <input class="o-nhap" id="hoTen" name="hoTen" autocomplete="name" maxlength="100">
+        <div class="loi-truong" data-cho="hoTen"></div>
+      </div>
+      <div class="truong">
+        <label for="soDienThoai">Số điện thoại</label>
+        <input class="o-nhap" id="soDienThoai" name="soDienThoai" inputmode="tel" maxlength="10" placeholder="0912345678">
+        <div class="loi-truong" data-cho="soDienThoai"></div>
+      </div>
+      <div class="truong">
+        <label for="email">Email</label>
+        <input class="o-nhap" id="email" name="email" type="email" autocomplete="email" maxlength="120" placeholder="ten@vidu.vn">
+        <div class="loi-truong" data-cho="email"></div>
+      </div>
+      <div class="truong">
+        <label for="matKhau">Mật khẩu <span class="bat-buoc">*</span></label>
+        <div class="o-mat-khau"><input class="o-nhap" id="matKhau" name="matKhau" type="password" autocomplete="new-password"><button type="button" aria-label="Hiện mật khẩu">Hiện</button></div>
+        <div class="goi-y">Ít nhất 12 ký tự (QD-03), có thể dùng khoảng trắng.</div>
+        <div class="loi-truong" data-cho="matKhau"></div>
+      </div>
+      <div class="truong">
+        <label for="xacNhanMatKhau">Xác nhận mật khẩu <span class="bat-buoc">*</span></label>
+        <div class="o-mat-khau"><input class="o-nhap" id="xacNhanMatKhau" name="xacNhanMatKhau" type="password" autocomplete="new-password"><button type="button" aria-label="Hiện mật khẩu">Hiện</button></div>
+        <div class="loi-truong" data-cho="xacNhanMatKhau"></div>
+      </div>
+    </div>
+    <div class="nhom-nut">
+      <button class="nut nut-chinh" type="submit" id="nut-gui">Gửi đăng ký</button>
+      <a class="nut nut-phu" href="login.html">Quay lại đăng nhập</a>
+    </div>
+  </form>
+</main>
+<script src="js/common.js"></script>
+<script>
+  ganNutHienMatKhau();
+  const form = document.getElementById('form-dang-ky');
+  form.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const d = duLieuForm(form);
+    d.tenDangNhap = d.tenDangNhap.trim().toLowerCase();
+    const loi = {};
+    if (!d.tenDangNhap) loi.tenDangNhap = 'Nhập tên đăng nhập.';
+    else if (!/^[a-z0-9._]{4,32}$/.test(d.tenDangNhap)) loi.tenDangNhap = 'Tên đăng nhập 4–32 ký tự, chỉ gồm chữ không dấu, số, dấu chấm hoặc gạch dưới.';
+    if (!d.hoTen.trim()) loi.hoTen = 'Nhập họ và tên.';
+    if (d.soDienThoai && !/^0\d{9}$/.test(d.soDienThoai)) loi.soDienThoai = 'Số điện thoại gồm 10 chữ số, bắt đầu bằng 0.';
+    if (!d.matKhau) loi.matKhau = 'Nhập mật khẩu.';
+    if (d.matKhau && d.xacNhanMatKhau !== d.matKhau) loi.xacNhanMatKhau = 'Mật khẩu xác nhận không khớp.';
+    if (Object.keys(loi).length) return hienLoiForm(form, { loiTruong: loi, message: '' });
+    await dangXuLy(document.getElementById('nut-gui'), 'Đang gửi…', async () => {
+      try {
+        await goiApi('/tai-khoan/dang-ky', { method: 'POST', body: d });
+        form.classList.add('an');
+        const kq = document.getElementById('ket-qua');
+        kq.innerHTML = `Đã gửi yêu cầu cho tài khoản <b>${e(d.tenDangNhap)}</b>. Vui lòng chờ quản trị duyệt.
+          <br><a href="login.html">Quay lại đăng nhập</a>`;
+        kq.classList.remove('an');
+      } catch (err) {
+        form.matKhau.value = ''; form.xacNhanMatKhau.value = '';
+        hienLoiForm(form, err);
+      }
+    });
+  });
+</script>
+</body>
+</html>

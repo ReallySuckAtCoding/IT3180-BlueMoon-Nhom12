@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8">
+  <link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Căn hộ – BlueMoon</title><link rel="stylesheet" href="css/layout.css"></head>
+<body>
+<main class="noi-dung">
+  <div class="tieu-de-trang"><div><h1>Căn hộ</h1><p>Mã căn hộ, diện tích tính phí theo ngày hiệu lực · BM-US-006 (QD-05, AC-006C)</p></div>
+    <button class="nut nut-chinh an" type="button" id="nut-tao">+ Thêm căn hộ</button></div>
+  <div class="luoi-tach">
+    <section>
+      <form class="thanh-loc" id="form-loc">
+        <div><label class="nhan-truong" for="tuKhoa">Mã căn hoặc tòa</label><input class="o-nhap" id="tuKhoa" name="tuKhoa" placeholder="vd. A-101"></div>
+        <div><label class="nhan-truong" for="trangThai">Trạng thái</label>
+          <select class="o-nhap" id="trangThai" name="trangThai"><option value="">Tất cả</option><option value="HIEU_LUC">Đang hiệu lực</option><option value="NGUNG">Ngừng hiệu lực</option></select></div>
+        <label class="hop-chon" style="margin-bottom:12px"><input type="checkbox" name="conTrong" id="conTrong"> Chỉ căn còn trống</label>
+        <button class="nut nut-chinh" type="submit">Lọc</button>
+      </form>
+      <div class="vung-bang"><table class="bang">
+        <thead><tr><th>Mã căn</th><th>Tòa</th><th class="so">Tầng</th><th class="so">Diện tích hiện hành</th><th>Hộ hiện hành</th><th>Trạng thái</th></tr></thead>
+        <tbody id="than-bang"><tr><td colspan="6" class="trang-thai-bang">Đang tải…</td></tr></tbody>
+      </table></div>
+      <div class="phan-trang" id="phan-trang"></div>
+    </section>
+    <aside class="the" id="chi-tiet" aria-live="polite"><h2>Chi tiết căn hộ</h2><p class="goi-y">Chọn một căn hộ để xem lịch sử diện tích.</p></aside>
+  </div>
+</main>
+<script src="js/common.js"></script>
+<script src="js/auth.js"></script>
+<script>
+if (AUTH.batDauTrang('can-ho', 'HO_DAN_XEM', 'Dân cư / <b>Căn hộ</b>')) {
+  const coSua = AUTH.coQuyen('HO_DAN_SUA');
+  let trang = 0, dangChon = null;
+  const tbody = document.getElementById('than-bang');
+  const formLoc = document.getElementById('form-loc');
+  if (coSua) document.getElementById('nut-tao').classList.remove('an');
+  const maTuUrl = new URLSearchParams(location.search).get('ma');
+  if (maTuUrl) formLoc.tuKhoa.value = maTuUrl;
+  formLoc.addEventListener('submit', ev => { ev.preventDefault(); taiDanhSach(0); });
+
+  async function taiDanhSach(p) {
+    trang = p;
+    const q = new URLSearchParams({ page: p, size: 10 });
+    if (formLoc.tuKhoa.value.trim()) q.set('tuKhoa', formLoc.tuKhoa.value.trim());
+    if (formLoc.trangThai.value) q.set('trangThai', formLoc.trangThai.value);
+    if (formLoc.conTrong.checked) q.set('conTrong', 'true');
+    tbody.innerHTML = '<tr><td colspan="6" class="trang-thai-bang">Đang tải…</td></tr>';
+    try {
+      const kq = await goiApi('/can-ho?' + q);
+      tbody.innerHTML = kq.items.length ? kq.items.map(c => `
+        <tr class="chon-duoc${dangChon && dangChon.id === c.id ? ' dang-chon' : ''}" data-id="${c.id}" tabindex="0">
+          <td><b>${e(c.maCanHo)}</b></td><td>${e(c.toaNha)}</td><td class="so">${e(c.tang)}</td>
+          <td class="so">${soM2(c.dienTichHienTai)}</td><td>${c.maHoHienHanh ? e(c.maHoHienHanh) : '<span class="nhan-tt tt-lam">Còn trống</span>'}</td>
+          <td>${nhanTrangThai(c.trangThai)}</td></tr>`).join('')
+        : '<tr><td colspan="6" class="trang-thai-bang">Không có dữ liệu theo bộ lọc đã chọn.</td></tr>';
+      document.getElementById('phan-trang').innerHTML = phanTrangHtml(kq, 'taiDanhSach');
+      if (maTuUrl && kq.items.length === 1 && !dangChon) chon(kq.items[0].id);
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="6" class="trang-thai-bang">Chưa tải được dữ liệu. ${e(err.message)}</td></tr>`;
+    }
+  }
+  window.taiDanhSach = taiDanhSach;
+  tbody.addEventListener('click', ev => { const tr = ev.target.closest('tr[data-id]'); if (tr) chon(+tr.dataset.id); });
+  tbody.addEventListener('keydown', ev => { if (ev.key === 'Enter') { const tr = ev.target.closest('tr[data-id]'); if (tr) chon(+tr.dataset.id); } });
+
+  async function chon(id) {
+    try { dangChon = await goiApi('/can-ho/' + id); } catch (err) { toast(err.message, 'loi'); return; }
+    tbody.querySelectorAll('tr').forEach(tr => tr.classList.toggle('dang-chon', +tr.dataset.id === id));
+    veChiTiet();
+  }
+
+  function veChiTiet() {
+    const c = dangChon, khung = document.getElementById('chi-tiet');
+    const ls = (c.lichSuDienTich || []).map(d => `<tr><td>${ngay(d.tuNgay)}</td><td>${d.denNgay ? ngay(d.denNgay) : 'nay'}</td><td class="so">${soM2(d.dienTich)}</td></tr>`).join('');
+    khung.innerHTML = `<h2>Căn ${e(c.maCanHo)} ${nhanTrangThai(c.trangThai)}</h2>
+      <dl class="danh-sach-thong-tin"><dt>Tòa / tầng</dt><dd>${e(c.toaNha)} · tầng ${e(c.tang)}</dd>
+        <dt>Diện tích hiện hành</dt><dd>${soM2(c.dienTichHienTai)} (từ ${ngay(c.dienTichTuNgay)})</dd>
+        <dt>Hộ hiện hành</dt><dd>${c.maHoHienHanh ? e(c.maHoHienHanh) : 'Còn trống'}</dd><dt>Ghi chú</dt><dd>${e(c.ghiChu || '—')}</dd></dl>
+      <h3 style="font-size:16px;margin:8px 0">Lịch sử diện tích [từ ngày, đến ngày)</h3>
+      <div class="vung-bang" style="margin-bottom:16px"><table class="bang"><thead><tr><th>Từ ngày</th><th>Đến ngày</th><th class="so">Diện tích</th></tr></thead><tbody>${ls}</tbody></table></div>
+      ${coSua && c.trangThai === 'HIEU_LUC' ? `
+      <form id="form-dt" novalidate><h3 style="font-size:16px;margin:8px 0">Cập nhật diện tích cho kỳ sau</h3>
+        <div class="loi-chung thong-bao loi an" role="alert"></div>
+        <div class="luoi-2">
+          <div class="truong"><label for="dienTich">Diện tích mới (m²) <span class="bat-buoc">*</span></label>
+            <input class="o-nhap" id="dienTich" name="dienTich" inputmode="decimal" placeholder="vd. 66.20"><div class="loi-truong" data-cho="dienTich"></div></div>
+          <div class="truong"><label for="ngayHieuLuc">Ngày hiệu lực <span class="bat-buoc">*</span></label>
+            <input class="o-nhap" id="ngayHieuLuc" name="ngayHieuLuc" type="date"><div class="loi-truong" data-cho="ngayHieuLuc"></div></div>
+        </div>
+        <p class="goi-y" style="margin-bottom:12px">Giá trị cũ được giữ trong lịch sử; khoản thu đã phát hành không đổi số tiền.</p>
+        <div class="nhom-nut"><button class="nut nut-chinh" type="submit">Lưu diện tích</button>
+          ${c.maHoHienHanh ? '' : '<button class="nut nut-canh-bao" type="button" id="nut-ngung">Ngừng hiệu lực căn</button>'}</div>
+      </form>` : ''}`;
+    const f = document.getElementById('form-dt');
+    if (f) f.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const d = duLieuForm(f);
+      d.dienTich = String(d.dienTich).replace(',', '.').trim();
+      const loi = {};
+      if (!d.dienTich || isNaN(+d.dienTich) || +d.dienTich <= 0) loi.dienTich = 'Nhập diện tích lớn hơn 0 m².';
+      if (!d.ngayHieuLuc) loi.ngayHieuLuc = 'Nhập ngày hiệu lực.';
+      if (Object.keys(loi).length) return hienLoiForm(f, { loiTruong: loi, message: '' });
+      const ok = await xacNhan({ tieuDe: 'Cập nhật diện tích căn ' + c.maCanHo, noiDung: `Diện tích <b>${soM2(d.dienTich)}</b> áp dụng từ <b>${ngay(d.ngayHieuLuc)}</b>. Phiên bản hiện hành sẽ kết thúc trước ngày này.`, nutXacNhan: 'Lưu' });
+      if (!ok) return;
+      try { dangChon = await goiApi(`/can-ho/${c.id}/dien-tich`, { method: 'POST', body: { dienTich: +d.dienTich, ngayHieuLuc: d.ngayHieuLuc } }); toast('Đã lưu diện tích mới cho căn ' + c.maCanHo + '.'); veChiTiet(); taiDanhSach(trang); }
+      catch (err) { hienLoiForm(f, err); }
+    });
+    const n = document.getElementById('nut-ngung');
+    if (n) n.addEventListener('click', async () => {
+      const ok = await xacNhan({ tieuDe: 'Ngừng hiệu lực căn ' + c.maCanHo, noiDung: 'Căn hộ sẽ không dùng để gắn hộ mới. Lịch sử được giữ nguyên.', nutXacNhan: 'Ngừng hiệu lực', kieu: 'canh-bao' });
+      if (!ok) return;
+      try { dangChon = await goiApi(`/can-ho/${c.id}/ngung-hieu-luc`, { method: 'PUT' }); toast('Đã ngừng hiệu lực căn ' + c.maCanHo + '.'); veChiTiet(); taiDanhSach(trang); }
+      catch (err) { toast(err.message, 'loi'); }
+    });
+  }
+
+  document.getElementById('nut-tao').addEventListener('click', () => {
+    const hop = moHopThoai('Thêm căn hộ', `
+      <form id="form-tao" novalidate><div class="loi-chung thong-bao loi an" role="alert"></div>
+      <div class="luoi-2">
+        <div class="truong"><label for="maCanHo">Mã căn hộ <span class="bat-buoc">*</span></label><input class="o-nhap" id="maCanHo" name="maCanHo" maxlength="20" placeholder="vd. C-101"><div class="loi-truong" data-cho="maCanHo"></div></div>
+        <div class="truong"><label for="toaNha">Tòa nhà <span class="bat-buoc">*</span></label><input class="o-nhap" id="toaNha" name="toaNha" maxlength="20" placeholder="vd. Tòa C"><div class="loi-truong" data-cho="toaNha"></div></div>
+        <div class="truong"><label for="tang">Tầng <span class="bat-buoc">*</span></label><input class="o-nhap" id="tang" name="tang" type="number" min="1" max="100"><div class="loi-truong" data-cho="tang"></div></div>
+        <div class="truong"><label for="dienTich">Diện tích tính phí (m²) <span class="bat-buoc">*</span></label><input class="o-nhap" id="dienTich" name="dienTich" inputmode="decimal" placeholder="vd. 72.50"><div class="loi-truong" data-cho="dienTich"></div></div>
+        <div class="truong"><label for="ngayHieuLuc">Ngày hiệu lực <span class="bat-buoc">*</span></label><input class="o-nhap" id="ngayHieuLuc" name="ngayHieuLuc" type="date" value="${homNay()}"><div class="loi-truong" data-cho="ngayHieuLuc"></div></div>
+        <div class="truong"><label for="ghiChu">Ghi chú</label><input class="o-nhap" id="ghiChu" name="ghiChu" maxlength="255"></div>
+      </div>
+      <div class="nhom-nut" style="justify-content:flex-end"><button type="button" class="nut nut-phu" data-dong>Hủy</button><button type="submit" class="nut nut-chinh" id="nut-luu">Lưu căn hộ</button></div></form>`);
+    const f = hop.querySelector('#form-tao');
+    f.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const d = duLieuForm(f);
+      d.dienTich = String(d.dienTich).replace(',', '.').trim();
+      const loi = {};
+      if (!d.maCanHo.trim()) loi.maCanHo = 'Nhập mã căn hộ.';
+      if (!d.toaNha.trim()) loi.toaNha = 'Nhập tòa nhà.';
+      if (!d.tang) loi.tang = 'Nhập tầng.';
+      if (!d.dienTich || isNaN(+d.dienTich) || +d.dienTich <= 0) loi.dienTich = 'Nhập diện tích lớn hơn 0 m².';
+      if (!d.ngayHieuLuc) loi.ngayHieuLuc = 'Nhập ngày hiệu lực.';
+      if (Object.keys(loi).length) return hienLoiForm(f, { loiTruong: loi, message: '' });
+      d.tang = +d.tang; d.dienTich = +d.dienTich;
+      await dangXuLy(hop.querySelector('#nut-luu'), 'Đang lưu…', async () => {
+        try { dangChon = await goiApi('/can-ho', { method: 'POST', body: d }); hop.dong(); toast('Đã lưu căn hộ ' + dangChon.maCanHo + '.'); formLoc.tuKhoa.value = dangChon.maCanHo; await taiDanhSach(0); veChiTiet(); }
+        catch (err) { hienLoiForm(f, err); }
+      });
+    });
+  });
+
+  taiDanhSach(0);
+}
+</script>
+</body></html>

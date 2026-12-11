@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8">
+  <link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thông tin cá nhân – BlueMoon</title><link rel="stylesheet" href="css/layout.css"></head>
+<body>
+<main class="noi-dung">
+  <div class="tieu-de-trang"><div><h1>Thông tin cá nhân</h1><p>GUI-04 · BM-US-004 · Chỉ sửa họ tên, số điện thoại và email của chính bạn.</p></div>
+    <a class="nut nut-phu" href="doi-mat-khau.html">Đổi mật khẩu</a></div>
+  <div class="luoi-tach">
+    <form class="the" id="form-ho-so" novalidate>
+      <h2>Hồ sơ</h2>
+      <div class="loi-chung thong-bao loi an" role="alert"></div>
+      <div class="truong">
+        <label for="hoTen">Họ và tên <span class="bat-buoc">*</span></label>
+        <input class="o-nhap" id="hoTen" name="hoTen" maxlength="100" autocomplete="name">
+        <div class="loi-truong" data-cho="hoTen"></div>
+      </div>
+      <div class="luoi-2">
+        <div class="truong">
+          <label for="soDienThoai">Số điện thoại</label>
+          <input class="o-nhap" id="soDienThoai" name="soDienThoai" inputmode="tel" maxlength="10" placeholder="0912345678">
+          <div class="loi-truong" data-cho="soDienThoai"></div>
+        </div>
+        <div class="truong">
+          <label for="email">Email</label>
+          <input class="o-nhap" id="email" name="email" type="email" maxlength="120" placeholder="ten@vidu.vn">
+          <div class="loi-truong" data-cho="email"></div>
+        </div>
+      </div>
+      <div class="nhom-nut"><button class="nut nut-chinh" type="submit" id="nut-luu">Lưu thay đổi</button>
+        <button class="nut nut-phu" type="button" id="nut-dat-lai">Đặt lại</button></div>
+    </form>
+    <section class="the">
+      <h2>Thông tin tài khoản (chỉ đọc)</h2>
+      <dl class="danh-sach-thong-tin" id="chi-doc"><dt>Đang tải…</dt><dd></dd></dl>
+    </section>
+  </div>
+</main>
+<script src="js/common.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  if (AUTH.batDauTrang('ho-so', null, 'Cá nhân / <b>Thông tin cá nhân</b>')) {
+    const form = document.getElementById('form-ho-so');
+    let hoSo = null;
+    const dienForm = () => { form.hoTen.value = hoSo.hoTen || ''; form.soDienThoai.value = hoSo.soDienThoai || ''; form.email.value = hoSo.email || ''; xoaLoiForm(form); };
+    const veChiDoc = () => {
+      const tenQuyen = { HO_DAN_XEM: 'Xem hộ và căn hộ', HO_DAN_SUA: 'Tạo/sửa hộ và căn hộ' };
+      document.getElementById('chi-doc').innerHTML = `
+        <dt>Mã tài khoản</dt><dd>TK-${String(hoSo.id).padStart(4, '0')}</dd>
+        <dt>Tên đăng nhập</dt><dd>${e(hoSo.tenDangNhap)}</dd>
+        <dt>Vai trò</dt><dd>${e(hoSo.tenVaiTro || '—')}</dd>
+        <dt>Trạng thái</dt><dd>${nhanTrangThai(hoSo.trangThai)}</dd>
+        <dt>Quyền</dt><dd>${(hoSo.danhSachQuyen || []).map(q => e(tenQuyen[q] || q)).join(', ') || '—'}</dd>`;
+    };
+    (async () => {
+      try { hoSo = await goiApi('/tai-khoan/me'); dienForm(); veChiDoc(); }
+      catch (err) { document.getElementById('chi-doc').innerHTML = `<dt>Lỗi</dt><dd>${e(err.message)}</dd>`; }
+    })();
+    document.getElementById('nut-dat-lai').addEventListener('click', dienForm);
+    form.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const d = duLieuForm(form);
+      const loi = {};
+      if (!d.hoTen.trim()) loi.hoTen = 'Họ tên không được để trống.';
+      if (d.soDienThoai && !/^0\d{9}$/.test(d.soDienThoai)) loi.soDienThoai = 'Số điện thoại gồm 10 chữ số, bắt đầu bằng 0.';
+      if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) loi.email = 'Email không đúng định dạng.';
+      if (Object.keys(loi).length) return hienLoiForm(form, { loiTruong: loi, message: '' });
+      await dangXuLy(document.getElementById('nut-luu'), 'Đang lưu…', async () => {
+        try {
+          hoSo = await goiApi('/tai-khoan/me', { method: 'PUT', body: d });
+          const n = AUTH.nguoiDung(); n.hoTen = hoSo.hoTen; localStorage.setItem('bm_nguoi_dung', JSON.stringify(n));
+          document.querySelector('.tai-khoan .ten').textContent = hoSo.hoTen;
+          dienForm(); veChiDoc();
+          toast('Đã lưu thông tin cá nhân.');
+        } catch (err) { hienLoiForm(form, err); }
+      });
+    });
+  }
+</script>
+</body></html>

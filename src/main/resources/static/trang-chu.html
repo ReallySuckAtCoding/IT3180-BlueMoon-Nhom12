@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8">
+  <link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trang chủ – BlueMoon</title><link rel="stylesheet" href="css/layout.css"></head>
+<body>
+<main class="noi-dung" id="noi-dung">
+  <div class="tieu-de-trang"><div><h1 id="loi-chao">Trang chủ</h1><p>GUI-00 · Tổng quan theo quyền của bạn</p></div></div>
+  <div class="hang-so-lieu" id="so-lieu"><div class="trang-thai-bang">Đang tải…</div></div>
+  <div class="the">
+    <h2>Lối tắt</h2>
+    <div class="nhom-nut" id="loi-tat"></div>
+  </div>
+  <div class="the">
+    <h2>Quyền của bạn</h2>
+    <div id="quyen"></div>
+    <p class="goi-y">Nếu quản trị thay đổi vai trò hoặc quyền, phiên hiện tại hết hiệu lực và bạn cần đăng nhập lại (QD-04).</p>
+  </div>
+</main>
+<script src="js/common.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  if (AUTH.batDauTrang('trang-chu', null, '<b>Trang chủ</b>')) (async () => {
+    const n = AUTH.nguoiDung();
+    document.getElementById('loi-chao').textContent = 'Xin chào, ' + n.hoTen;
+    const tenQuyen = { HO_DAN_XEM: 'Xem hộ và căn hộ', HO_DAN_SUA: 'Tạo/sửa hộ và căn hộ' };
+    document.getElementById('quyen').innerHTML = `<dl class="danh-sach-thong-tin">
+      <dt>Vai trò</dt><dd>${e({ QUAN_TRI: 'Quản trị', THANH_VIEN_BQT: 'Thành viên BQT' }[n.vaiTro] || '—')}</dd>
+      <dt>Quyền nghiệp vụ</dt><dd>${(n.danhSachQuyen || []).map(q => `<span class="nhan-tt tt-lam">${e(tenQuyen[q] || q)}</span>`).join(' ') || 'Chưa được giao quyền nghiệp vụ'}</dd></dl>`;
+    const loiTat = [];
+    if (AUTH.coQuyen('HO_DAN_XEM')) loiTat.push('<a class="nut nut-phu" href="ho-dan.html">Tra cứu hộ dân</a>', '<a class="nut nut-phu" href="can-ho.html">Danh sách căn hộ</a>');
+    if (AUTH.coQuyen('HO_DAN_SUA')) loiTat.push('<a class="nut nut-chinh" href="ho-dan.html?tao=1">+ Tạo hồ sơ hộ</a>');
+    if (AUTH.laQuanTri()) loiTat.push('<a class="nut nut-phu" href="phan-quyen.html">Duyệt yêu cầu đăng ký</a>');
+    loiTat.push('<a class="nut nut-phu" href="ho-so.html">Thông tin cá nhân</a>');
+    document.getElementById('loi-tat').innerHTML = loiTat.join('');
+    try {
+      const t = await goiApi('/trang-chu/tong-quan');
+      const o = [];
+      if (t.soHoHieuLuc !== null) o.push(['Hộ đang hiệu lực', t.soHoHieuLuc], ['Căn hộ đang hiệu lực', t.soCanHoHieuLuc], ['Căn hộ còn trống', t.soCanHoTrong]);
+      if (t.soTaiKhoanChoDuyet !== null) o.push(['Yêu cầu chờ duyệt', t.soTaiKhoanChoDuyet]);
+      document.getElementById('so-lieu').innerHTML = o.length
+        ? o.map(([nhan, so]) => `<div class="o-so-lieu"><div class="so">${e(so)}</div><div class="nhan">${e(nhan)}</div></div>`).join('')
+        : '<div class="o-so-lieu"><div class="nhan">Bạn chưa được giao quyền xem số liệu nghiệp vụ.</div></div>';
+    } catch (err) {
+      document.getElementById('so-lieu').innerHTML = `<div class="thong-bao loi">${e(err.message)}</div>`;
+    }
+  })();
+</script>
+</body></html>
