@@ -17,9 +17,9 @@ stateDiagram-v2
 ## 2. AC-001 → màn hình / thông báo
 | AC | Màn hình | Thông báo / hành vi | Ảnh |
 |---|---|---|---|
-| AC-001A | dang-ky.html (GUI-02) | "Đã gửi yêu cầu đăng ký… chờ quản trị duyệt" | – |
-| AC-001B | dang-ky.html | Lỗi dưới trường (trùng tên, thiếu trường, SĐT sai) | 04-dang-ky-loi-truong.png |
-| AC-001C | phan-quyen.html, tab Chờ duyệt → Duyệt | Hộp thoại chọn vai trò + quyền, xác nhận | 07-phan-quyen-cho-duyet.png |
+| AC-001A | dang-ky.html (GUI-02) | "Đã gửi yêu cầu… Vui lòng chờ quản trị duyệt." | 21-gd-dang-ky-thanh-cong.png |
+| AC-001B | dang-ky.html | Lỗi dưới trường (trùng tên, thiếu trường, SĐT sai) | 04-dang-ky-loi-truong.png, 20-gd-dang-ky-trung-ten.png |
+| AC-001C | phan-quyen.html, tab Chờ duyệt → Duyệt | Chọn vai trò + quyền, hộp xác nhận | 07, 22–24 |
 | AC-001D | login.html | "Tài khoản đang chờ duyệt…" | 03-dang-nhap-cho-duyet.png |
 | AC-001E | Không có nút duyệt với người không phải quản trị; URL trực tiếp → 403.html | 16-khong-co-quyen-403.png |
 | AC-001F | phan-quyen.html → Từ chối | Bắt buộc nhập lý do; login hiển thị lý do | – |

@@ -20,7 +20,7 @@
 | Postman/newman trên MySQL (lần 1, CSDL mới) | 49 request / 87 assertion | 49 / 87 | 0 | `npx newman run postman/BlueMoon_Sprint1.postman_collection.json` |
 | Postman/newman chạy lại lần 2 cùng CSDL | 49 / 87 | 49 / 87 | 0 | như trên (dữ liệu sinh ngẫu nhiên mỗi lần) |
 | Kiểm tra ràng buộc CSDL MySQL | 6 | 6 | 0 | SQL thủ công (xem docs/thiet-ke-csdl-sprint1.md) |
-| Giao diện: luồng E2E trên Chrome (đăng ký → duyệt → đăng nhập → hồ sơ → đổi MK → tạo hộ → đăng xuất + Back) | 12 điểm kiểm | 12 | 0 | `node kiem-thu-giao-dien/luong-giao-dien.js` |
+| Giao diện: luồng E2E trên Chrome (hết phiên → đăng ký → duyệt → đăng nhập → hồ sơ → đổi MK → tạo hộ → đổi quyền → đăng xuất + Back) | 17 điểm kiểm | 17 | 0 | `node kiem-thu-giao-dien/luong-giao-dien.js` |
 | Giao diện: chụp 16 màn hình chính (xem bằng mắt 9 ảnh) | 16 | 16 tải được, không lỗi JS | 0 | `node kiem-thu-giao-dien/chup-man-hinh.js` |
 
 Ghi chú lỗi phát hiện trong quá trình kiểm thử, đã sửa:
@@ -30,6 +30,7 @@ Ghi chú lỗi phát hiện trong quá trình kiểm thử, đã sửa:
 | L-02 | Trình duyệt báo 404 favicon | Thấp | Thêm `<link rel="icon" href="data:,">` | Đã sửa |
 | L-03 | Thời điểm `ngayTao` lệch 7 giờ (JVM chạy UTC, JDBC dùng giờ VN) | Trung bình | Đặt múi giờ mặc định Asia/Ho_Chi_Minh trong `BlueMoonApplication` | Đã sửa, chạy lại 24 JUnit + 49 Postman: đạt |
 | L-05 | Ca kiểm thử giao diện ban đầu chỉ nhập lại 1 ô mật khẩu sau lỗi (trang xóa cả 3 ô theo thiết kế) | Thấp (lỗi ca kiểm thử) | Sửa script | Đã sửa |
+| L-06 | Ca "đăng xuất rồi Back" ở lần chạy đầu báo Đạt nhầm: script không bấm nút xác nhận trong hộp thoại Đăng xuất | Thấp (lỗi ca kiểm thử, dương tính giả) | Sửa script bấm xác nhận và thêm điểm kiểm "về trang đăng nhập"; chạy lại: Đạt | Đã sửa |
 | L-04 | Collection Postman không chạy lại được lần 2 (mã hộ cố định) | Thấp (lỗi ca kiểm thử) | Sinh mã hộ/mã căn ngẫu nhiên | Đã sửa |
 Không còn lỗi Blocker/High đang mở (theo các ca đã chạy).
 
@@ -59,7 +60,7 @@ Không còn lỗi Blocker/High đang mở (theo các ca đã chạy).
 | AC-006C | Cập nhật diện tích có ngày hiệu lực, giữ lịch sử | ac006C | AC-006C ×2 | Đạt |
 | AC-006D | Xóa hộ bị từ chối; ngừng hiệu lực giữ hồ sơ | ac006D | AC-006D ×2, chi tiết có nhật ký | Đạt |
 
-**Kiểm thử giao diện:** chạy tự động trên Chrome headless (Playwright), kết quả `kiem-thu/ket-qua-luong-giao-dien.txt`, ảnh 20–29 trong `demo/anh/`. Đã kiểm: đăng ký, duyệt qua hộp xác nhận, menu/nút ẩn theo quyền, lỗi SĐT dưới trường, lưu hồ sơ, đổi mật khẩu sai/đúng rồi đăng nhập lại, trùng mã hộ, tạo hộ và tìm lại, đăng xuất rồi Back. **Chưa** chạy trên giao diện: Từ chối, Đổi vai trò, Khóa/Mở khóa, Cập nhật diện tích, Ngừng hiệu lực (các chức năng này đã kiểm ở mức API). Chưa có thành viên nào chạy thử thủ công.
+**Kiểm thử giao diện:** chạy tự động trên Chrome headless (Playwright), kết quả `kiem-thu/ket-qua-luong-giao-dien.txt`, ảnh 20–31 trong `demo/anh/`. Đã kiểm: token hết hạn tự về đăng nhập, đăng ký trùng tên (lỗi dưới trường), đăng ký, duyệt qua hộp xác nhận, menu/nút ẩn theo quyền, lỗi SĐT dưới trường, lưu hồ sơ, đổi mật khẩu sai/đúng rồi đăng nhập lại, trùng mã hộ, tạo hộ và tìm lại, quản trị đổi quyền làm phiên cũ bị hủy rồi đăng nhập lại có quyền mới, đăng xuất (có hộp xác nhận) rồi Back. **Chưa** chạy trên giao diện: Từ chối, Khóa/Mở khóa, Cập nhật diện tích, Ngừng hiệu lực (các chức năng này đã kiểm ở mức API). Chưa có thành viên nào chạy thử thủ công.
 
 ## 4. Kiểm thử phân quyền (S1-24)
 Mỗi dòng API trong `docs/ma-tran-quyen.md` có ít nhất một ca trong JUnit hoặc Postman; riêng `khoa`/`mo-khoa` và `danh-muc`, `trang-chu/tong-quan` chưa có ca riêng theo từng vai trò (chỉ dùng gián tiếp qua giao diện). → Tiêu chí "mọi ô trong ma trận có 1 ca Đạt" **chưa đạt đầy đủ**.

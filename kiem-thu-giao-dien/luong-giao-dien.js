@@ -9,8 +9,17 @@ function kiem(ten, dk) { ketQua.push([ten, dk ? 'Đạt' : 'KHÔNG ĐẠT']); co
   const chup = (p, ten) => p.screenshot({ path: `${OUT}/${stt++}-${ten}.png` });
   const dangNhap = async (p, u, mk) => { await p.goto(B + '/login.html'); await p.fill('#tenDangNhap', u); await p.fill('#matKhau', mk); await p.click('#nut-dang-nhap'); };
   const tdn = 'nv.demo' + (Date.now() % 10000);
-  // 1. Đăng ký
+  // 0. Phiên hết hạn ở trình duyệt → tự về đăng nhập (S1-04)
+  let h = await moi(); await h.goto(B + '/login.html');
+  await h.evaluate(() => { localStorage.setItem('bm_token', 'x'); localStorage.setItem('bm_nguoi_dung', '{"tenDangNhap":"x","danhSachQuyen":[]}'); localStorage.setItem('bm_het_han', '2000-01-01T00:00:00Z'); });
+  await h.goto(B + '/trang-chu.html'); await h.waitForTimeout(800);
+  kiem('S1-04 Token hết hạn → tự chuyển login.html', h.url().includes('login.html'));
+  // 1. Đăng ký: trùng tên → lỗi dưới trường; rồi tên mới
   let k = await moi();
+  await k.goto(B + '/dang-ky.html');
+  for (const [id, v] of [['tenDangNhap', 'admin'], ['hoTen', 'Thử trùng'], ['matKhau', PW], ['xacNhanMatKhau', PW]]) await k.fill('#' + id, v);
+  await k.click('#nut-gui'); await k.waitForTimeout(800);
+  kiem('US-001 Trùng tên đăng nhập hiện lỗi dưới trường', ((await k.textContent('[data-cho=tenDangNhap]')) || '').includes('đã được sử dụng')); await chup(k, 'gd-dang-ky-trung-ten');
   await k.goto(B + '/dang-ky.html');
   for (const [id, v] of [['tenDangNhap', tdn], ['hoTen', 'Nhân viên Demo'], ['soDienThoai', '0933444555'], ['email', 'nv.demo@vidu.vn'], ['matKhau', PW], ['xacNhanMatKhau', PW]]) await k.fill('#' + id, v);
   await k.click('#nut-gui'); await k.waitForTimeout(800);
@@ -54,8 +63,20 @@ function kiem(ten, dk) { ketQua.push([ten, dk ? 'Đạt' : 'KHÔNG ĐẠT']); co
   await a.fill('#maHo', 'HD021'); await a.click('#nut-luu-tao'); await a.waitForTimeout(900);
   await a.fill('#form-loc input', 'HD021'); await a.click('#form-loc button[type=submit]'); await a.waitForTimeout(800);
   kiem('US-006 Tạo hộ HD021 và tìm lại được', (await a.locator('tbody >> text=HD021').count()) > 0); await chup(a, 'gd-tao-ho-thanh-cong');
+  // 6b. Quản trị đổi quyền (thêm HO_DAN_SUA) → phiên cũ của tài khoản đích bị hủy
+  await a.goto(B + '/phan-quyen.html'); await a.waitForTimeout(800);
+  await a.click('button[data-tab=""]'); await a.waitForTimeout(800);
+  await a.click(`tr[data-id] >> text=${tdn}`); await a.waitForTimeout(500);
+  await a.check('#form-vai-tro input[value=HO_DAN_SUA]'); await a.click('#form-vai-tro button[type=submit]'); await a.waitForTimeout(400);
+  await a.click('.lop-phu .nut-chinh'); await a.waitForTimeout(900); await chup(a, 'gd-doi-quyen');
+  await n.goto(B + '/ho-dan.html'); await n.waitForTimeout(1200);
+  kiem('US-005 Sau khi quản trị đổi quyền, phiên cũ bị đưa về đăng nhập', n.url().includes('login'));
+  await dangNhap(n, tdn, PW + '#2'); await n.waitForURL(/trang-chu/, { timeout: 8000 }).catch(() => {});
+  await n.goto(B + '/ho-dan.html'); await n.waitForTimeout(800);
+  kiem('US-005 Đăng nhập lại có quyền Sửa: thấy nút Tạo hồ sơ hộ', await n.isVisible('#nut-tao'));
   // 7. Đăng xuất rồi Back
-  await n.click('text=Đăng xuất'); await n.waitForURL(/login/, { timeout: 8000 }).catch(() => {});
+  await n.click('#nut-dang-xuat'); await n.waitForTimeout(300); await n.click('.lop-phu .nut-chinh'); await n.waitForURL(/login/, { timeout: 8000 }).catch(() => {});
+  kiem('US-002 Đăng xuất (có hộp xác nhận) về trang đăng nhập', n.url().includes('login'));
   await n.goBack(); await n.waitForTimeout(1200);
   kiem('US-002 Sau đăng xuất bấm Back không xem lại được trang nghiệp vụ', n.url().includes('login')); await chup(n, 'gd-dang-xuat-back');
   await br.close();
