@@ -1,6 +1,6 @@
 # Biểu đồ tuần tự 5.1 – Đăng nhập (S1-10, DỰ THẢO)
 
-> Người phụ trách theo bảng: Lường Nguyễn Anh Minh; phối hợp: Hoàng Tùng Lâm, Hoàng Việt Anh. Trợ lý AI vẽ lại theo đúng tên lớp trong mã Sprint 1 để tác giả cập nhật biểu đồ 5.1 gốc. Chưa có xác nhận.
+> Người phụ trách theo bảng: Lường Nguyễn Anh Minh; phối hợp: Hoàng Tùng Lâm, Hoàng Việt Anh. Vẽ lại theo đúng tên lớp trong mã Sprint 1 để tác giả cập nhật biểu đồ 5.1 gốc. Chưa có xác nhận.
 > Ghi chú tên DTO: nhiệm vụ ghi `LoginRequest/LoginResponse`; theo quy ước tiếng Việt (S1-01) mã dùng `DangNhapRequest` / `DangNhapResponse`. Cần nhóm chốt một tên.
 
 ```mermaid
