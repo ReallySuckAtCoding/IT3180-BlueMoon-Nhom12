@@ -1,7 +1,7 @@
 # Quy ước chung Sprint 1 – BlueMoon Nhóm 12 (S1-01, DỰ THẢO)
 
 > **Trạng thái: dự thảo chờ nhóm xác nhận.** Người phụ trách theo bảng: Hoàng Việt Anh; phối hợp: Lường Nguyễn Anh Minh, Đoàn Trung Nghĩa, Hoàng Phúc Bảo.
-> Bản này do trợ lý AI soạn từ: bảng quy ước trong *Kế hoạch lặp Sprint*, nhiệm vụ S1-01 trong bảng "Phân công sprint 1", Ma_tran_quyen (07_User_Story), tài liệu API (Đoàn Trung Nghĩa) và GUI (Hoàng Tùng Lâm). Chưa có ai trong nhóm xác nhận. Tiêu chí hoàn thành S1-01 ("được 6 người xác nhận") **chưa đạt**.
+> Bản này soạn từ: bảng quy ước trong *Kế hoạch lặp Sprint*, nhiệm vụ S1-01 trong bảng "Phân công sprint 1", Ma_tran_quyen (07_User_Story), tài liệu API (Đoàn Trung Nghĩa) và GUI (Hoàng Tùng Lâm). Chưa có ai trong nhóm xác nhận. Tiêu chí hoàn thành S1-01 ("được 6 người xác nhận") **chưa đạt**.
 
 ## 1. Mã nguồn
 | Mục | Quy ước | Ví dụ |

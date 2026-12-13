@@ -195,6 +195,9 @@ public class NguoiDungService {
         if (quyen.contains(Quyen.HO_DAN_SUA)) {
             quyen.add(Quyen.HO_DAN_XEM); // sửa hồ sơ bao hàm xem
         }
+        if (quyen.contains(Quyen.KHOAN_THU_CAU_HINH)) {
+            quyen.add(Quyen.KHOAN_THU_XEM); // cấu hình phí bao hàm xem (Sprint 2)
+        }
         nd.setVaiTro(req.vaiTro());
         nd.getDanhSachQuyen().clear();
         if (req.vaiTro() == VaiTro.THANH_VIEN_BQT) {
