@@ -1,9 +1,11 @@
 # BlueMoon – Quản lý cư dân & thu phí chung cư (Nhóm 12, IT3180)
 
-Bản **v0.1-sprint1**: US-001…US-006 (đăng ký/duyệt tài khoản, đăng nhập/đăng xuất, đổi mật khẩu, hồ sơ cá nhân, phân quyền, quản lý hộ dân – căn hộ).
-Phạm vi Sprint 2 (US-007, 008, 009, 011, 012) và US-010 **chưa** có trong bản này.
+Bản **0.2.0-sprint2** (bản nháp chờ nhóm rà soát):
+- Sprint 1: US-001…US-006 (đăng ký/duyệt tài khoản, đăng nhập/đăng xuất, đổi mật khẩu, hồ sơ cá nhân, phân quyền, quản lý hộ dân – căn hộ).
+- Sprint 2: US-007 nhân khẩu, US-008 biến động & hộ tại ngày D, US-009 tạm trú/tạm vắng, US-011 biểu phí bắt buộc (MH-01), US-012 đợt đóng góp tự nguyện (MH-02).
+- **Chưa có**: US-010 (ngoài phạm vi, chờ xác nhận), thu tiền/giao dịch (MH-03…07, Sprint 3), thống kê (MH-09/10).
 
-> Mã nguồn được viết mới cho Nhóm 12 với sự hỗ trợ của trợ lý AI (Claude), theo bảng phân công Sprint 1. Bài mẫu Nhóm 13 chỉ dùng để tham khảo cấu trúc; không sao chép mã.
+> Mã nguồn được viết mới cho Nhóm 12, theo bảng phân công Sprint 1. Bài mẫu Nhóm 13 chỉ dùng để tham khảo cấu trúc; không sao chép mã.
 
 ## Công nghệ
 Java 17 · Spring Boot 3.3 (Web, Security, Data JPA, Validation) · JWT (jjwt 0.12) · MySQL 8 · HTML/CSS/JS thuần (phục vụ tĩnh bởi Spring) · springdoc-openapi (Swagger) · JUnit 5 + H2 cho kiểm thử · Postman/newman cho kiểm thử API.
@@ -15,6 +17,8 @@ Yêu cầu: JDK 17+, Maven 3.9+, MySQL 8.
 # 1. Tạo CSDL bluemoon_db và dữ liệu demo (script tự CREATE DATABASE)
 mysql -u root -p < database/schema_sprint1.sql
 mysql -u root -p < database/seed_sprint1.sql
+mysql -u root -p < database/schema_sprint2.sql   # Sprint 2: nhân khẩu, biến động, tạm trú, biểu phí, đợt đóng góp
+mysql -u root -p < database/seed_sprint2.sql     # 38 nhân khẩu trong HD001–HD012, biểu phí, 2 đợt, tài khoản phi01
 
 # 2. Cấu hình kết nối (mặc định root, mật khẩu rỗng, localhost:3306)
 export DB_USERNAME=root
@@ -38,24 +42,28 @@ Mật khẩu chung của mọi tài khoản demo: `BlueMoon@2026`
 |---|---|---|
 | admin | Quản trị | Duyệt, từ chối, đổi vai trò, khóa; toàn quyền hộ dân |
 | bqt01 | Thành viên BQT, quyền Xem + Sửa hộ dân | Thêm/sửa/ngừng hiệu lực hộ, căn |
-| xem01 | Thành viên BQT, chỉ quyền Xem | Thấy dữ liệu nhưng không có nút sửa; gọi API ghi bị 403 |
+| xem01 | Thành viên BQT, chỉ quyền Xem (hộ dân + khoản thu) | Thấy dữ liệu nhưng không có nút sửa; gọi API ghi bị 403 |
+| phi01 | Thành viên BQT, quyền Xem + Cấu hình khoản thu (Sprint 2) | Thêm mức giá biểu phí, tạo/kết thúc/xóa đợt đóng góp; không sửa được hộ dân |
 | cho01 | Chờ duyệt | Đăng nhập bị chặn; xuất hiện ở tab Chờ duyệt |
 | tuchoi01 | Bị từ chối | Đăng nhập bị chặn kèm lý do |
 | khoa01 | Bị khóa | Đăng nhập bị chặn |
 
 ## Kiểm thử
 ```bash
-mvn test                       # 24 ca JUnit theo AC-001…AC-006, dùng H2, không cần MySQL
-npx newman run postman/BlueMoon_Sprint1.postman_collection.json   # 49 request, cần app đang chạy trên CSDL vừa nạp seed
+mvn test                       # 42 ca JUnit (AC-001…AC-006, AC-007…AC-012 trừ US-010), dùng H2, không cần MySQL
+# Cần app đang chạy trên CSDL vừa nạp 4 script ở bước 1:
+npx newman run postman/BlueMoon_Sprint1.postman_collection.json   # 49 request, 87 kiểm tra (hồi quy Sprint 1)
+npx newman run postman/BlueMoon_Sprint2.postman_collection.json   # 62 request, 109 kiểm tra (chạy lặp lại được)
+cd kiem-thu-giao-dien && npm i playwright-core && node luong-giao-dien-sprint2.js ../docs/demo/anh   # 15 điểm kiểm giao diện
 ```
 
 ## Cấu trúc
 ```
-database/        schema_sprint1.sql, seed_sprint1.sql
+database/        schema_sprint1/2.sql, seed_sprint1/2.sql (chạy theo thứ tự 1 rồi 2)
 src/main/java/com/bluemoon/
   config/ controller/ dto/ exception/ model/ repository/ security/ service/
-src/main/resources/static/   login, dang-ky, trang-chu, phan-quyen, ho-so, doi-mat-khau, ho-dan, can-ho, 403 + css/js
-src/test/java/com/bluemoon/  US001…US006 *Test.java
+src/main/resources/static/   login, dang-ky, trang-chu, phan-quyen, ho-so, doi-mat-khau, ho-dan, can-ho, nhan-khau, bien-dong, tam-tru, danh-muc-phi, dot-dong-gop, 403 + css/js
+src/test/java/com/bluemoon/  US001…US012 *Test.java
 postman/         Collection kiểm thử API + phân quyền
 docs/            Quy ước, CSDL, API, ma trận quyền, bổ sung GUI, sơ đồ tuần tự, kết quả kiểm thử, kịch bản demo
 ```
