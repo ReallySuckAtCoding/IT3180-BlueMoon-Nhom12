@@ -27,7 +27,7 @@ class US005PhanQuyenTest extends KiemThuCoSo {
         String xemMoi = dangNhap("xem01");
         goi(POST("/api/v1/can-ho"), xemMoi, Map.of("maCanHo", "Z-101", "toaNha", "Z", "tang", 1, "dienTich", 50, "ngayHieuLuc", "2026-12-01"))
                 .andExpect(status().isCreated());
-        assertThat(nhatKyRepo.findByDoiTuongAndDoiTuongIdOrderByThoiGianDesc("NGUOI_DUNG", id("xem01")))
+        assertThat(nhatKyRepo.findByDoiTuongAndDoiTuongIdOrderByThoiGianDescIdDesc("NGUOI_DUNG", id("xem01")))
                 .anyMatch(n -> n.getHanhDong().equals("DOI_VAI_TRO") && n.getNguoiThucHienId().equals(id("admin")));
         // quản trị không tự hạ quyền mình
         goi(PUT("/api/v1/tai-khoan/" + id("admin") + "/vai-tro"), admin, Map.of("vaiTro", "THANH_VIEN_BQT", "danhSachQuyen", List.of("HO_DAN_XEM")))
