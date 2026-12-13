@@ -15,6 +15,13 @@ const AUTH = (() => {
     { nhom: 'Dân cư', muc: [
       { khoa: 'ho-dan', href: 'ho-dan.html', ten: 'Hộ dân', gui: 'GUI-07/08/09', can: 'HO_DAN_XEM' },
       { khoa: 'can-ho', href: 'can-ho.html', ten: 'Căn hộ', gui: 'GUI-07 (căn hộ)', can: 'HO_DAN_XEM' },
+      { khoa: 'nhan-khau', href: 'nhan-khau.html', ten: 'Nhân khẩu', gui: 'GUI-10', can: 'HO_DAN_XEM' },
+      { khoa: 'bien-dong', href: 'bien-dong.html', ten: 'Biến động & hộ theo ngày', gui: 'GUI-11/12', can: 'HO_DAN_XEM' },
+      { khoa: 'tam-tru', href: 'tam-tru.html', ten: 'Tạm trú / tạm vắng', gui: 'GUI-13', can: 'HO_DAN_XEM' },
+    ]},
+    { nhom: 'Thu phí', muc: [
+      { khoa: 'danh-muc-phi', href: 'danh-muc-phi.html', ten: 'Biểu phí bắt buộc', gui: 'MH-01', can: 'KHOAN_THU_XEM' },
+      { khoa: 'dot-dong-gop', href: 'dot-dong-gop.html', ten: 'Đợt đóng góp tự nguyện', gui: 'MH-02', can: 'KHOAN_THU_XEM' },
     ]},
     { nhom: 'Hệ thống', muc: [
       { khoa: 'phan-quyen', href: 'phan-quyen.html', ten: 'Tài khoản & phân quyền', gui: 'GUI-03/06', can: 'QUAN_TRI' },
@@ -78,7 +85,7 @@ const AUTH = (() => {
     menu.innerHTML = html;
     const chan = document.createElement('footer');
     chan.className = 'chan-trang';
-    chan.innerHTML = '<span>BlueMoon · Nhóm 12 · IT3180</span><span>v0.1-sprint1</span>';
+    chan.innerHTML = '<span>BlueMoon · Nhóm 12 · IT3180</span><span>v0.2-sprint2</span>';
     document.body.prepend(menu);
     document.body.prepend(tren);
     document.body.appendChild(chan);

@@ -47,7 +47,7 @@ main.noi-dung { margin-left: var(--menu-rong); padding: calc(var(--thanh-tren) +
 .tieu-de-trang p { color: var(--chu-phu); margin-top: 4px; font-size: 15px; }
 .the { background: var(--the); border: 1px solid var(--vien); border-radius: var(--bo); padding: 24px; margin-bottom: 24px; }
 .the h2 { font-size: 20px; margin-bottom: 16px; }
-.luoi-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; }
+.luoi-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 24px; }
 .luoi-tach { display: grid; grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); gap: 24px; align-items: start; }
 .o-so-lieu { background: var(--the); border: 1px solid var(--vien); border-radius: var(--bo); padding: 20px; }
 .o-so-lieu .so { font-size: 32px; font-weight: 700; color: var(--chinh); }
@@ -157,3 +157,4 @@ table.bang { width: 100%; border-collapse: collapse; font-size: 15px; }
   .chan-trang { padding: 0 16px; }
 }
 .nut-mo-menu { display: none; margin-left: 8px; background: none; border: 1px solid rgba(255,255,255,.3); color: #fff; border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+#ket-qua-xem > * { min-width: 0; overflow-x: auto; }

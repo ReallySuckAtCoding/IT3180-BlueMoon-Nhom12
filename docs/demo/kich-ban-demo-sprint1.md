@@ -1,6 +1,6 @@
 # Kịch bản demo Sprint 1 – 10 phút (S1-32, DỰ THẢO)
 
-> Người phụ trách theo bảng: Hoàng Tùng Lâm; phối hợp: Lường Nguyễn Anh Minh. Trợ lý AI soạn và đã chạy thử phần lớn các bước bằng trình duyệt tự động (trừ bước Ngừng hiệu lực và xem lịch sử diện tích trên giao diện) (xem `kiem-thu/ket-qua-luong-giao-dien.txt`). Người trình bày, ngày Sprint Review: **TBD**.
+> Người phụ trách theo bảng: Hoàng Tùng Lâm; phối hợp: Lường Nguyễn Anh Minh. Đã chạy thử phần lớn các bước bằng script giao diện (trừ bước Ngừng hiệu lực và xem lịch sử diện tích trên giao diện) (xem `kiem-thu/ket-qua-luong-giao-dien.txt`). Người trình bày, ngày Sprint Review: **TBD**.
 
 ## Chuẩn bị (trước giờ demo)
 1. Nạp lại CSDL sạch: `DROP DATABASE bluemoon_db;` → chạy `schema_sprint1.sql`, `seed_sprint1.sql` (README).
