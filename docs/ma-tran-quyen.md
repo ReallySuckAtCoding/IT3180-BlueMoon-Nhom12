@@ -1,6 +1,6 @@
-# Ma trận quyền Sprint 1 (S1-21, DỰ THẢO)
+# Ma trận quyền Sprint 1–2 (S1-21, S1-35, DỰ THẢO)
 
-> Người phụ trách theo bảng: Hoàng Việt Anh; phối hợp: Đoàn Trung Nghĩa, Nguyễn Gia Bảo. Trợ lý AI soạn từ Ma_tran_quyen (07_User_Story) và mã nguồn hiện tại. Phần Sprint 2 (khoản thu, MH-01…10) **chưa** có vì chưa truy cập được tài liệu GUI khoản thu. Chưa được nhóm xác nhận.
+> Người phụ trách theo bảng: Hoàng Việt Anh; phối hợp: Đoàn Trung Nghĩa, Nguyễn Gia Bảo. Soạn từ Ma_tran_quyen (07_User_Story) và mã nguồn hiện tại. Phần Sprint 2 (khoản thu, MH-01…10) **chưa** có vì chưa truy cập được tài liệu GUI khoản thu. Chưa được nhóm xác nhận.
 
 Ký hiệu: ✔ được phép · ✖ bị chặn (API trả 403, menu/nút bị ẩn) · — không áp dụng.
 "Đã đăng nhập" = mọi tài khoản HOAT_DONG có token hợp lệ.
@@ -38,3 +38,39 @@ Tài khoản CHO_DUYET / TU_CHOI / KHOA không nhận được token (403 khi đ
 | Đổi mật khẩu | doi-mat-khau.html | GUI-05 | Đã đăng nhập |
 | Đăng nhập / Đăng ký | login.html / dang-ky.html | GUI-01/02 | Công khai |
 Gõ thẳng URL trang không đủ quyền → chuyển tới 403.html (đã chụp ảnh `demo/anh/16-khong-co-quyen-403.png`).
+
+## Bổ sung Sprint 2 (DỰ THẢO, chờ nhóm chốt ở S2-01)
+Quyền mới: `KHOAN_THU_XEM` (xem biểu phí, đợt đóng góp), `KHOAN_THU_CAU_HINH` (thêm mức giá, tạo/kết thúc/xóa đợt; gán CAU_HINH thì hệ thống tự thêm XEM). Nhân khẩu, biến động, tạm trú/tạm vắng dùng lại `HO_DAN_XEM`/`HO_DAN_SUA` (chưa tách quyền riêng vì tài liệu chưa yêu cầu). `THU_TIEN` để Sprint 3. Tài khoản demo mới `phi01` = KHOAN_THU_XEM + KHOAN_THU_CAU_HINH, không có quyền hộ dân; `xem01` được thêm KHOAN_THU_XEM.
+
+| API | Quyền cần có | admin | bqt01 | phi01 | xem01 | Ca kiểm thử |
+|---|---|---|---|---|---|---|
+| GET /nhan-khau, /nhan-khau/{id}, /ho-dan/{id}/nhan-khau?ngay= | HO_DAN_XEM | ✔ | ✔ | ✖ | ✔ | AC-007A, AC-008B |
+| POST/PUT /nhan-khau | HO_DAN_SUA | ✔ | ✔ | ✖ | ✖ | AC-007A/B/C |
+| GET /bien-dong | HO_DAN_XEM | ✔ | ✔ | ✖ | ✔ | AC-008A |
+| POST /bien-dong | HO_DAN_SUA | ✔ | ✔ | ✖ | ✖ | AC-008A/C |
+| GET /tam-tru-tam-vang | HO_DAN_XEM | ✔ | ✔ | ✖ | ✔ | AC-009A |
+| POST /tam-tru-tam-vang, PUT /{id}/ket-thuc | HO_DAN_SUA | ✔ | ✔ | ✖ | ✖ | AC-009A/B/C |
+| GET /loai-phi, /bieu-phi, /bieu-phi/{id}, /bieu-phi/xem-truoc | KHOAN_THU_XEM | ✔ | ✖ | ✔ | ✔ | AC-011A/B |
+| POST /bieu-phi | KHOAN_THU_CAU_HINH | ✔ | ✖ | ✔ | ✖ | AC-011A/B/C |
+| GET /dot-dong-gop, /{id} | KHOAN_THU_XEM | ✔ | ✖ | ✔ | ✔ | AC-012A |
+| POST /dot-dong-gop, PUT /{id}/ket-thuc, DELETE /{id} | KHOAN_THU_CAU_HINH | ✔ | ✖ | ✔ | ✖ | AC-012A/B/C |
+
+### Quyền theo màn hình khoản thu MH-01…MH-10 (S1-35, dự thảo)
+Nguồn: tài liệu "GUI khoản thu" (Nguyễn Gia Bảo), phần 2 sơ đồ chuyển màn. Tài liệu không có cột "Quyền cần có", nên bảng dưới là đề xuất để nhóm chốt.
+
+| Màn | Nội dung | Quyền đề xuất | Sprint |
+|---|---|---|---|
+| MH-01 | Cài đặt biểu phí bắt buộc | Xem: KHOAN_THU_XEM; lưu: KHOAN_THU_CAU_HINH | 2 (đã làm: danh-muc-phi.html) |
+| MH-02 | Đợt đóng góp tự nguyện | Xem: KHOAN_THU_XEM; tạo/kết thúc/xóa: KHOAN_THU_CAU_HINH | 2 (đã làm: dot-dong-gop.html) |
+| MH-03, MH-04 | Thiết lập & phát hành kỳ thu | KHOAN_THU_CAU_HINH | 3 |
+| MH-05, MH-06, MH-07 | Thu tiền, ghi nhận đóng góp, biên lai | THU_TIEN (mới) | 3 |
+| MH-08 | Tra cứu công nợ | KHOAN_THU_XEM | 3 |
+| MH-09, MH-10 | Thống kê / báo cáo | Chờ chốt (có thể BAO_CAO_XEM) | 4 |
+
+| Mục menu | Trang | Mã | Quyền |
+|---|---|---|---|
+| Nhân khẩu | nhan-khau.html | GUI-10 | HO_DAN_XEM (nút Thêm/Sửa: HO_DAN_SUA) |
+| Biến động & hộ theo ngày | bien-dong.html | GUI-11/12 | HO_DAN_XEM (tab Ghi: HO_DAN_SUA) |
+| Tạm trú / tạm vắng | tam-tru.html | GUI-13 | HO_DAN_XEM (nút Đăng ký/Kết thúc: HO_DAN_SUA) |
+| Biểu phí bắt buộc | danh-muc-phi.html | MH-01 | KHOAN_THU_XEM (nút Thêm mức giá: KHOAN_THU_CAU_HINH) |
+| Đợt đóng góp tự nguyện | dot-dong-gop.html | MH-02 | KHOAN_THU_XEM (nút Tạo/Kết thúc/Xóa: KHOAN_THU_CAU_HINH) |
