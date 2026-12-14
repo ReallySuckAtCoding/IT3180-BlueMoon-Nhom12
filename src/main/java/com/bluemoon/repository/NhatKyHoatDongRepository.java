@@ -7,7 +7,7 @@ import java.util.List;
 
 public interface NhatKyHoatDongRepository extends JpaRepository<NhatKyHoatDong, Long> {
 
-    List<NhatKyHoatDong> findByDoiTuongAndDoiTuongIdOrderByThoiGianDesc(String doiTuong, Long doiTuongId);
+    List<NhatKyHoatDong> findByDoiTuongAndDoiTuongIdOrderByThoiGianDescIdDesc(String doiTuong, Long doiTuongId);
 
-    List<NhatKyHoatDong> findTop10ByOrderByThoiGianDesc();
+    List<NhatKyHoatDong> findTop10ByOrderByThoiGianDescIdDesc();
 }

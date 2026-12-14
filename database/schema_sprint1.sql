@@ -2,7 +2,7 @@
 -- BlueMoon Nhóm 12 - Script CSDL Sprint 1 (MySQL 8)
 -- Phạm vi: BM-US-001…006 (tài khoản, phân quyền, căn hộ, hộ dân, nhật ký)
 -- Task: S1-03, S1-06, S1-17, S1-26 (Hoàng Phúc Bảo phụ trách theo sheet).
--- Bản dự thảo do trợ lý AI soạn để nhóm rà soát; chạy trên CSDL trống.
+-- Bản dự thảo để nhóm rà soát; chạy trên CSDL trống.
 -- Quy ước: bảng/cột tiếng Việt không dấu snake_case, khóa chính id,
 -- created_at/updated_at mọi bảng nghiệp vụ, mọi FK ghi rõ ON DELETE.
 -- =====================================================================

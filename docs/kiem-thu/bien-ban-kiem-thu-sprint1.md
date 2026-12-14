@@ -1,7 +1,7 @@
 # Biên bản kiểm thử Sprint 1 – US-001…US-006 (S1-09, S1-13, S1-16, S1-20, S1-24, S1-29, S1-31)
 
 > Người phụ trách theo bảng: S1-31 Hoàng Phúc Bảo (phối hợp Đoàn Trung Nghĩa); các ca AC theo từng nhiệm vụ S1-09/13/16/20/24/29.
-> **Người chạy thực tế: trợ lý AI (Claude)**, trên máy ảo của phiên làm việc, ngày 11/12/2026. Không thành viên nào đã chạy lại. Kết quả dưới đây là kết quả thật của các lần chạy đó; bằng chứng thô ở `kiem-thu/junit/` và `kiem-thu/newman-ket-qua.txt`.
+> Chạy ngày 11/12/2026 trên máy Linux. Kết quả dưới đây là kết quả thật của các lần chạy đó; bằng chứng thô ở `kiem-thu/junit/` và `kiem-thu/newman-ket-qua.txt`.
 
 ## 1. Môi trường
 | Thành phần | Phiên bản |

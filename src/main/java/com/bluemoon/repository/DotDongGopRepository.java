@@ -1,0 +1,26 @@
+package com.bluemoon.repository;
+
+import com.bluemoon.model.DotDongGop;
+import com.bluemoon.model.TrangThaiDotDongGop;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+
+public interface DotDongGopRepository extends JpaRepository<DotDongGop, Long> {
+
+    @Query("select d.maDot from DotDongGop d where d.maDot like concat(:tienTo, '%')")
+    List<String> maDotTheoTienTo(@Param("tienTo") String tienTo);
+
+    @Query("""
+            select d from DotDongGop d
+            where (:trangThai is null or d.trangThai = :trangThai)
+              and (:tuKhoa is null or lower(d.ten) like lower(concat('%', :tuKhoa, '%'))
+                   or lower(d.maDot) like lower(concat('%', :tuKhoa, '%')))
+            """)
+    Page<DotDongGop> timKiem(@Param("trangThai") TrangThaiDotDongGop trangThai, @Param("tuKhoa") String tuKhoa,
+                             Pageable pageable);
+}
