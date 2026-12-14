@@ -1,6 +1,6 @@
 # Hồ sơ Scrum Sprint 1 (S1-33) – MẪU ĐỂ NHÓM ĐIỀN
 
-> Người phụ trách theo bảng: Đoàn Trung Nghĩa; phối hợp: Cả nhóm. Trợ lý AI **không** thể tổ chức Planning Poker, Review hay Retrospective thay nhóm; tệp này chỉ là khung. Mọi ô TBD do nhóm điền sau buổi họp thật.
+> Người phụ trách theo bảng: Đoàn Trung Nghĩa; phối hợp: Cả nhóm. Tệp này chỉ là khung. Mọi ô TBD do nhóm điền sau buổi họp thật.
 
 ## Sprint Goal (đề xuất, chờ nhóm chốt)
 "Có bản chạy đầu tiên v0.1-sprint1: tài khoản được đăng ký – duyệt – đăng nhập – đổi mật khẩu – sửa hồ sơ – phân quyền, và BQT quản lý được hộ dân, căn hộ (US-001…006)."

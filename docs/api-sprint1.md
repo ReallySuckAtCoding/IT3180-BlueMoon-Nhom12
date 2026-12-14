@@ -1,6 +1,6 @@
 # Tài liệu API Sprint 1 – tài khoản, hộ dân, căn hộ (S1-25, DỰ THẢO)
 
-> Người phụ trách theo bảng: Đoàn Trung Nghĩa; phối hợp: Lường Nguyễn Anh Minh (NX-02). Trợ lý AI soạn từ mã nguồn đang chạy; ví dụ phản hồi lấy từ lời gọi thật vào bản chạy cục bộ ngày 11/12/2026 (token cắt ngắn). **Chưa** đưa vào tài liệu API gốc của tác giả và chưa được người nhận xét kiểm tra lại.
+> Người phụ trách theo bảng: Đoàn Trung Nghĩa; phối hợp: Lường Nguyễn Anh Minh (NX-02). Soạn từ mã nguồn đang chạy; ví dụ phản hồi lấy từ lời gọi thật vào bản chạy cục bộ ngày 11/12/2026 (token cắt ngắn). **Chưa** đưa vào tài liệu API gốc của tác giả và chưa được người nhận xét kiểm tra lại.
 > Đặc tả đầy đủ, có thể thử trực tiếp: Swagger `http://localhost:8080/swagger-ui.html` (sinh tự động từ mã).
 
 Quy ước chung (lỗi, phân trang, mã HTTP): `docs/QUY_UOC.md`. Header xác thực: `Authorization: Bearer <token>`.

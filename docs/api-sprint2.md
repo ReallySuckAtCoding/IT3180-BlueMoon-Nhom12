@@ -1,6 +1,6 @@
 # Tài liệu API Sprint 2 – nhân khẩu, biến động, tạm trú/tạm vắng, biểu phí, đợt đóng góp (S2-28, DỰ THẢO)
 
-> Người phụ trách theo bảng: Đoàn Trung Nghĩa; phối hợp: Hoàng Việt Anh. Trợ lý AI soạn từ mã nguồn bản 0.2.0-sprint2; mọi đường dẫn đã được gọi thật bằng collection `postman/BlueMoon_Sprint2.postman_collection.json` ngày 11/12/2026 (62 request, 109 kiểm tra đạt). Chưa được người phụ trách rà soát, chưa gộp vào tài liệu API gốc.
+> Người phụ trách theo bảng: Đoàn Trung Nghĩa; phối hợp: Hoàng Việt Anh. Soạn từ mã nguồn bản 0.2.0-sprint2; mọi đường dẫn đã được gọi thật bằng collection `postman/BlueMoon_Sprint2.postman_collection.json` ngày 11/12/2026 (62 request, 109 kiểm tra đạt). Chưa được người phụ trách rà soát, chưa gộp vào tài liệu API gốc.
 > Swagger: `http://localhost:8080/swagger-ui.html`. Quy ước lỗi, phân trang: `docs/QUY_UOC.md` (giữ nguyên từ Sprint 1).
 
 Quy ước ngày: khoảng cư trú, tạm trú/tạm vắng và biểu phí là **[tuNgay, denNgay)**, `denNgay = null` là còn hiệu lực (QD-07). Riêng đợt đóng góp `denNgay` **tính cả ngày đó** (theo MH-02). Tiền: DECIMAL, làm tròn HALF_UP đến đồng (QD-09).
