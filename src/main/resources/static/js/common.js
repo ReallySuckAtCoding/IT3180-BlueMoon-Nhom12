@@ -66,7 +66,31 @@ const NHAN_TRANG_THAI = {
   CHO_DUYET: ['Chờ duyệt', 'tt-vang'], HOAT_DONG: ['Hoạt động', 'tt-xanh'],
   TU_CHOI: ['Từ chối', 'tt-do'], KHOA: ['Bị khóa', 'tt-xam'],
   HIEU_LUC: ['Đang hiệu lực', 'tt-xanh'], NGUNG: ['Ngừng hiệu lực', 'tt-xam'],
+  // Sprint 2
+  DANG_CU_TRU: ['Đang cư trú', 'tt-xanh'], KHONG_CU_TRU: ['Không còn cư trú', 'tt-xam'], SAP_CU_TRU: ['Sắp cư trú', 'tt-vang'],
+  DANG_HIEU_LUC: ['Đang hiệu lực', 'tt-xanh'], SAP_HIEU_LUC: ['Sắp hiệu lực', 'tt-vang'], DA_KET_THUC: ['Đã kết thúc', 'tt-xam'],
+  DANG_AP_DUNG: ['Đang áp dụng', 'tt-xanh'], SAP_AP_DUNG: ['Sắp áp dụng', 'tt-vang'], HET_HIEU_LUC: ['Hết hiệu lực (chỉ xem)', 'tt-xam'],
+  DANG_MO: ['Đang mở', 'tt-xanh'], CHUA_BAT_DAU: ['Chưa bắt đầu', 'tt-vang'], QUA_HAN: ['Quá ngày kết thúc', 'tt-do'],
+  TAM_TRU: ['Tạm trú', 'tt-lam'], TAM_VANG: ['Tạm vắng', 'tt-vang'],
 };
+const TEN_QUAN_HE = { CHU_HO: 'Chủ hộ', VO_CHONG: 'Vợ/chồng', CON: 'Con', CHA_ME: 'Cha/mẹ', ANH_CHI_EM: 'Anh/chị/em', ONG_BA: 'Ông/bà', CHAU: 'Cháu', KHAC: 'Khác' };
+const TEN_GIOI_TINH = { NAM: 'Nam', NU: 'Nữ', KHAC: 'Khác' };
+const TEN_BIEN_DONG = { GHI_NHAN_BAN_DAU: 'Ghi nhận ban đầu', CHUYEN_DEN: 'Chuyển đến', CHUYEN_DI: 'Chuyển đi', DOI_QUAN_HE: 'Đổi quan hệ' };
+function luaChon(doiTuong, chon) {
+  return Object.entries(doiTuong).map(([ma, ten]) => `<option value="${ma}"${ma === chon ? ' selected' : ''}>${e(ten)}</option>`).join('');
+}
+/** Số tiền VNĐ, không dùng phép tính số thực để ra tiền – chỉ hiển thị giá trị máy chủ trả về (QD-09). */
+function tien(v) {
+  if (v === null || v === undefined) return '—';
+  return Number(v).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' đ';
+}
+/** Ngày trước một ngày ISO (để hiển thị khoảng [từ, đến) dạng "đến hết ngày …"). */
+function ngayTruoc(s) {
+  if (!s) return null;
+  const t = new Date(s + 'T00:00:00'); t.setDate(t.getDate() - 1);
+  const p = n => String(n).padStart(2, '0');
+  return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`;
+}
 function nhanTrangThai(ma) {
   const [ten, lop] = NHAN_TRANG_THAI[ma] || [ma, 'tt-xam'];
   return `<span class="nhan-tt ${lop}">${e(ten)}</span>`;
