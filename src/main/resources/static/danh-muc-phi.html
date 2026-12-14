@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8">
+  <link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biểu phí bắt buộc – BlueMoon</title><link rel="stylesheet" href="css/layout.css"></head>
+<body>
+<main class="noi-dung">
+  <div class="tieu-de-trang"><div><h1>Biểu phí bắt buộc</h1><p>MH-01 Cài đặt biểu phí · BM-US-011</p></div>
+    <button class="nut nut-chinh an" type="button" id="nut-tao">+ Thêm mức giá mới</button></div>
+  <div class="hang-so-lieu" id="the-loai-phi"></div>
+  <div class="thong-bao" style="margin:12px 0">Mỗi lần đổi giá là một <b>phiên bản mới</b> áp dụng từ tháng được chọn. Phiên bản đã lưu chỉ xem, không sửa giá,
+    nên số tiền của các kỳ trước không đổi (AC-011C). Tính theo tháng tròn: hiệu lực bắt đầu từ ngày 1 của tháng (QD-08, chờ nhóm chốt).</div>
+  <form class="thanh-loc" id="form-loc">
+    <div><label class="nhan-truong" for="loaiPhiId">Loại phí</label><select class="o-nhap" id="loaiPhiId" name="loaiPhiId"><option value="">Tất cả</option></select></div>
+    <button class="nut nut-chinh" type="submit">Lọc</button>
+  </form>
+  <div class="vung-bang"><table class="bang">
+    <thead><tr><th>Loại phí</th><th>Cách tính</th><th class="so">Đơn giá</th><th>Áp dụng từ tháng</th><th>Đến hết tháng</th><th>Ghi chú</th><th>Trạng thái</th></tr></thead>
+    <tbody id="than-bang"><tr><td colspan="7" class="trang-thai-bang">Đang tải…</td></tr></tbody></table></div>
+</main>
+<script src="js/common.js"></script>
+<script src="js/auth.js"></script>
+<script>
+if (AUTH.batDauTrang('danh-muc-phi', 'KHOAN_THU_XEM', 'Thu phí / <b>Biểu phí bắt buộc</b>')) {
+  const coSua = AUTH.coQuyen('KHOAN_THU_CAU_HINH');
+  let dsLoai = [];
+  const tbody = document.getElementById('than-bang'), formLoc = document.getElementById('form-loc');
+  if (coSua) document.getElementById('nut-tao').classList.remove('an');
+  const thang = s => s ? s.substring(5, 7) + '/' + s.substring(0, 4) : '—';
+  const DON_VI = { THEO_M2: 'đ/m²/tháng', THEO_HO: 'đ/hộ/tháng' };
+
+  async function taiLoai() {
+    dsLoai = await goiApi('/loai-phi');
+    document.getElementById('the-loai-phi').innerHTML = dsLoai.map(l => `<div class="o-so-lieu">
+      <div class="so">${l.donGiaApDung != null ? tien(l.donGiaApDung).replace(' đ', '') : '—'}</div>
+      <div class="nhan">${e(l.ten)} · ${e(DON_VI[l.cachTinh])}<br>${l.donGiaApDung != null ? 'đang áp dụng từ ' + thang(l.apDungTuNgay) : 'chưa cấu hình cho tháng này'}</div></div>`).join('');
+    formLoc.loaiPhiId.innerHTML = '<option value="">Tất cả</option>' + dsLoai.map(l => `<option value="${l.id}">${e(l.ten)}</option>`).join('');
+  }
+  formLoc.addEventListener('submit', ev => { ev.preventDefault(); taiBang(); });
+
+  async function taiBang() {
+    tbody.innerHTML = '<tr><td colspan="7" class="trang-thai-bang">Đang tải…</td></tr>';
+    try {
+      const ds = await goiApi('/bieu-phi' + (formLoc.loaiPhiId.value ? '?loaiPhiId=' + formLoc.loaiPhiId.value : ''));
+      tbody.innerHTML = ds.length ? ds.map(b => `<tr><td><b>${e(b.tenLoaiPhi)}</b></td><td>${e(DON_VI[b.cachTinh])}</td>
+        <td class="so">${tien(b.donGia)}</td><td>${thang(b.tuNgay)}</td><td>${b.denNgay ? thang(ngayTruoc(b.denNgay)) : 'Đến khi có giá mới'}</td>
+        <td>${e(b.ghiChu || '')}</td><td>${nhanTrangThai(b.trangThai)}</td></tr>`).join('')
+        : '<tr><td colspan="7" class="trang-thai-bang">Chưa có biểu phí. Bấm “Thêm mức giá mới”.</td></tr>';
+    } catch (err) { tbody.innerHTML = `<tr><td colspan="7" class="trang-thai-bang">Chưa tải được dữ liệu. ${e(err.message)}</td></tr>`; }
+  }
+
+  function moTao() {
+    const d0 = new Date(); const thangSau = `${d0.getMonth() === 11 ? d0.getFullYear() + 1 : d0.getFullYear()}-${String((d0.getMonth() + 1) % 12 + 1).padStart(2, '0')}`;
+    const hop = moHopThoai('Thêm mức giá mới (MH-01)', `
+      <form id="form-tao" novalidate><div class="loi-chung thong-bao loi an" role="alert"></div>
+      <div class="luoi-2">
+        <div class="truong"><label for="loaiTao">Loại phí <span class="bat-buoc">*</span></label>
+          <select class="o-nhap" id="loaiTao" name="loaiPhiId"><option value="">— Chọn loại phí —</option>
+          ${dsLoai.map(l => `<option value="${l.id}">${e(l.ten)} (${e(DON_VI[l.cachTinh])})</option>`).join('')}</select>
+          <div class="loi-truong" data-cho="loaiPhiId"></div></div>
+        <div class="truong"><label for="donGia">Đơn giá (VNĐ) <span class="bat-buoc">*</span></label>
+          <input class="o-nhap" id="donGia" name="donGia" inputmode="decimal" placeholder="vd. 5500"><div class="loi-truong" data-cho="donGia"></div></div>
+        <div class="truong"><label for="tuThang">Áp dụng từ tháng <span class="bat-buoc">*</span></label>
+          <input class="o-nhap" type="month" id="tuThang" name="tuThang" value="${thangSau}"><div class="loi-truong" data-cho="tuNgay"></div></div>
+        <div class="truong"><label for="denThang">Áp dụng đến hết tháng</label>
+          <input class="o-nhap" type="month" id="denThang" name="denThang"><div class="goi-y">Để trống: áp dụng đến khi có mức giá mới.</div>
+          <div class="loi-truong" data-cho="denNgay"></div></div>
+        <div class="truong" style="grid-column:1/-1"><label for="ghiChu">Ghi chú / căn cứ</label>
+          <input class="o-nhap" id="ghiChu" name="ghiChu" maxlength="255" placeholder="vd. Theo biên bản họp BQT ngày …"></div>
+      </div>
+      <div class="the" style="margin:8px 0" id="xem-truoc" aria-live="polite"><b>Xem trước</b>: căn
+        <input class="o-nhap" id="dtThu" value="70" style="width:90px;display:inline-block" inputmode="decimal"> m² →
+        <span id="so-thu">nhập đơn giá để xem</span></div>
+      <div class="nhom-nut" style="justify-content:flex-end"><button type="button" class="nut nut-phu" data-dong>Hủy</button>
+        <button type="submit" class="nut nut-chinh" id="nut-luu">Lưu biểu phí</button></div></form>`);
+    const f = hop.querySelector('#form-tao');
+    const veThu = () => {
+      const g = f.donGia.value.replace(',', '.'), dt = hop.querySelector('#dtThu').value.replace(',', '.');
+      const l = dsLoai.find(x => String(x.id) === f.loaiPhiId.value);
+      if (!/^\d+(\.\d{1,2})?$/.test(g) || +g <= 0) { hop.querySelector('#so-thu').textContent = 'nhập đơn giá > 0 để xem'; return; }
+      // Tính bằng số nguyên (BigInt, phần trăm) để không lệch lẻ; làm tròn HALF_UP về đồng như máy chủ (QD-09)
+      const xu = v => { const [n, t = ''] = v.split('.'); return BigInt(n) * 100n + BigInt((t + '00').substring(0, 2)); };
+      if (!/^\d+(\.\d{1,2})?$/.test(dt)) { hop.querySelector('#so-thu').textContent = 'nhập diện tích hợp lệ'; return; }
+      const tich = l && l.cachTinh === 'THEO_HO' ? xu(g) * 100n : xu(dt) * xu(g);   // đơn vị 1/10000 đồng
+      const so = Number((tich + 5000n) / 10000n);
+      hop.querySelector('#so-thu').textContent = `khoảng ${tien(so)} / tháng` + (l && l.cachTinh === 'THEO_HO' ? ' (theo hộ)' : '');
+    };
+    ['input', 'change'].forEach(evt => f.addEventListener(evt, veThu));
+    f.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const d = duLieuForm(f), loi = {};
+      const g = (d.donGia || '').replace(',', '.');
+      if (!d.loaiPhiId) loi.loaiPhiId = 'Vui lòng chọn loại phí cần cấu hình.';
+      if (!/^\d+(\.\d{1,2})?$/.test(g) || +g <= 0) loi.donGia = 'Đơn giá phải là số lớn hơn 0.';
+      if (!d.tuThang) loi.tuNgay = 'Chọn tháng bắt đầu.';
+      if (d.denThang && d.denThang < d.tuThang) loi.denNgay = 'Ngày kết thúc phải sau ngày bắt đầu hiệu lực.';
+      if (Object.keys(loi).length) return hienLoiForm(f, { loiTruong: loi, message: '' });
+      let denNgay = null;
+      if (d.denThang) { const [y, m] = d.denThang.split('-').map(Number); denNgay = m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`; }
+      const body = { loaiPhiId: +d.loaiPhiId, donGia: g, tuNgay: d.tuThang + '-01', ghiChu: d.ghiChu };
+      if (denNgay) body.denNgay = denNgay;
+      const l = dsLoai.find(x => x.id === body.loaiPhiId);
+      const ok = await xacNhan({ tieuDe: 'Lưu phiên bản biểu phí', noiDung: `${e(l.ten)}: <b>${tien(g)}</b> ${e(DON_VI[l.cachTinh])} từ tháng <b>${thang(body.tuNgay)}</b>${d.denThang ? ' đến hết tháng ' + thang(d.denThang + '-01') : ''}.<br>Phiên bản đang mở trước đó (nếu có) sẽ kết thúc trước tháng này; giá các tháng trước giữ nguyên.` });
+      if (!ok) return;
+      await dangXuLy(hop.querySelector('#nut-luu'), 'Đang lưu…', async () => {
+        try {
+          await goiApi('/bieu-phi', { method: 'POST', body });
+          hop.dong(); toast('Đã lưu phiên bản biểu phí mới thành công.');
+          await taiLoai(); formLoc.loaiPhiId.value = String(body.loaiPhiId); await taiBang();
+        } catch (err) { hienLoiForm(f, err); }
+      });
+    });
+  }
+  document.getElementById('nut-tao').addEventListener('click', moTao);
+
+  (async () => { try { await taiLoai(); } catch (err) { toast(err.message, 'loi'); } taiBang(); })();
+}
+</script>
+</body>
+</html>

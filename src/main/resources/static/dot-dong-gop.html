@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8">
+  <link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đợt đóng góp tự nguyện – BlueMoon</title><link rel="stylesheet" href="css/layout.css"></head>
+<body>
+<main class="noi-dung">
+  <div class="tieu-de-trang"><div><h1>Đợt đóng góp tự nguyện</h1><p>MH-02 Quản lý đợt đóng góp · BM-US-012</p></div>
+    <button class="nut nut-chinh an" type="button" id="nut-tao">+ Tạo đợt mới</button></div>
+  <div class="thong-bao" style="margin-bottom:12px">Đóng góp là <b>tự nguyện</b>: hệ thống không sinh khoản nợ hay nhắc nợ cho hộ chưa tham gia (AC-012B).
+    Đợt đã có giao dịch không xóa được, chỉ <b>Kết thúc đợt</b> (AC-012C). Ghi nhận khoản đóng góp (MH-06) có ở Sprint 3.</div>
+  <form class="thanh-loc" id="form-loc">
+    <div><label class="nhan-truong" for="tuKhoa">Tên hoặc mã đợt</label><input class="o-nhap" id="tuKhoa" name="tuKhoa"></div>
+    <div><label class="nhan-truong" for="trangThai">Trạng thái</label>
+      <select class="o-nhap" id="trangThai" name="trangThai"><option value="">Tất cả</option><option value="DANG_MO">Đang mở</option><option value="DA_KET_THUC">Đã kết thúc</option></select></div>
+    <button class="nut nut-chinh" type="submit">Lọc</button>
+  </form>
+  <div class="vung-bang"><table class="bang">
+    <thead><tr><th>Mã đợt</th><th>Tên đợt / mục đích</th><th>Thời gian</th><th>Trạng thái</th><th class="so">Số hộ tham gia</th><th class="so">Tổng đã nhận</th><th>Thao tác</th></tr></thead>
+    <tbody id="than-bang"><tr><td colspan="7" class="trang-thai-bang">Đang tải…</td></tr></tbody></table></div>
+  <div class="phan-trang" id="phan-trang"></div>
+</main>
+<script src="js/common.js"></script>
+<script src="js/auth.js"></script>
+<script>
+if (AUTH.batDauTrang('dot-dong-gop', 'KHOAN_THU_XEM', 'Thu phí / <b>Đợt đóng góp</b>')) {
+  const coSua = AUTH.coQuyen('KHOAN_THU_CAU_HINH');
+  const tbody = document.getElementById('than-bang'), formLoc = document.getElementById('form-loc');
+  let dsHienTai = [];
+  if (coSua) document.getElementById('nut-tao').classList.remove('an');
+  formLoc.addEventListener('submit', ev => { ev.preventDefault(); taiDanhSach(0); });
+
+  async function taiDanhSach(p) {
+    const q = new URLSearchParams({ page: p, size: 10 });
+    ['tuKhoa', 'trangThai'].forEach(k => { if (formLoc[k].value.trim()) q.set(k, formLoc[k].value.trim()); });
+    tbody.innerHTML = '<tr><td colspan="7" class="trang-thai-bang">Đang tải…</td></tr>';
+    try {
+      const kq = await goiApi('/dot-dong-gop?' + q);
+      dsHienTai = kq.items;
+      tbody.innerHTML = kq.items.length ? kq.items.map(d => `<tr data-id="${d.id}">
+          <td><b>${e(d.maDot)}</b></td><td><b>${e(d.ten)}</b><div class="goi-y">${e(d.mucDich)}</div></td>
+          <td>${ngay(d.tuNgay)} – ${ngay(d.denNgay)}${d.ngayKetThucThucTe ? '<div class="goi-y">Kết thúc ngày ' + ngay(d.ngayKetThucThucTe) + '</div>' : ''}</td>
+          <td>${nhanTrangThai(d.trangThaiHienThi)}</td><td class="so">${d.soHoThamGia}</td><td class="so">${tien(d.tongDaNhan)}</td>
+          <td><div class="nhom-nut">${coSua && d.trangThai === 'DANG_MO' ? `<button class="nut nut-phu nut-nho" type="button" data-kt="${d.id}">Kết thúc đợt</button>` : ''}
+            ${coSua && d.duocXoa ? `<button class="nut nut-canh-bao nut-nho" type="button" data-xoa="${d.id}">Xóa</button>` : ''}</div></td></tr>`).join('')
+        : '<tr><td colspan="7" class="trang-thai-bang">Chưa có đợt đóng góp theo bộ lọc.</td></tr>';
+      document.getElementById('phan-trang').innerHTML = phanTrangHtml(kq, 'taiDanhSach');
+      tbody.querySelectorAll('[data-kt]').forEach(b => b.addEventListener('click', () => ketThuc(dsHienTai.find(x => x.id === +b.dataset.kt), b)));
+      tbody.querySelectorAll('[data-xoa]').forEach(b => b.addEventListener('click', () => xoa(dsHienTai.find(x => x.id === +b.dataset.xoa), b)));
+    } catch (err) { tbody.innerHTML = `<tr><td colspan="7" class="trang-thai-bang">Chưa tải được dữ liệu. ${e(err.message)}</td></tr>`; }
+  }
+  window.taiDanhSach = taiDanhSach;
+
+  async function ketThuc(d, nut) {
+    const ok = await xacNhan({ tieuDe: 'Kết thúc đợt ' + d.maDot, noiDung: `Kết thúc đợt <b>${e(d.ten)}</b>? Sau khi kết thúc, hệ thống ngừng nhận đóng góp mới cho đợt này. Lịch sử giao dịch được giữ nguyên.`, nutXacNhan: 'Kết thúc đợt', kieu: 'canh-bao' });
+    if (!ok) return;
+    await dangXuLy(nut, 'Đang lưu…', async () => {
+      try { await goiApi(`/dot-dong-gop/${d.id}/ket-thuc`, { method: 'PUT' }); toast('Đợt đóng góp đã chuyển sang trạng thái Đã kết thúc và ngừng nhận giao dịch mới.'); taiDanhSach(0); }
+      catch (err) { toast(err.message, 'loi'); }
+    });
+  }
+  async function xoa(d, nut) {
+    const ok = await xacNhan({ tieuDe: 'Xóa đợt ' + d.maDot, noiDung: `Xóa đợt <b>${e(d.ten)}</b>? Chỉ xóa được đợt chưa có giao dịch nào.`, nutXacNhan: 'Xóa', kieu: 'canh-bao' });
+    if (!ok) return;
+    await dangXuLy(nut, 'Đang xóa…', async () => {
+      try { await goiApi(`/dot-dong-gop/${d.id}`, { method: 'DELETE' }); toast('Đã xóa đợt ' + d.maDot + '.'); taiDanhSach(0); }
+      catch (err) { toast(err.message, 'loi'); taiDanhSach(0); }
+    });
+  }
+
+  function moTao() {
+    const hop = moHopThoai('Tạo đợt đóng góp (MH-02)', `
+      <form id="form-tao" novalidate><div class="loi-chung thong-bao loi an" role="alert"></div>
+      <div class="truong"><label>Mã đợt</label><input class="o-nhap" value="Hệ thống tự sinh khi lưu (DOT-năm-số)" readonly></div>
+      <div class="truong"><label for="ten">Tên đợt vận động <span class="bat-buoc">*</span></label>
+        <input class="o-nhap" id="ten" name="ten" maxlength="150"><div class="loi-truong" data-cho="ten"></div></div>
+      <div class="truong"><label for="mucDich">Mục đích vận động <span class="bat-buoc">*</span></label>
+        <textarea class="o-nhap" id="mucDich" name="mucDich" rows="3" maxlength="1000"></textarea><div class="loi-truong" data-cho="mucDich"></div></div>
+      <div class="luoi-2">
+        <div class="truong"><label for="tuNgay">Ngày bắt đầu <span class="bat-buoc">*</span></label>
+          <input class="o-nhap" type="date" id="tuNgay" name="tuNgay" value="${homNay()}"><div class="loi-truong" data-cho="tuNgay"></div></div>
+        <div class="truong"><label for="denNgay">Ngày kết thúc <span class="bat-buoc">*</span></label>
+          <input class="o-nhap" type="date" id="denNgay" name="denNgay"><div class="loi-truong" data-cho="denNgay"></div></div>
+      </div>
+      <div class="nhom-nut" style="justify-content:flex-end"><button type="button" class="nut nut-phu" data-dong>Hủy</button>
+        <button type="submit" class="nut nut-chinh" id="nut-luu">Lưu đợt</button></div></form>`);
+    const f = hop.querySelector('#form-tao');
+    f.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const d = duLieuForm(f), loi = {};
+      if (!d.ten.trim()) loi.ten = 'Vui lòng nhập tên đợt đóng góp tự nguyện.';
+      if (!d.mucDich.trim()) loi.mucDich = 'Vui lòng nhập mục đích của đợt vận động.';
+      if (!d.tuNgay) loi.tuNgay = 'Nhập ngày bắt đầu.';
+      if (!d.denNgay) loi.denNgay = 'Nhập ngày kết thúc.';
+      else if (d.tuNgay && d.denNgay < d.tuNgay) loi.denNgay = 'Ngày kết thúc không được nhỏ hơn ngày bắt đầu.';
+      if (Object.keys(loi).length) return hienLoiForm(f, { loiTruong: loi, message: '' });
+      await dangXuLy(hop.querySelector('#nut-luu'), 'Đang lưu…', async () => {
+        try {
+          const kq = await goiApi('/dot-dong-gop', { method: 'POST', body: d });
+          hop.dong(); toast('Đã tạo đợt ' + kq.maDot + '.');
+          formLoc.reset(); taiDanhSach(0);
+        } catch (err) { hienLoiForm(f, err); }
+      });
+    });
+  }
+  document.getElementById('nut-tao').addEventListener('click', moTao);
+  taiDanhSach(0);
+}
+</script>
+</body>
+</html>

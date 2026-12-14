@@ -36,9 +36,26 @@ public abstract class KiemThuCoSo {
     @Autowired protected DienTichCanHoRepository dienTichRepo;
     @Autowired protected HoDanRepository hoDanRepo;
     @Autowired protected NhatKyHoatDongRepository nhatKyRepo;
+    // Sprint 2
+    @Autowired protected NhanKhauRepository nhanKhauRepo;
+    @Autowired protected CuTruRepository cuTruRepo;
+    @Autowired protected BienDongNhanKhauRepository bienDongRepo;
+    @Autowired protected TamTruTamVangRepository tamTruRepo;
+    @Autowired protected LoaiPhiRepository loaiPhiRepo;
+    @Autowired protected BieuPhiRepository bieuPhiRepo;
+    @Autowired protected DotDongGopRepository dotRepo;
+    @Autowired protected GiaoDichDongGopRepository giaoDichRepo;
 
     @BeforeEach
     void datLai() {
+        giaoDichRepo.deleteAll();
+        dotRepo.deleteAll();
+        bieuPhiRepo.deleteAll();
+        loaiPhiRepo.deleteAll();
+        tamTruRepo.deleteAll();
+        bienDongRepo.deleteAll();
+        cuTruRepo.deleteAll();
+        nhanKhauRepo.deleteAll();
         hoDanRepo.deleteAll();
         dienTichRepo.deleteAll();
         canHoRepo.deleteAll();
@@ -52,6 +69,26 @@ public abstract class KiemThuCoSo {
         NguoiDung tc = taoNguoiDung("tuchoi01", null, TrangThaiTaiKhoan.TU_CHOI, Set.of());
         tc.setLyDoTuChoi("Không thuộc BQT");
         nguoiDungRepo.save(tc);
+        taoNguoiDung("phi01", VaiTro.THANH_VIEN_BQT, TrangThaiTaiKhoan.HOAT_DONG, Set.of(Quyen.KHOAN_THU_XEM, Quyen.KHOAN_THU_CAU_HINH));
+        taoNguoiDung("xemphi01", VaiTro.THANH_VIEN_BQT, TrangThaiTaiKhoan.HOAT_DONG, Set.of(Quyen.KHOAN_THU_XEM));
+    }
+
+    /** Hộ hiệu lực từ 01/01/2026 tại một căn mới (dữ liệu nền Sprint 2). */
+    protected HoDan taoHo(String maHo, String maCan) {
+        HoDan h = new HoDan();
+        h.setMaHo(maHo);
+        h.setTenChuHo("Chủ hộ " + maHo);
+        h.setCanHo(taoCanHo(maCan, "70.00"));
+        h.setNgayBatDau(LocalDate.of(2026, 1, 1));
+        return hoDanRepo.save(h);
+    }
+
+    /** Thêm nhân khẩu qua API (bqt01) và trả về id. */
+    protected long themNhanKhau(String token, long hoDanId, String hoTen, String cccd, String quanHe, String ngayGhiNhan) throws Exception {
+        java.util.Map<String, Object> b = new java.util.HashMap<>();
+        b.put("hoTen", hoTen); b.put("ngaySinh", "1990-05-01"); b.put("gioiTinh", "NAM");
+        b.put("soDinhDanh", cccd); b.put("hoDanId", hoDanId); b.put("quanHe", quanHe); b.put("ngayGhiNhan", ngayGhiNhan);
+        return json(goi(POST("/api/v1/nhan-khau"), token, b).andExpect(status().isCreated())).get("id").asLong();
     }
 
     protected NguoiDung taoNguoiDung(String ten, VaiTro vt, TrangThaiTaiKhoan tt, Set<Quyen> quyen) {
