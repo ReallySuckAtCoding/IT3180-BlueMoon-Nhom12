@@ -198,6 +198,9 @@ public class NguoiDungService {
         if (quyen.contains(Quyen.KHOAN_THU_CAU_HINH)) {
             quyen.add(Quyen.KHOAN_THU_XEM); // cấu hình phí bao hàm xem (Sprint 2)
         }
+        if (quyen.contains(Quyen.THU_TIEN)) {
+            quyen.add(Quyen.KHOAN_THU_XEM); // người thu phải thấy bảng kê, đợt và phiếu thu (Sprint 3, dự thảo D13)
+        }
         nd.setVaiTro(req.vaiTro());
         nd.getDanhSachQuyen().clear();
         if (req.vaiTro() == VaiTro.THANH_VIEN_BQT) {
