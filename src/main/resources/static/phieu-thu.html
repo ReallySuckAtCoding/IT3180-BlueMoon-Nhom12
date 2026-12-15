@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8">
+  <link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phiếu thu – BlueMoon</title><link rel="stylesheet" href="css/layout.css"></head>
+<body>
+<main class="noi-dung">
+  <div class="tieu-de-trang khong-in"><div><h1>Phiếu thu</h1><p>MH-07 Xem / in phiếu thu · BM-US-015, BM-US-016</p></div>
+    <div class="nhom-nut"><button class="nut nut-phu" type="button" onclick="history.length > 1 ? history.back() : location.href = 'trang-chu.html'">‹ Quay lại</button>
+      <button class="nut nut-chinh" type="button" onclick="window.print()">In phiếu thu</button></div></div>
+  <form class="thanh-loc khong-in" id="form-tim"><div><label class="nhan-truong" for="so">Số phiếu</label><input class="o-nhap" id="so" name="so" placeholder="PT-yyyyMM-xxxxx"></div>
+    <button class="nut nut-phu" type="submit">Tìm phiếu</button></form>
+  <div id="giay" class="giay-in"><p class="trang-thai-bang">Nhập số phiếu để xem.</p></div>
+</main>
+<script src="js/common.js"></script>
+<script src="js/auth.js"></script>
+<script>
+if (AUTH.batDauTrang(AUTH.coQuyen('THU_TIEN') ? 'thu-phi' : 'ky-thu', 'KHOAN_THU_XEM', 'Thu phí / <b>Phiếu thu</b>')) {
+  const giay = document.getElementById('giay'), oSo = document.getElementById('so');
+  async function tai(so) {
+    history.replaceState(null, '', '?so=' + encodeURIComponent(so));
+    giay.innerHTML = '<p class="trang-thai-bang">Đang tải…</p>';
+    try {
+      const p = await goiApi('/phieu-thu/' + encodeURIComponent(so));
+      document.title = 'Phiếu thu ' + p.soPhieu + ' – BlueMoon';
+      giay.innerHTML = `
+        <div class="dau-giay"><div><b>BAN QUẢN TRỊ CHUNG CƯ BLUEMOON</b><div class="goi-y">Phần mềm BlueMoon · Nhóm 12</div></div>
+          <div style="text-align:right">Số phiếu: <b id="so-phieu">${e(p.soPhieu)}</b><div class="goi-y">${e(p.tenLoai)}</div></div></div>
+        <h2>Phiếu thu</h2>
+        <div class="so-giay">Lập lúc ${ngayGio(p.thoiDiemLap)} · Mã giao dịch ${e(p.maGiaoDich)}</div>
+        <dl class="danh-sach-thong-tin"><dt>Hộ nộp</dt><dd>${e(p.maHo)} – ${e(p.tenChuHo)} (căn ${e(p.maCanHo)})</dd>
+          <dt>Người nộp</dt><dd>${e(p.nguoiNop || '—')}</dd>
+          <dt>Nội dung</dt><dd>${e(p.tenNguon)} (${e(p.nguon)})</dd>
+          <dt>Hình thức</dt><dd>${e(p.tenHinhThuc)}</dd>${p.ghiChu ? `<dt>Ghi chú</dt><dd>${e(p.ghiChu)}</dd>` : ''}</dl>
+        <table class="bang"><thead><tr><th>Nội dung thu</th><th class="so">Số tiền</th></tr></thead><tbody>
+          ${p.chiTiet.map(d => `<tr><td>${e(d.noiDung)}</td><td class="so">${tien(d.soTien)}</td></tr>`).join('')}
+          <tr class="tong-cong"><td>Tổng cộng</td><td class="so">${tien(p.tongTien)}</td></tr></tbody></table>
+        <p style="margin-top:12px">Bằng chữ: <i>${e(p.tongTienBangChu)}</i></p>
+        <div class="ky-ten"><div><b>Người nộp tiền</b><div class="goi-y">(Ký, ghi rõ họ tên)</div></div>
+          <div><b>Người thu tiền</b><div class="goi-y">(Ký, ghi rõ họ tên)</div><div style="margin-top:56px">${e(p.tenNguoiThu || '')}</div></div></div>
+        <div class="chan-giay">Chứng từ điện tử đã khóa chỉnh sửa. Bản in lại giữ nguyên mã phiếu gốc.</div>`;
+    } catch (err) { giay.innerHTML = `<p class="thong-bao loi">${e(err.message)}</p>`; }
+  }
+  document.getElementById('form-tim').addEventListener('submit', ev => { ev.preventDefault(); if (oSo.value.trim()) tai(oSo.value.trim()); });
+  const so = new URLSearchParams(location.search).get('so');
+  if (so) { oSo.value = so; tai(so); }
+}
+</script>
+</body>
+</html>

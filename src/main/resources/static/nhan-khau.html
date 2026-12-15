@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8">
+  <link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nhân khẩu – BlueMoon</title><link rel="stylesheet" href="css/layout.css"></head>
+<body>
+<main class="noi-dung">
+  <div class="tieu-de-trang"><div><h1>Nhân khẩu</h1><p>GUI-10 Danh sách · Thêm/sửa nhân khẩu gắn hộ · BM-US-007</p></div>
+    <button class="nut nut-chinh an" type="button" id="nut-tao">+ Thêm nhân khẩu</button></div>
+  <div class="luoi-tach">
+    <section>
+      <form class="thanh-loc" id="form-loc">
+        <div><label class="nhan-truong" for="tuKhoa">Họ tên, mã nhân khẩu hoặc CCCD</label>
+          <input class="o-nhap" id="tuKhoa" name="tuKhoa" placeholder="vd. An, NK00001"></div>
+        <div><label class="nhan-truong" for="hoDanId">Hộ</label>
+          <select class="o-nhap" id="hoDanId" name="hoDanId"><option value="">Tất cả hộ</option></select></div>
+        <div><label class="nhan-truong" for="dangCuTru">Trạng thái cư trú hôm nay</label>
+          <select class="o-nhap" id="dangCuTru" name="dangCuTru"><option value="">Tất cả</option>
+            <option value="true" selected>Đang cư trú</option><option value="false">Không còn cư trú</option></select></div>
+        <button class="nut nut-chinh" type="submit">Lọc</button>
+        <button class="nut nut-phu" type="button" id="nut-dat-lai">Đặt lại</button>
+      </form>
+      <div class="vung-bang"><table class="bang">
+        <thead><tr><th>Mã NK</th><th>Họ tên</th><th>Ngày sinh</th><th>Giới tính</th><th>Hộ · quan hệ</th><th>Trạng thái</th></tr></thead>
+        <tbody id="than-bang"><tr><td colspan="6" class="trang-thai-bang">Đang tải…</td></tr></tbody>
+      </table></div>
+      <div class="phan-trang" id="phan-trang"></div>
+    </section>
+    <aside class="the" id="chi-tiet" aria-live="polite"><h2>Chi tiết nhân khẩu</h2><p class="goi-y">Chọn một người để xem lịch sử cư trú, biến động và tạm trú/tạm vắng.</p></aside>
+  </div>
+</main>
+<script src="js/common.js"></script>
+<script src="js/auth.js"></script>
+<script>
+if (AUTH.batDauTrang('nhan-khau', 'HO_DAN_XEM', 'Dân cư / <b>Nhân khẩu</b>')) {
+  const coSua = AUTH.coQuyen('HO_DAN_SUA');
+  let dangChon = null, dsHo = [];
+  const tbody = document.getElementById('than-bang');
+  const formLoc = document.getElementById('form-loc');
+  if (coSua) document.getElementById('nut-tao').classList.remove('an');
+  const qs = new URLSearchParams(location.search);
+
+  async function taiHo() {
+    try {
+      dsHo = (await goiApi('/ho-dan?trangThai=HIEU_LUC&size=100')).items;
+      formLoc.hoDanId.innerHTML = '<option value="">Tất cả hộ</option>' +
+        dsHo.map(h => `<option value="${h.id}">${e(h.maHo)} · ${e(h.maCanHo)} · ${e(h.tenChuHo)}</option>`).join('');
+      if (qs.get('hoDanId')) formLoc.hoDanId.value = qs.get('hoDanId');
+    } catch (err) { toast(err.message, 'loi'); }
+  }
+
+  formLoc.addEventListener('submit', ev => { ev.preventDefault(); taiDanhSach(0); });
+  document.getElementById('nut-dat-lai').addEventListener('click', () => {
+    formLoc.tuKhoa.value = ''; formLoc.hoDanId.value = ''; formLoc.dangCuTru.value = 'true'; taiDanhSach(0);
+  });
+
+  async function taiDanhSach(p) {
+    const q = new URLSearchParams({ page: p, size: 10 });
+    ['tuKhoa', 'hoDanId', 'dangCuTru'].forEach(k => { const v = formLoc[k].value.trim(); if (v) q.set(k, v); });
+    tbody.innerHTML = '<tr><td colspan="6" class="trang-thai-bang">Đang tải…</td></tr>';
+    try {
+      const kq = await goiApi('/nhan-khau?' + q);
+      tbody.innerHTML = kq.items.length ? kq.items.map(n => `
+        <tr class="chon-duoc${dangChon && dangChon.id === n.id ? ' dang-chon' : ''}" data-id="${n.id}" tabindex="0">
+          <td><b>${e(n.maNhanKhau)}</b></td><td>${e(n.hoTen)}${n.tamTruTamVangHienTai ? ' ' + nhanTrangThai(n.tamTruTamVangHienTai) : ''}</td>
+          <td>${ngay(n.ngaySinh)}</td><td>${e(TEN_GIOI_TINH[n.gioiTinh])}</td>
+          <td>${n.maHo ? e(n.maHo) + ' · ' + e(TEN_QUAN_HE[n.quanHe]) : '—'}</td><td>${nhanTrangThai(n.trangThaiCuTru)}</td></tr>`).join('')
+        : '<tr><td colspan="6" class="trang-thai-bang">Không có nhân khẩu theo bộ lọc.</td></tr>';
+      document.getElementById('phan-trang').innerHTML = phanTrangHtml(kq, 'taiDanhSach');
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="6" class="trang-thai-bang">Chưa tải được dữ liệu. ${e(err.message)} <button class="nut nut-phu nut-nho" onclick="taiDanhSach(${p})">Thử lại</button></td></tr>`;
+    }
+  }
+  window.taiDanhSach = taiDanhSach;
+  tbody.addEventListener('click', ev => { const tr = ev.target.closest('tr[data-id]'); if (tr) chon(+tr.dataset.id); });
+  tbody.addEventListener('keydown', ev => { if (ev.key === 'Enter') { const tr = ev.target.closest('tr[data-id]'); if (tr) chon(+tr.dataset.id); } });
+
+  async function chon(id) {
+    try { dangChon = await goiApi('/nhan-khau/' + id); } catch (err) { toast(err.message, 'loi'); return; }
+    tbody.querySelectorAll('tr').forEach(tr => tr.classList.toggle('dang-chon', +tr.dataset.id === id));
+    veChiTiet();
+  }
+
+  function veChiTiet() {
+    const n = dangChon, khung = document.getElementById('chi-tiet');
+    const cuTru = (n.lichSuCuTru || []).map(c => `<tr><td>${e(c.maHo)} · ${e(c.maCanHo)}</td><td>${e(TEN_QUAN_HE[c.quanHe])}</td><td>${ngay(c.tuNgay)}</td><td>${c.denNgay ? 'trước ' + ngay(c.denNgay) : 'nay'}</td></tr>`).join('');
+    const bienDong = (n.bienDong || []).map(b => `<li>${ngay(b.ngayHieuLuc)} – <b>${e(TEN_BIEN_DONG[b.loai])}</b>${b.maHoCu ? ' từ ' + e(b.maHoCu) : ''}${b.maHoMoi && b.loai !== 'DOI_QUAN_HE' ? ' vào ' + e(b.maHoMoi) : ''}${b.quanHeMoi ? ' (' + e(TEN_QUAN_HE[b.quanHeMoi]) + ')' : ''} · ${e(b.lyDo)}</li>`).join('');
+    const ttv = (n.tamTruTamVang || []).map(t => `<li>${nhanTrangThai(t.loai)} ${ngay(t.tuNgay)} → ${t.denNgay ? 'trước ' + ngay(t.denNgay) : 'chưa xác định'} ${nhanTrangThai(t.trangThai)}</li>`).join('');
+    const nhatKy = (n.nhatKy || []).slice(0, 6).map(k => `<li>${ngayGio(k.thoiGian)} – ${e(k.noiDung)}</li>`).join('');
+    khung.innerHTML = `<h2>${e(n.hoTen)} ${nhanTrangThai(n.trangThaiCuTru)}</h2>
+      <dl class="danh-sach-thong-tin">
+        <dt>Mã nhân khẩu</dt><dd>${e(n.maNhanKhau)}</dd>
+        <dt>Ngày sinh</dt><dd>${ngay(n.ngaySinh)} · ${e(TEN_GIOI_TINH[n.gioiTinh])}</dd>
+        <dt>Số định danh</dt><dd>${e(n.soDinhDanh || 'Chưa có (không bắt buộc)')}</dd>
+        <dt>Nghề nghiệp</dt><dd>${e(n.ngheNghiep || '—')}</dd>
+        <dt>Hộ hiện tại</dt><dd>${n.maHo ? e(n.maHo) + ' · căn ' + e(n.maCanHo) + ' · ' + e(TEN_QUAN_HE[n.quanHe]) + ' từ ' + ngay(n.cuTruTuNgay) : '—'}</dd>
+        <dt>Ngày ghi nhận</dt><dd>${ngay(n.ngayGhiNhan)}</dd>
+      </dl>
+      ${coSua ? `<div class="nhom-nut" style="margin-bottom:16px">
+        <button class="nut nut-phu" id="nut-sua" type="button">Sửa hồ sơ</button>
+        <a class="nut nut-phu" href="bien-dong.html?nhanKhauId=${n.id}">Ghi biến động</a>
+        <a class="nut nut-phu" href="tam-tru.html?nhanKhauId=${n.id}">Tạm trú/tạm vắng</a></div>` : ''}
+      <h3 style="font-size:16px;margin:8px 0">Lịch sử cư trú</h3>
+      <div class="vung-bang" style="margin-bottom:16px"><table class="bang"><thead><tr><th>Hộ · căn</th><th>Quan hệ</th><th>Từ</th><th>Đến</th></tr></thead>
+      <tbody>${cuTru || '<tr><td colspan="4" class="trang-thai-bang">Chưa có.</td></tr>'}</tbody></table></div>
+      <h3 style="font-size:16px;margin:8px 0">Biến động</h3><ul style="padding-left:18px;font-size:14px">${bienDong || '<li>Chưa có.</li>'}</ul>
+      <h3 style="font-size:16px;margin:8px 0">Tạm trú / tạm vắng</h3><ul style="padding-left:18px;font-size:14px">${ttv || '<li>Chưa có.</li>'}</ul>
+      <h3 style="font-size:16px;margin:16px 0 8px">Nhật ký</h3>
+      <ul style="padding-left:18px;font-size:14px;color:var(--chu-phu)">${nhatKy || '<li>Chưa có nhật ký.</li>'}</ul>`;
+    const nSua = document.getElementById('nut-sua'); if (nSua) nSua.addEventListener('click', moSua);
+  }
+
+  function truongHoSo(n = {}) {
+    return `
+      <div class="truong"><label for="hoTen">Họ tên <span class="bat-buoc">*</span></label>
+        <input class="o-nhap" id="hoTen" name="hoTen" maxlength="100" value="${e(n.hoTen || '')}"><div class="loi-truong" data-cho="hoTen"></div></div>
+      <div class="truong"><label for="ngaySinh">Ngày sinh <span class="bat-buoc">*</span></label>
+        <input class="o-nhap" id="ngaySinh" name="ngaySinh" type="date" value="${e(n.ngaySinh || '')}"><div class="loi-truong" data-cho="ngaySinh"></div></div>
+      <div class="truong"><label for="gioiTinh">Giới tính <span class="bat-buoc">*</span></label>
+        <select class="o-nhap" id="gioiTinh" name="gioiTinh"><option value="">— Chọn —</option>${luaChon(TEN_GIOI_TINH, n.gioiTinh)}</select>
+        <div class="loi-truong" data-cho="gioiTinh"></div></div>
+      <div class="truong"><label for="soDinhDanh">Số định danh (CCCD)</label>
+        <input class="o-nhap" id="soDinhDanh" name="soDinhDanh" maxlength="12" inputmode="numeric" value="${e(n.soDinhDanh || '')}">
+        <div class="goi-y">Không bắt buộc (trẻ em có thể chưa có). Nếu nhập: 12 chữ số, không trùng.</div><div class="loi-truong" data-cho="soDinhDanh"></div></div>
+      <div class="truong"><label for="ngheNghiep">Nghề nghiệp</label>
+        <input class="o-nhap" id="ngheNghiep" name="ngheNghiep" maxlength="100" value="${e(n.ngheNghiep || '')}"><div class="loi-truong" data-cho="ngheNghiep"></div></div>
+      <div class="truong"><label for="ghiChu">Ghi chú</label>
+        <input class="o-nhap" id="ghiChu" name="ghiChu" maxlength="255" value="${e(n.ghiChu || '')}"><div class="loi-truong" data-cho="ghiChu"></div></div>`;
+  }
+  function kiemTraHoSo(d) {
+    const loi = {};
+    if (!d.hoTen.trim()) loi.hoTen = 'Nhập họ tên.';
+    if (!d.ngaySinh) loi.ngaySinh = 'Nhập ngày sinh.';
+    else if (d.ngaySinh > homNay()) loi.ngaySinh = 'Ngày sinh không được sau hôm nay.';
+    if (!d.gioiTinh) loi.gioiTinh = 'Chọn giới tính.';
+    if (d.soDinhDanh && !/^\d{12}$/.test(d.soDinhDanh)) loi.soDinhDanh = 'Số định danh gồm 12 chữ số; để trống nếu chưa có.';
+    return loi;
+  }
+
+  function moTao() {
+    const hop = moHopThoai('Thêm nhân khẩu (GUI-10)', `
+      <form id="form-tao" novalidate><div class="loi-chung thong-bao loi an" role="alert"></div>
+      <div class="luoi-2">
+        <div class="truong"><label for="hoDanIdTao">Hộ <span class="bat-buoc">*</span></label>
+          <select class="o-nhap" id="hoDanIdTao" name="hoDanId"><option value="">— Chọn hộ —</option>
+          ${dsHo.map(h => `<option value="${h.id}"${String(h.id) === formLoc.hoDanId.value ? ' selected' : ''}>${e(h.maHo)} · ${e(h.maCanHo)} · ${e(h.tenChuHo)}</option>`).join('')}</select>
+          <div class="loi-truong" data-cho="hoDanId"></div></div>
+        <div class="truong"><label for="quanHe">Quan hệ với chủ hộ <span class="bat-buoc">*</span></label>
+          <select class="o-nhap" id="quanHe" name="quanHe"><option value="">— Chọn —</option>${luaChon(TEN_QUAN_HE)}</select>
+          <div class="loi-truong" data-cho="quanHe"></div></div>
+        ${truongHoSo()}
+        <div class="truong"><label for="ngayGhiNhan">Ngày ghi nhận vào hộ <span class="bat-buoc">*</span></label>
+          <input class="o-nhap" id="ngayGhiNhan" name="ngayGhiNhan" type="date" value="${homNay()}"><div class="loi-truong" data-cho="ngayGhiNhan"></div></div>
+      </div>
+      <div class="nhom-nut" style="justify-content:flex-end"><button type="button" class="nut nut-phu" data-dong>Hủy</button>
+        <button type="submit" class="nut nut-chinh" id="nut-luu-tao">Lưu nhân khẩu</button></div></form>`);
+    const f = hop.querySelector('#form-tao');
+    f.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const d = duLieuForm(f);
+      const loi = kiemTraHoSo(d);
+      if (!d.hoDanId) loi.hoDanId = 'Chọn hộ.';
+      if (!d.quanHe) loi.quanHe = 'Chọn quan hệ với chủ hộ.';
+      if (!d.ngayGhiNhan) loi.ngayGhiNhan = 'Nhập ngày ghi nhận.';
+      else if (d.ngaySinh && d.ngaySinh > d.ngayGhiNhan) loi.ngaySinh = 'Ngày sinh không được sau ngày ghi nhận.';
+      if (Object.keys(loi).length) return hienLoiForm(f, { loiTruong: loi, message: '' });
+      d.hoDanId = +d.hoDanId;
+      await dangXuLy(hop.querySelector('#nut-luu-tao'), 'Đang lưu…', async () => {
+        try {
+          dangChon = await goiApi('/nhan-khau', { method: 'POST', body: d });
+          hop.dong(); toast('Đã thêm nhân khẩu ' + dangChon.maNhanKhau + ' vào hộ ' + dangChon.maHo + '.');
+          formLoc.tuKhoa.value = ''; formLoc.hoDanId.value = String(d.hoDanId); formLoc.dangCuTru.value = '';
+          await taiDanhSach(0); veChiTiet();
+        } catch (err) { hienLoiForm(f, err); }
+      });
+    });
+  }
+  document.getElementById('nut-tao').addEventListener('click', moTao);
+
+  function moSua() {
+    const n = dangChon;
+    const hop = moHopThoai('Sửa hồ sơ ' + n.maNhanKhau, `
+      <form id="form-sua" novalidate><div class="loi-chung thong-bao loi an" role="alert"></div>
+      <p class="chu-thich">Đổi hộ hoặc quan hệ dùng màn <a href="bien-dong.html?nhanKhauId=${n.id}">Biến động</a> để giữ lịch sử cư trú (AC-007C).</p>
+      <div class="luoi-2">${truongHoSo(n)}</div>
+      <div class="nhom-nut" style="justify-content:flex-end"><button type="button" class="nut nut-phu" data-dong>Hủy</button>
+        <button type="submit" class="nut nut-chinh" id="nut-luu-sua">Lưu thay đổi</button></div></form>`);
+    const f = hop.querySelector('#form-sua');
+    f.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const d = duLieuForm(f);
+      const loi = kiemTraHoSo(d);
+      if (Object.keys(loi).length) return hienLoiForm(f, { loiTruong: loi, message: '' });
+      const ok = await xacNhan({ tieuDe: 'Lưu thay đổi hồ sơ', noiDung: `Lưu thay đổi cho <b>${e(n.hoTen)}</b>? Thay đổi được ghi vào nhật ký.` });
+      if (!ok) return;
+      await dangXuLy(hop.querySelector('#nut-luu-sua'), 'Đang lưu…', async () => {
+        try {
+          dangChon = await goiApi('/nhan-khau/' + n.id, { method: 'PUT', body: d });
+          hop.dong(); toast('Đã lưu hồ sơ ' + dangChon.maNhanKhau + '.');
+          await taiDanhSach(0); veChiTiet();
+        } catch (err) { hienLoiForm(f, err); }
+      });
+    });
+  }
+
+  (async () => { await taiHo(); await taiDanhSach(0); if (qs.get('id')) chon(+qs.get('id')); })();
+}
+</script>
+</body>
+</html>

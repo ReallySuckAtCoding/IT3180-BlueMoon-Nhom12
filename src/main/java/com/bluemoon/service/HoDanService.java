@@ -122,7 +122,7 @@ public class HoDanService {
                 c.getToaNha(), dt.map(DienTichCanHo::getDienTich).orElse(null), dt.map(DienTichCanHo::getTuNgay).orElse(null),
                 h.getNgayBatDau(), h.getTrangThai(), h.getNgayNgung(), h.getLyDoNgung(),
                 chiTiet ? canHoService.lichSuDienTich(c.getId()) : null,
-                chiTiet ? nhatKyRepository.findByDoiTuongAndDoiTuongIdOrderByThoiGianDesc("HO_DAN", h.getId()).stream()
+                chiTiet ? nhatKyRepository.findByDoiTuongAndDoiTuongIdOrderByThoiGianDescIdDesc("HO_DAN", h.getId()).stream()
                         .map(n -> new HoDanDTO.NhatKyDTO(n.getHanhDong(), n.getNoiDung(), n.getThoiGian())).toList()
                         : null);
     }
