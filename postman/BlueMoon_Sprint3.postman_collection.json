@@ -1,0 +1,2043 @@
+{
+ "info": {
+  "name": "BlueMoon Sprint 3 – kiểm thử API US-013, 014, 015, 016 + quyền THU_TIEN",
+  "description": "Chạy MỘT lần trên CSDL vừa nạp 6 script (schema/seed Sprint 1, 2, 3); kỳ kiểm thử = tháng kế tiếp tháng chạy. Chạy lại cần nạp lại CSDL (kỳ đã phát hành không phát hành lại được – đúng nghiệp vụ). Mật khẩu là mật khẩu demo của seed, không phải bí mật thật.",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "baseUrl",
+   "value": "http://localhost:8080"
+  },
+  {
+   "key": "matKhauDemo",
+   "value": "BlueMoon@2026"
+  }
+ ],
+ "item": [
+  {
+   "name": "S-0 Đăng nhập admin",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/auth/dang-nhap",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "auth",
+      "dang-nhap"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"tenDangNhap\": \"admin\", \"matKhau\": \"{{matKhauDemo}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+       "pm.collectionVariables.set('tkAdmin', pm.response.json().token);"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "S-0 Đăng nhập bqt01",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/auth/dang-nhap",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "auth",
+      "dang-nhap"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"tenDangNhap\": \"bqt01\", \"matKhau\": \"{{matKhauDemo}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+       "pm.collectionVariables.set('tkBqt', pm.response.json().token);"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "S-0 Đăng nhập xem01",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/auth/dang-nhap",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "auth",
+      "dang-nhap"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"tenDangNhap\": \"xem01\", \"matKhau\": \"{{matKhauDemo}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+       "pm.collectionVariables.set('tkXem', pm.response.json().token);"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "S-0 Đăng nhập phi01",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/auth/dang-nhap",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "auth",
+      "dang-nhap"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"tenDangNhap\": \"phi01\", \"matKhau\": \"{{matKhauDemo}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+       "pm.collectionVariables.set('tkPhi', pm.response.json().token);"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "S-0 Đăng nhập thu01",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/auth/dang-nhap",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "auth",
+      "dang-nhap"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"tenDangNhap\": \"thu01\", \"matKhau\": \"{{matKhauDemo}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+       "pm.collectionVariables.set('tkThu', pm.response.json().token);"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Danh mục quyền có THU_TIEN (5 quyền)",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkAdmin}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/danh-muc/phan-quyen",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "danh-muc",
+      "phan-quyen"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+       "pm.test('5 quyền, có THU_TIEN', () => { pm.expect(pm.response.json().quyen.length).to.eql(5); pm.expect(JSON.stringify(pm.response.json().quyen)).to.include('THU_TIEN'); });"
+      ],
+      "type": "text/javascript"
+     }
+    },
+    {
+     "listen": "prerequest",
+     "script": {
+      "exec": [
+       "const p=n=>String(n).padStart(2,'0'); const f=d=>`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;",
+       "const t=new Date(); const s=new Date(t.getFullYear(), t.getMonth()+1, 1); const h=new Date(t); h.setDate(t.getDate()+20); const q=new Date(t); q.setDate(t.getDate()-1); const x=new Date(t); x.setDate(t.getDate()+10);",
+       "pm.collectionVariables.set('thangSau', `${s.getFullYear()}-${p(s.getMonth()+1)}`); pm.collectionVariables.set('maThangSau', `${s.getFullYear()}${p(s.getMonth()+1)}`);",
+       "pm.collectionVariables.set('hanNop', f(h)); pm.collectionVariables.set('homQua', f(q)); pm.collectionVariables.set('homNay', f(t)); pm.collectionVariables.set('sau10', f(x));",
+       "pm.collectionVariables.set('mt1', 'PM-' + Date.now() + '-A'); pm.collectionVariables.set('mt2', 'PM-' + Date.now() + '-B');"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Phân quyền: thu01 lập dự thảo -> 403",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkThu}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/ky-thu/{{thangSau}}/du-thao",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "ky-thu",
+      "{{thangSau}}",
+      "du-thao"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Phân quyền: xem01 lập dự thảo -> 403",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkXem}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/ky-thu/{{thangSau}}/du-thao",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "ky-thu",
+      "{{thangSau}}",
+      "du-thao"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Kỳ sai định dạng 2026-13 -> 400",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkPhi}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/ky-thu/2026-13/du-thao",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "ky-thu",
+      "2026-13",
+      "du-thao"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+       "pm.test('ma_loi DU_LIEU_KHONG_HOP_LE', () => pm.expect(pm.response.json().ma_loi).to.eql('DU_LIEU_KHONG_HOP_LE'));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Kỳ quá xa (2099-01) -> 400",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkPhi}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/ky-thu/2099-01/du-thao",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "ky-thu",
+      "2099-01",
+      "du-thao"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+       "pm.test('loi_truong.thang', () => pm.expect(pm.response.json().loi_truong.thang).to.include('tháng kế tiếp'));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "AC-013A/B Lập dự thảo kỳ tháng sau: 20 hộ hợp lệ, HD030 vào danh sách lỗi",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkPhi}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/ky-thu/{{thangSau}}/du-thao",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "ky-thu",
+      "{{thangSau}}",
+      "du-thao"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+       "pm.test('20 dự thảo', () => pm.expect(pm.response.json().soDuThao).to.eql(20));",
+       "pm.test('Hộ lỗi HD030 thiếu diện tích', () => { const l=pm.response.json().hoLoi; pm.expect(l.length).to.eql(1); pm.expect(l[0].maHo).to.eql('HD030'); pm.expect(l[0].lyDo[0]).to.include('Thiếu diện tích'); });",
+       "pm.test('Thông báo MH-03', () => pm.expect(pm.response.json().thongBao).to.include('Đã lập xong bảng kê dự thảo cho kỳ').and.include('Phát hiện 1 hộ thiếu dữ liệu'));",
+       "pm.test('HD001: 2 dòng, tổng = tổng các dòng đã làm tròn', () => { const b=pm.response.json().bangKe.find(b=>b.maHo==='HD001'); pm.expect(b.dong.length).to.eql(2); pm.expect(b.tongTien).to.eql(b.dong[0].soTien+b.dong[1].soTien); });",
+       "if (pm.collectionVariables.get('thangSau')==='2027-01') pm.test('AC-011C/013A: kỳ 01/2027 dùng đơn giá 5.500 → HD001 66,2 m² = 364.100 + 463.400 = 827.500', () => { const b=pm.response.json().bangKe.find(b=>b.maHo==='HD001'); pm.expect(b.dong[0].donGia).to.eql(5500); pm.expect(b.tongTien).to.eql(827500); });",
+       "pm.collectionVariables.set('idBk1', pm.response.json().bangKe.find(b=>b.maHo==='HD001').id);",
+       "pm.collectionVariables.set('tongBk1', pm.response.json().bangKe.find(b=>b.maHo==='HD001').tongTien);",
+       "pm.collectionVariables.set('idBk2', pm.response.json().bangKe.find(b=>b.maHo==='HD002').id);"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "AC-013C Lập lại dự thảo: không sinh bảng kê trùng, cùng id",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkPhi}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/ky-thu/{{thangSau}}/du-thao",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "ky-thu",
+      "{{thangSau}}",
+      "du-thao"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+       "pm.test('Vẫn 20 bảng kê, HD001 giữ id', () => { pm.expect(pm.response.json().bangKe.length).to.eql(20); pm.expect(pm.response.json().bangKe.find(b=>b.maHo==='HD001').id).to.eql(pm.collectionVariables.get('idBk1')*1); });"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "AC-014B Phát hành thiếu hạn nộp -> 400",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkPhi}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/ky-thu/{{thangSau}}/phat-hanh",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "ky-thu",
+      "{{thangSau}}",
+      "phat-hanh"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+       "pm.test('Thông báo MH-04', () => pm.expect(pm.response.json().loi_truong.hanNop).to.eql('Vui lòng chọn ngày hạn nộp tiền trước khi phát hành.'));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "AC-014B Hạn nộp trước hôm nay -> 400",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkPhi}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/ky-thu/{{thangSau}}/phat-hanh",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "ky-thu",
+      "{{thangSau}}",
+      "phat-hanh"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"hanNop\": \"{{homQua}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+       "pm.test('ma_loi DU_LIEU_KHONG_HOP_LE', () => pm.expect(pm.response.json().ma_loi).to.eql('DU_LIEU_KHONG_HOP_LE'));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Phân quyền: thu01 phát hành -> 403",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkThu}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/ky-thu/{{thangSau}}/phat-hanh",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "ky-thu",
+      "{{thangSau}}",
+      "phat-hanh"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"hanNop\": \"{{hanNop}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "AC-014A Phát hành 20 bảng kê, chặn 1 hộ lỗi",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkPhi}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/ky-thu/{{thangSau}}/phat-hanh",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "ky-thu",
+      "{{thangSau}}",
+      "phat-hanh"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"hanNop\": \"{{hanNop}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+       "pm.test('20 phát hành, 1 bị chặn', () => { pm.expect(pm.response.json().soPhatHanh).to.eql(20); pm.expect(pm.response.json().hoBiChan.length).to.eql(1); });",
+       "pm.test('Thông báo', () => pm.expect(pm.response.json().thongBao).to.include('Đã phát hành thành công 20 thông báo thu phí kỳ'));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "AC-014C Xem lại thông báo HD001: mã BK, hạn nộp, số tiền giữ nguyên",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkXem}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/bang-ke/{{idBk1}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "bang-ke",
+      "{{idBk1}}"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+       "pm.test('Mã BK-yyyyMM-HD001', () => pm.expect(pm.response.json().maBangKe).to.eql('BK-'+pm.collectionVariables.get('maThangSau')+'-HD001'));",
+       "pm.test('Chưa nộp, hạn nộp đúng', () => { pm.expect(pm.response.json().trangThaiHienThi).to.eql('CHUA_NOP'); pm.expect(pm.response.json().hanNop).to.eql(pm.collectionVariables.get('hanNop')); });",
+       "pm.test('Số tiền không đổi', () => pm.expect(pm.response.json().tongTien).to.eql(pm.collectionVariables.get('tongBk1')*1));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "AC-014C Phát hành lần 2 -> 409 (không còn dự thảo)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkPhi}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/ky-thu/{{thangSau}}/phat-hanh",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "ky-thu",
+      "{{thangSau}}",
+      "phat-hanh"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"hanNop\": \"{{hanNop}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+       "pm.test('ma_loi KHONG_CO_BANG_KE_HOP_LE', () => pm.expect(pm.response.json().ma_loi).to.eql('KHONG_CO_BANG_KE_HOP_LE'));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "AC-013C Lập dự thảo sau phát hành: bảng kê đã phát hành giữ nguyên",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkPhi}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/ky-thu/{{thangSau}}/du-thao",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "ky-thu",
+      "{{thangSau}}",
+      "du-thao"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+       "pm.test('0 dự thảo, 20 đã phát hành', () => { pm.expect(pm.response.json().soDuThao).to.eql(0); pm.expect(pm.response.json().soDaPhatHanh).to.eql(20); });"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "AC-015B Thu 500.000 -> 400 SO_TIEN_KHONG_KHOP",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkThu}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/thu-phi",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "thu-phi"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"bangKeId\": {{idBk1}}, \"soTien\": 500000, \"hinhThuc\": \"TIEN_MAT\", \"maThaoTac\": \"PM-SAI-{{mt1}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+       "pm.test('ma_loi SO_TIEN_KHONG_KHOP', () => pm.expect(pm.response.json().ma_loi).to.eql('SO_TIEN_KHONG_KHOP'));",
+       "pm.test('Thông báo MH-05', () => pm.expect(pm.response.json().thong_bao).to.include('Số tiền thực nhận phải bằng đúng tổng số tiền phải thu của bảng kê').and.include('chưa hỗ trợ thu một phần hoặc thu thừa'));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "AC-015B Thu thừa 1 đồng -> 400",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkThu}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/thu-phi",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "thu-phi"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"bangKeId\": {{idBk1}}, \"soTien\": {{tongBk1}}1, \"hinhThuc\": \"TIEN_MAT\", \"maThaoTac\": \"PM-THUA-{{mt1}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+       "pm.test('ma_loi SO_TIEN_KHONG_KHOP', () => pm.expect(pm.response.json().ma_loi).to.eql('SO_TIEN_KHONG_KHOP'));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "MH-05 Thiếu hình thức thanh toán -> 400",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkThu}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/thu-phi",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "thu-phi"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"bangKeId\": {{idBk1}}, \"soTien\": {{tongBk1}}, \"maThaoTac\": \"PM-HT-{{mt1}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+       "pm.test('loi_truong.hinhThuc', () => pm.expect(pm.response.json().loi_truong.hinhThuc).to.eql('Vui lòng chọn hình thức thanh toán.'));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Phân quyền: phi01 (không có THU_TIEN) thu tiền -> 403",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkPhi}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/thu-phi",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "thu-phi"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"bangKeId\": {{idBk1}}, \"soTien\": {{tongBk1}}, \"hinhThuc\": \"TIEN_MAT\", \"maThaoTac\": \"PM-Q-{{mt1}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "AC-015A Thu đủ một lần → 201, phiếu thu PT, giao dịch GD",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkThu}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/thu-phi",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "thu-phi"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"bangKeId\": {{idBk1}}, \"soTien\": {{tongBk1}}, \"hinhThuc\": \"CHUYEN_KHOAN\", \"nguoiNop\": \"Nguyễn Văn An\", \"maThaoTac\": \"{{mt1}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+       "pm.collectionVariables.set('soPhieu1', pm.response.json().soPhieu);",
+       "pm.test('Số phiếu và mã giao dịch', () => { pm.expect(pm.response.json().soPhieu).to.match(/^PT-\\d{6}-\\d{5}$/); pm.expect(pm.response.json().maGiaoDich).to.match(/^GD-\\d{6}-\\d{5}$/); });",
+       "pm.test('Phiếu bắt buộc, 2 dòng, đúng tổng', () => { pm.expect(pm.response.json().loai).to.eql('BAT_BUOC'); pm.expect(pm.response.json().chiTiet.length).to.eql(2); pm.expect(pm.response.json().tongTien).to.eql(pm.collectionVariables.get('tongBk1')*1); });",
+       "pm.test('Có số tiền bằng chữ', () => pm.expect(pm.response.json().tongTienBangChu).to.match(/đồng$/));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "AC-015A Bảng kê HD001 đã nộp, còn thiếu 0",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkThu}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/bang-ke/{{idBk1}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "bang-ke",
+      "{{idBk1}}"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+       "pm.test('DA_NOP, còn thiếu 0, có số phiếu', () => { pm.expect(pm.response.json().trangThai).to.eql('DA_NOP'); pm.expect(pm.response.json().conThieu).to.eql(0); pm.expect(pm.response.json().soPhieu).to.eql(pm.collectionVariables.get('soPhieu1')); });"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "AC-015C Gửi lặp cùng mã thao tác → 200, trả phiếu cũ",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkThu}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/thu-phi",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "thu-phi"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"bangKeId\": {{idBk1}}, \"soTien\": {{tongBk1}}, \"hinhThuc\": \"CHUYEN_KHOAN\", \"nguoiNop\": \"Nguyễn Văn An\", \"maThaoTac\": \"{{mt1}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+       "pm.test('Cùng số phiếu, đánh dấu ghi trước', () => { pm.expect(pm.response.json().soPhieu).to.eql(pm.collectionVariables.get('soPhieu1')); pm.expect(pm.response.json().daGhiTruoc).to.be.true; });"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "AC-015C Thu lại bảng kê đã nộp bằng mã mới → 409",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkThu}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/thu-phi",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "thu-phi"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"bangKeId\": {{idBk1}}, \"soTien\": {{tongBk1}}, \"hinhThuc\": \"TIEN_MAT\", \"maThaoTac\": \"PM-LAN2-{{mt1}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+       "pm.test('ma_loi BANG_KE_DA_NOP', () => pm.expect(pm.response.json().ma_loi).to.eql('BANG_KE_DA_NOP'));",
+       "pm.test('Thông báo nêu mã phiếu cũ', () => pm.expect(pm.response.json().thong_bao).to.include(pm.collectionVariables.get('soPhieu1')).and.include('Không tạo giao dịch trùng lặp'));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "NFR-012 Mã thao tác đã dùng cho bảng kê khác → 409",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkThu}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/thu-phi",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "thu-phi"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"bangKeId\": {{idBk2}}, \"soTien\": 1, \"hinhThuc\": \"TIEN_MAT\", \"maThaoTac\": \"{{mt1}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+       "pm.test('ma_loi MA_THAO_TAC_DA_DUNG', () => pm.expect(pm.response.json().ma_loi).to.eql('MA_THAO_TAC_DA_DUNG'));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "MH-07 Xem phiếu thu (KHOAN_THU_XEM)",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkXem}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/phieu-thu/{{soPhieu1}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "phieu-thu",
+      "{{soPhieu1}}"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+       "pm.test('Nguồn là bảng kê HD001', () => pm.expect(pm.response.json().nguon).to.eql('BK-'+pm.collectionVariables.get('maThangSau')+'-HD001'));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Phân quyền: bqt01 xem phiếu thu -> 403",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkBqt}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/phieu-thu/{{soPhieu1}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "phieu-thu",
+      "{{soPhieu1}}"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Dữ liệu demo: kỳ 11/2026 có bảng kê HD002 đã nộp, phiếu PT-202611-00001",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkThu}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/bang-ke?thang=2026-11&trangThai=DA_NOP",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "bang-ke"
+     ],
+     "query": [
+      {
+       "key": "thang",
+       "value": "2026-11"
+      },
+      {
+       "key": "trangThai",
+       "value": "DA_NOP"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+       "pm.test('Có PT-202611-00001', () => pm.expect(pm.response.json().items.map(x=>x.soPhieu)).to.include('PT-202611-00001'));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Lọc bảng kê trạng thái sai -> 400",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkThu}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/bang-ke?trangThai=ABC",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "bang-ke"
+     ],
+     "query": [
+      {
+       "key": "trangThai",
+       "value": "ABC"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Chuẩn bị: tạo đợt đóng góp đang mở",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkPhi}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/dot-dong-gop",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "dot-dong-gop"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"ten\": \"Quỹ Postman Sprint 3\", \"mucDich\": \"Kiểm thử ghi nhận đóng góp\", \"tuNgay\": \"{{homNay}}\", \"denNgay\": \"{{sau10}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+       "pm.collectionVariables.set('idDot', pm.response.json().id);"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Chuẩn bị: tìm hộ HD001, HD002",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkAdmin}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/ho-dan?tuKhoa=HD00&size=5",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "ho-dan"
+     ],
+     "query": [
+      {
+       "key": "tuKhoa",
+       "value": "HD00"
+      },
+      {
+       "key": "size",
+       "value": "5"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+       "pm.collectionVariables.set('idHo1', pm.response.json().items.find(h=>h.maHo==='HD001').id);",
+       "pm.collectionVariables.set('idHo2', pm.response.json().items.find(h=>h.maHo==='HD002').id);"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "AC-016A Ghi nhận 100.000 đ → 201, phiếu tự nguyện",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkThu}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/dong-gop",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "dong-gop"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"dotDongGopId\": {{idDot}}, \"hoDanId\": {{idHo1}}, \"soTien\": 100000, \"hinhThuc\": \"TIEN_MAT\", \"nguoiNop\": \"Nguyễn Văn An\", \"maThaoTac\": \"{{mt2}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+       "pm.collectionVariables.set('soPhieu2', pm.response.json().soPhieu);",
+       "pm.test('Phiếu TU_NGUYEN 100.000', () => { pm.expect(pm.response.json().loai).to.eql('TU_NGUYEN'); pm.expect(pm.response.json().tongTien).to.eql(100000); pm.expect(pm.response.json().tongTienBangChu).to.eql('Một trăm nghìn đồng'); });"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "AC-016C Gửi lặp cùng mã → 200, cùng phiếu",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkThu}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/dong-gop",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "dong-gop"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"dotDongGopId\": {{idDot}}, \"hoDanId\": {{idHo1}}, \"soTien\": 100000, \"hinhThuc\": \"TIEN_MAT\", \"maThaoTac\": \"{{mt2}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+       "pm.test('Cùng phiếu', () => { pm.expect(pm.response.json().soPhieu).to.eql(pm.collectionVariables.get('soPhieu2')); pm.expect(pm.response.json().daGhiTruoc).to.be.true; });"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "AC-016C Số tiền 0 đ -> 400",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkThu}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/dong-gop",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "dong-gop"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"dotDongGopId\": {{idDot}}, \"hoDanId\": {{idHo1}}, \"soTien\": 0, \"hinhThuc\": \"TIEN_MAT\", \"maThaoTac\": \"PM-SO-0-{{mt2}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+       "pm.test('loi_truong.soTien', () => pm.expect(pm.response.json().loi_truong.soTien).to.be.a('string'));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "AC-016C Số tiền -5 đ -> 400",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkThu}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/dong-gop",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "dong-gop"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"dotDongGopId\": {{idDot}}, \"hoDanId\": {{idHo1}}, \"soTien\": -5, \"hinhThuc\": \"TIEN_MAT\", \"maThaoTac\": \"PM-SO-am5-{{mt2}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+       "pm.test('loi_truong.soTien', () => pm.expect(pm.response.json().loi_truong.soTien).to.be.a('string'));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "AC-016C Số tiền 1000,5 đ -> 400",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkThu}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/dong-gop",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "dong-gop"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"dotDongGopId\": {{idDot}}, \"hoDanId\": {{idHo1}}, \"soTien\": 1000.5, \"hinhThuc\": \"TIEN_MAT\", \"maThaoTac\": \"PM-SO-10005-{{mt2}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+       "pm.test('loi_truong.soTien', () => pm.expect(pm.response.json().loi_truong.soTien).to.be.a('string'));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "MH-06 Thiếu hộ -> 400",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkThu}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/dong-gop",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "dong-gop"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"dotDongGopId\": {{idDot}}, \"soTien\": 10000, \"hinhThuc\": \"TIEN_MAT\", \"maThaoTac\": \"PM-HO-{{mt2}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+       "pm.test('Vui lòng chọn hộ', () => pm.expect(pm.response.json().loi_truong.hoDanId).to.eql('Vui lòng chọn hộ gia đình đóng góp.'));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Phân quyền: phi01 ghi nhận đóng góp -> 403",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkPhi}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/dong-gop",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "dong-gop"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"dotDongGopId\": {{idDot}}, \"hoDanId\": {{idHo1}}, \"soTien\": 10000, \"hinhThuc\": \"TIEN_MAT\", \"maThaoTac\": \"PM-Q-{{mt2}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "AC-016B HD001 đã đóng góp 1 lần",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkThu}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/dot-dong-gop/{{idDot}}/ho?tuKhoa=HD001",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "dot-dong-gop",
+      "{{idDot}}",
+      "ho"
+     ],
+     "query": [
+      {
+       "key": "tuKhoa",
+       "value": "HD001"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+       "pm.test('DA_DONG_GOP, 1 lần, 100.000', () => { const h=pm.response.json().items[0]; pm.expect(h.trangThai).to.eql('DA_DONG_GOP'); pm.expect(h.soLan).to.eql(1); pm.expect(h.tongDaDong).to.eql(100000); });"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "AC-016B HD002 chưa ghi nhận, không có số nợ",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkXem}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/dot-dong-gop/{{idDot}}/ho?tuKhoa=HD002",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "dot-dong-gop",
+      "{{idDot}}",
+      "ho"
+     ],
+     "query": [
+      {
+       "key": "tuKhoa",
+       "value": "HD002"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+       "pm.test('CHUA_GHI_NHAN, không có trường nợ', () => { const h=pm.response.json().items[0]; pm.expect(h.trangThai).to.eql('CHUA_GHI_NHAN'); pm.expect(h).to.not.have.property('soNo'); pm.expect(h).to.not.have.property('conThieu'); });"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "AC-016A Tổng đợt tăng 100.000, 1 hộ tham gia",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkPhi}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/dot-dong-gop/{{idDot}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "dot-dong-gop",
+      "{{idDot}}"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+       "pm.test('Tổng và số hộ', () => { pm.expect(pm.response.json().tongDaNhan).to.eql(100000); pm.expect(pm.response.json().soHoThamGia).to.eql(1); });"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "AC-016D Kết thúc đợt",
+   "request": {
+    "method": "PUT",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkPhi}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/dot-dong-gop/{{idDot}}/ket-thuc",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "dot-dong-gop",
+      "{{idDot}}",
+      "ket-thuc"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "AC-016D Ghi nhận sau khi kết thúc -> 409",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkThu}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/dong-gop",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "dong-gop"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"dotDongGopId\": {{idDot}}, \"hoDanId\": {{idHo2}}, \"soTien\": 50000, \"hinhThuc\": \"TIEN_MAT\", \"maThaoTac\": \"PM-KT-{{mt2}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+       "pm.test('ma_loi DOT_DA_KET_THUC', () => pm.expect(pm.response.json().ma_loi).to.eql('DOT_DA_KET_THUC'));",
+       "pm.test('Thông báo MH-06', () => pm.expect(pm.response.json().thong_bao).to.eql('Đợt vận động này đã kết thúc, hệ thống ngừng tiếp nhận đóng góp bổ sung.'));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "AC-012C Đợt đã có giao dịch không xóa được",
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tkPhi}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/v1/dot-dong-gop/{{idDot}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "v1",
+      "dot-dong-gop",
+      "{{idDot}}"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+       "pm.test('ma_loi DOT_DA_CO_GIAO_DICH', () => pm.expect(pm.response.json().ma_loi).to.eql('DOT_DA_CO_GIAO_DICH'));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  }
+ ]
+}

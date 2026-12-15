@@ -1,0 +1,16 @@
+# Đề xuất chốt thiết kế vừa đủ Sprint 3 (S3-01, DỰ THẢO để họp)
+
+> Người chủ trì buổi chốt theo `Phan_cong_Sprint_3.xlsx`: Lường Nguyễn Anh Minh. Ghi lại các quyết định **đã dùng trong mã 0.3.0-sprint3** để nhóm duyệt hoặc sửa. Chưa có biên bản họp thật, chưa ai trong nhóm xác nhận. Cột "Cần chốt" là chỗ nhóm trả lời. Nối tiếp D1–D12 của Sprint 2 (`chot-thiet-ke-sprint2-du-thao.md`), các điểm đó vẫn chờ chốt.
+
+| # | Chủ đề | Đã làm trong mã | Căn cứ | Cần chốt |
+|---|---|---|---|---|
+| D13 | Quyền thu tiền | Thêm `THU_TIEN` (mapping đề xuất cho AC-005B); gán THU_TIEN thì tự kèm KHOAN_THU_XEM. MH-03/04 lập, phát hành: KHOAN_THU_CAU_HINH. MH-05/06 thu: THU_TIEN. Xem kỳ thu, bảng kê, phiếu thu: KHOAN_THU_XEM. Tài khoản demo `thu01` | Ma_tran_quyen, NX3-05, tài liệu API (PAYMENT_COLLECT) | Duyệt tên quyền; đối chiếu PAYMENT_COLLECT ↔ THU_TIEN trong tài liệu API |
+| D14 | Hộ được lập phí | Hộ có ngày bắt đầu ≤ ngày 1 của kỳ và (đang hiệu lực hoặc ngừng sau ngày 1). Diện tích và đơn giá lấy tại ngày 1 (QD-08). Hộ thiếu diện tích/đơn giá vào "Hộ lỗi dữ liệu", không có bảng kê, hộ hợp lệ vẫn lập | AC-013A/B, QD-08 | Hộ bắt đầu giữa tháng có tính phí tháng đó không? (hiện: không) |
+| D15 | Kỳ và trạng thái bảng kê | Kỳ = tháng `yyyy-MM`, lập được tới tháng kế tiếp tháng hiện tại. Bảng kê `DU_THAO` → `DA_PHAT_HANH` → `DA_NOP`. Lập lại chỉ tính lại dự thảo; đã phát hành giữ nguyên (khóa số liệu). Một hộ một kỳ một bảng kê (UNIQUE) | AC-013C, AC-014C, MH-03 | Giới hạn kỳ xa nhất; có cần "hủy phát hành" không? (hiện: không có) |
+| D16 | Hạn nộp, quá hạn | Hạn nộp bắt buộc khi phát hành, không trước hôm nay. Hiển thị "Quá hạn" khi hôm nay > hạn nộp và chưa nộp | AC-014B, QD-14 | Hạn nộp mặc định (nếu có) do BQT quy định: TBD |
+| D17 | Thu đủ một lần | Chỉ nhận đúng tổng bảng kê; 0, âm, thiếu, thừa, số lẻ → 400 `SO_TIEN_KHONG_KHOP`. Hình thức: tiền mặt / chuyển khoản. Không có trạng thái "thu một phần" (khác tài liệu API có PARTIAL và bài mẫu Nhóm 13) | QD-10, AC-015B, MH-05 | Giữ QD-10 cho v1.0? (NX3-10) |
+| D18 | Chống trùng giao dịch | Mỗi lần mở hộp thu sinh một `maThaoTac`. Gửi lại cùng mã → 200 trả phiếu cũ (`daGhiTruoc=true`); mã mới cho bảng kê đã nộp → 409 `BANG_KE_DA_NOP` kèm mã phiếu; mã đã dùng cho bảng kê khác → 409. Khóa bi quan trên bảng kê + UNIQUE `bang_ke_id` ở giao dịch | AC-015C/D, NFR-012 | Đồng ý dùng mã thao tác trong body thay header `Idempotency-Key` (tài liệu API)? |
+| D19 | Mã chứng từ | `BK-yyyyMM-<mã hộ>`, `GD-yyyyMM-xxxxx`, phiếu `PT-yyyyMM-xxxxx` (số theo id, không trùng). Phiếu không có API sửa/xóa; in lại giữ số gốc. Hai giao dịch đóng góp demo Sprint 2 được lập phiếu bổ sung trong seed | MH-07, QD-12 | Quy tắc đánh số chính thức (theo năm? theo quyển?): TBD |
+| D20 | Đóng góp tự nguyện | Số tiền nguyên > 0; một hộ đóng nhiều lần; đợt đã kết thúc hoặc quá ngày kết thúc → 409 `DOT_DA_KET_THUC`; đợt chưa bắt đầu → 409; hộ ngừng hiệu lực → 409. Thêm hình thức, người nộp, ghi chú vào `giao_dich_dong_gop`. Hộ chưa đóng chỉ hiện "Chưa ghi nhận đóng góp", không có số nợ | QD-11, AC-016A…D, MH-06 | Có giới hạn số tiền tối đa không? |
+
+Các điểm D1–D12 còn ảnh hưởng Sprint 3: D6 (tên quyền khoản thu) và D7 (đơn giá > 0) – bảng kê dùng biểu phí Sprint 2 nguyên trạng.
