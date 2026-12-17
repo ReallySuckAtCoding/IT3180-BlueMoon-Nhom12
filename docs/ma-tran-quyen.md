@@ -1,4 +1,4 @@
-# Ma trận quyền Sprint 1–2 (S1-21, S1-35, DỰ THẢO)
+# Ma trận quyền Sprint 1–3 (S1-21, S1-35, S3-05, DỰ THẢO)
 
 > Người phụ trách theo bảng: Hoàng Việt Anh; phối hợp: Đoàn Trung Nghĩa, Nguyễn Gia Bảo. Soạn từ Ma_tran_quyen (07_User_Story) và mã nguồn hiện tại. Phần Sprint 2 (khoản thu, MH-01…10) **chưa** có vì chưa truy cập được tài liệu GUI khoản thu. Chưa được nhóm xác nhận.
 
@@ -62,9 +62,10 @@ Nguồn: tài liệu "GUI khoản thu" (Nguyễn Gia Bảo), phần 2 sơ đồ 
 |---|---|---|---|
 | MH-01 | Cài đặt biểu phí bắt buộc | Xem: KHOAN_THU_XEM; lưu: KHOAN_THU_CAU_HINH | 2 (đã làm: danh-muc-phi.html) |
 | MH-02 | Đợt đóng góp tự nguyện | Xem: KHOAN_THU_XEM; tạo/kết thúc/xóa: KHOAN_THU_CAU_HINH | 2 (đã làm: dot-dong-gop.html) |
-| MH-03, MH-04 | Thiết lập & phát hành kỳ thu | KHOAN_THU_CAU_HINH | 3 |
-| MH-05, MH-06, MH-07 | Thu tiền, ghi nhận đóng góp, biên lai | THU_TIEN (mới) | 3 |
-| MH-08 | Tra cứu công nợ | KHOAN_THU_XEM | 3 |
+| MH-03, MH-04 | Thiết lập & phát hành kỳ thu | Xem: KHOAN_THU_XEM; lập/phát hành: KHOAN_THU_CAU_HINH | 3 (đã làm: ky-thu.html, thong-bao-phi.html) |
+| MH-05, MH-06 | Thu tiền, ghi nhận đóng góp | THU_TIEN (mới, kéo theo KHOAN_THU_XEM) | 3 (đã làm: thu-phi.html, thu-dong-gop.html) |
+| MH-07 | Phiếu thu (xem/in lại) | KHOAN_THU_XEM | 3 (đã làm: phieu-thu.html) |
+| MH-08 | Tra cứu công nợ | KHOAN_THU_XEM | Chưa làm: thuộc US-017, Backlog đặt Sprint 4 (NP3-02) |
 | MH-09, MH-10 | Thống kê / báo cáo | Chờ chốt (có thể BAO_CAO_XEM) | 4 |
 
 | Mục menu | Trang | Mã | Quyền |
@@ -74,3 +75,20 @@ Nguồn: tài liệu "GUI khoản thu" (Nguyễn Gia Bảo), phần 2 sơ đồ 
 | Tạm trú / tạm vắng | tam-tru.html | GUI-13 | HO_DAN_XEM (nút Đăng ký/Kết thúc: HO_DAN_SUA) |
 | Biểu phí bắt buộc | danh-muc-phi.html | MH-01 | KHOAN_THU_XEM (nút Thêm mức giá: KHOAN_THU_CAU_HINH) |
 | Đợt đóng góp tự nguyện | dot-dong-gop.html | MH-02 | KHOAN_THU_XEM (nút Tạo/Kết thúc/Xóa: KHOAN_THU_CAU_HINH) |
+
+## Bổ sung Sprint 3 (DỰ THẢO, chờ nhóm chốt D13 ở S3-01)
+Quyền mới `THU_TIEN` (mapping đề xuất cho AC-005B: "Ghi nhận thu phí, đóng góp và in phiếu thu"); gán THU_TIEN thì hệ thống tự thêm KHOAN_THU_XEM. Tài khoản demo `thu01` = KHOAN_THU_XEM + THU_TIEN. Quản trị có mọi quyền.
+
+| API | Quyền cần có | admin | phi01 | thu01 | xem01 | bqt01 | Ca kiểm thử |
+|---|---|---|---|---|---|---|---|
+| GET /ky-thu, /ky-thu/{thang}, /bang-ke, /bang-ke/{id} | KHOAN_THU_XEM | ✔ | ✔ | ✔ | ✔ | ✖ | AC-014C |
+| POST /ky-thu/{thang}/du-thao, /phat-hanh | KHOAN_THU_CAU_HINH | ✔ | ✔ | ✖ | ✖ | ✖ | AC-013, AC-014 |
+| POST /thu-phi, /dong-gop | THU_TIEN | ✔ | ✖ | ✔ | ✖ | ✖ | AC-015, AC-016 |
+| GET /dot-dong-gop/{id}/ho, /phieu-thu/{soPhieu} | KHOAN_THU_XEM | ✔ | ✔ | ✔ | ✔ | ✖ | AC-016B, MH-07 |
+
+| Mục menu | Trang | Mã | Quyền |
+|---|---|---|---|
+| Kỳ thu & phát hành | ky-thu.html, thong-bao-phi.html | MH-03/04 | KHOAN_THU_XEM (nút Lập/Phát hành: KHOAN_THU_CAU_HINH) |
+| Thu phí bắt buộc | thu-phi.html | MH-05 | THU_TIEN |
+| Ghi nhận đóng góp | thu-dong-gop.html | MH-06 | THU_TIEN |
+| (từ MH-05/06) Phiếu thu | phieu-thu.html | MH-07 | KHOAN_THU_XEM |

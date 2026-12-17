@@ -28,10 +28,10 @@ class US005PhanQuyenSprint2Test extends KiemThuCoSo {
     }
 
     @Test
-    @DisplayName("Quản trị gán quyền khoản thu mới; danh mục quyền có 4 quyền; phiên đích bị hủy sau khi đổi quyền")
+    @DisplayName("Quản trị gán quyền khoản thu mới; danh mục quyền có 5 quyền (Sprint 3 thêm THU_TIEN); phiên đích bị hủy sau khi đổi quyền")
     void ganQuyenMoi() throws Exception {
         String admin = dangNhap("admin");
-        goi(GET("/api/v1/danh-muc/phan-quyen"), admin, null).andExpect(jsonPath("$.quyen.length()").value(4));
+        goi(GET("/api/v1/danh-muc/phan-quyen"), admin, null).andExpect(jsonPath("$.quyen.length()").value(5));
         String cu = dangNhap("bqt01");
         goi(PUT("/api/v1/tai-khoan/" + id("bqt01") + "/vai-tro"), admin,
                 Map.of("vaiTro", "THANH_VIEN_BQT", "danhSachQuyen", List.of("HO_DAN_SUA", "KHOAN_THU_XEM")))

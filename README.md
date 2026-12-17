@@ -1,9 +1,10 @@
 # BlueMoon – Quản lý cư dân & thu phí chung cư (Nhóm 12, IT3180)
 
-Bản **0.2.0-sprint2** (bản nháp chờ nhóm rà soát):
+Bản **0.3.0-sprint3** (bản nháp chờ nhóm rà soát):
 - Sprint 1: US-001…US-006 (đăng ký/duyệt tài khoản, đăng nhập/đăng xuất, đổi mật khẩu, hồ sơ cá nhân, phân quyền, quản lý hộ dân – căn hộ).
 - Sprint 2: US-007 nhân khẩu, US-008 biến động & hộ tại ngày D, US-009 tạm trú/tạm vắng, US-011 biểu phí bắt buộc (MH-01), US-012 đợt đóng góp tự nguyện (MH-02).
-- **Chưa có**: US-010 (ngoài phạm vi, chờ xác nhận), thu tiền/giao dịch (MH-03…07, Sprint 3), thống kê (MH-09/10).
+- Sprint 3: US-013 lập khoản phải thu theo kỳ (MH-03), US-014 phát hành thông báo (MH-04), US-015 thu phí bắt buộc (MH-05), US-016 ghi nhận đóng góp tự nguyện (MH-06), phiếu thu (MH-07), quyền mới THU_TIEN (mapping đề xuất).
+- **Chưa có**: US-010, US-017 tra cứu công nợ (MH-08), US-018…020 thống kê/báo cáo (MH-09/10) – Backlog đặt Sprint 4.
 
 > Mã nguồn được viết mới cho Nhóm 12, theo bảng phân công Sprint 1. Bài mẫu Nhóm 13 chỉ dùng để tham khảo cấu trúc; không sao chép mã.
 
@@ -19,6 +20,8 @@ mysql -u root -p < database/schema_sprint1.sql
 mysql -u root -p < database/seed_sprint1.sql
 mysql -u root -p < database/schema_sprint2.sql   # Sprint 2: nhân khẩu, biến động, tạm trú, biểu phí, đợt đóng góp
 mysql -u root -p < database/seed_sprint2.sql     # 38 nhân khẩu trong HD001–HD012, biểu phí, 2 đợt, tài khoản phi01
+mysql -u root -p < database/schema_sprint3.sql   # Sprint 3: bảng kê, dòng phải thu, giao dịch thu phí, phân bổ, phiếu thu
+mysql -u root -p < database/seed_sprint3.sql     # thu01, hộ HD030 thiếu diện tích, kỳ 11/2026 đã phát hành
 
 # 2. Cấu hình kết nối (mặc định root, mật khẩu rỗng, localhost:3306)
 export DB_USERNAME=root
@@ -44,14 +47,17 @@ Mật khẩu chung của mọi tài khoản demo: `BlueMoon@2026`
 | bqt01 | Thành viên BQT, quyền Xem + Sửa hộ dân | Thêm/sửa/ngừng hiệu lực hộ, căn |
 | xem01 | Thành viên BQT, chỉ quyền Xem (hộ dân + khoản thu) | Thấy dữ liệu nhưng không có nút sửa; gọi API ghi bị 403 |
 | phi01 | Thành viên BQT, quyền Xem + Cấu hình khoản thu (Sprint 2) | Thêm mức giá biểu phí, tạo/kết thúc/xóa đợt đóng góp; không sửa được hộ dân |
+| thu01 | Thành viên BQT, quyền Xem khoản thu + Thu tiền (Sprint 3) | Thu phí, ghi nhận đóng góp, in phiếu; không lập/phát hành kỳ thu |
 | cho01 | Chờ duyệt | Đăng nhập bị chặn; xuất hiện ở tab Chờ duyệt |
 | tuchoi01 | Bị từ chối | Đăng nhập bị chặn kèm lý do |
 | khoa01 | Bị khóa | Đăng nhập bị chặn |
 
 ## Kiểm thử
 ```bash
-mvn test                       # 42 ca JUnit (AC-001…AC-006, AC-007…AC-012 trừ US-010), dùng H2, không cần MySQL
-# Cần app đang chạy trên CSDL vừa nạp 4 script ở bước 1:
+mvn test                       # 59 ca JUnit (AC-001…AC-016 trừ US-010), dùng H2, không cần MySQL
+# Cần app đang chạy trên CSDL vừa nạp 6 script ở bước 1. Chạy giao diện S3 và Postman S3 trước (mỗi bộ chạy được một lần cho mỗi lần nạp CSDL):
+cd kiem-thu-giao-dien && npm i playwright-core && node luong-giao-dien-sprint3.js ../docs/demo/anh && cd ..   # 24 điểm kiểm, ảnh 60–74
+npx newman run postman/BlueMoon_Sprint3.postman_collection.json   # 47 request, 91 kiểm tra (kỳ = tháng kế tiếp)
 npx newman run postman/BlueMoon_Sprint1.postman_collection.json   # 49 request, 87 kiểm tra (hồi quy Sprint 1)
 npx newman run postman/BlueMoon_Sprint2.postman_collection.json   # 62 request, 109 kiểm tra (chạy lặp lại được)
 cd kiem-thu-giao-dien && npm i playwright-core && node luong-giao-dien-sprint2.js ../docs/demo/anh   # 15 điểm kiểm giao diện
@@ -59,11 +65,11 @@ cd kiem-thu-giao-dien && npm i playwright-core && node luong-giao-dien-sprint2.j
 
 ## Cấu trúc
 ```
-database/        schema_sprint1/2.sql, seed_sprint1/2.sql (chạy theo thứ tự 1 rồi 2)
+database/        schema_sprint1/2/3.sql, seed_sprint1/2/3.sql (chạy theo thứ tự 1, 2, 3)
 src/main/java/com/bluemoon/
   config/ controller/ dto/ exception/ model/ repository/ security/ service/
-src/main/resources/static/   login, dang-ky, trang-chu, phan-quyen, ho-so, doi-mat-khau, ho-dan, can-ho, nhan-khau, bien-dong, tam-tru, danh-muc-phi, dot-dong-gop, 403 + css/js
-src/test/java/com/bluemoon/  US001…US012 *Test.java
+src/main/resources/static/   login, dang-ky, trang-chu, phan-quyen, ho-so, doi-mat-khau, ho-dan, can-ho, nhan-khau, bien-dong, tam-tru, danh-muc-phi, dot-dong-gop, ky-thu, thong-bao-phi, thu-phi, thu-dong-gop, phieu-thu, 403 + css/js
+src/test/java/com/bluemoon/  US001…US016 *Test.java
 postman/         Collection kiểm thử API + phân quyền
 docs/            Quy ước, CSDL, API, ma trận quyền, bổ sung GUI, sơ đồ tuần tự, kết quả kiểm thử, kịch bản demo
 ```
