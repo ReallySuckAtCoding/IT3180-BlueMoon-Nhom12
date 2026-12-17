@@ -2,7 +2,7 @@
 -- BlueMoon Nhóm 12 - Migration CSDL Sprint 2 (MySQL 8), chạy SAU schema_sprint1.sql + seed_sprint1.sql
 -- Phạm vi: BM-US-007 (nhân khẩu), 008 (biến động, cư trú theo khoảng), 009 (tạm trú/tạm vắng),
 --          011 (loại phí, biểu phí theo ngày hiệu lực), 012 (đợt đóng góp tự nguyện).
--- Task: S2-02 (Hoàng Phúc Bảo phụ trách theo sheet). Bản dự thảo để nhóm rà soát.
+-- Task: S2-02  Bản dự thảo để nhóm rà soát.
 -- Chỉ CREATE bảng mới + INSERT quyền mới: không ALTER/DROP bảng Sprint 1, không mất dữ liệu demo.
 -- Quy ước giữ nguyên Sprint 1: snake_case không dấu, id, created_at/updated_at, FK ghi rõ ON DELETE,
 -- khoảng hiệu lực [tu_ngay, den_ngay) với den_ngay NULL = còn hiệu lực (QD-07), tiền DECIMAL (QD-09).

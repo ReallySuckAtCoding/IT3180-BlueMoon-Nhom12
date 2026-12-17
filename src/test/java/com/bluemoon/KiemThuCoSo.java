@@ -45,9 +45,18 @@ public abstract class KiemThuCoSo {
     @Autowired protected BieuPhiRepository bieuPhiRepo;
     @Autowired protected DotDongGopRepository dotRepo;
     @Autowired protected GiaoDichDongGopRepository giaoDichRepo;
+    // Sprint 3
+    @Autowired protected BangKeThuRepository bangKeRepo;
+    @Autowired protected GiaoDichThuPhiRepository giaoDichThuPhiRepo;
+    @Autowired protected PhanBoThuPhiRepository phanBoRepo;
+    @Autowired protected PhieuThuRepository phieuThuRepo;
 
     @BeforeEach
     void datLai() {
+        phieuThuRepo.deleteAll();
+        phanBoRepo.deleteAll();
+        giaoDichThuPhiRepo.deleteAll();
+        bangKeRepo.deleteAll();
         giaoDichRepo.deleteAll();
         dotRepo.deleteAll();
         bieuPhiRepo.deleteAll();
@@ -71,6 +80,7 @@ public abstract class KiemThuCoSo {
         nguoiDungRepo.save(tc);
         taoNguoiDung("phi01", VaiTro.THANH_VIEN_BQT, TrangThaiTaiKhoan.HOAT_DONG, Set.of(Quyen.KHOAN_THU_XEM, Quyen.KHOAN_THU_CAU_HINH));
         taoNguoiDung("xemphi01", VaiTro.THANH_VIEN_BQT, TrangThaiTaiKhoan.HOAT_DONG, Set.of(Quyen.KHOAN_THU_XEM));
+        taoNguoiDung("thu01", VaiTro.THANH_VIEN_BQT, TrangThaiTaiKhoan.HOAT_DONG, Set.of(Quyen.KHOAN_THU_XEM, Quyen.THU_TIEN));
     }
 
     /** Hộ hiệu lực từ 01/01/2026 tại một căn mới (dữ liệu nền Sprint 2). */
