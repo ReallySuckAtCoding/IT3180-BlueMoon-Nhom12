@@ -72,7 +72,27 @@ const NHAN_TRANG_THAI = {
   DANG_AP_DUNG: ['Đang áp dụng', 'tt-xanh'], SAP_AP_DUNG: ['Sắp áp dụng', 'tt-vang'], HET_HIEU_LUC: ['Hết hiệu lực (chỉ xem)', 'tt-xam'],
   DANG_MO: ['Đang mở', 'tt-xanh'], CHUA_BAT_DAU: ['Chưa bắt đầu', 'tt-vang'], QUA_HAN: ['Quá ngày kết thúc', 'tt-do'],
   TAM_TRU: ['Tạm trú', 'tt-lam'], TAM_VANG: ['Tạm vắng', 'tt-vang'],
+  // Sprint 3: kỳ thu, đóng góp theo hộ
+  CHUA_LAP: ['Chưa lập', 'tt-xam'], DU_THAO: ['Dự thảo', 'tt-xam'], PHAT_HANH_MOT_PHAN: ['Phát hành một phần', 'tt-vang'], DA_PHAT_HANH: ['Đã phát hành', 'tt-lam'],
+  DA_DONG_GOP: ['Đã đóng góp', 'tt-xanh'], CHUA_GHI_NHAN: ['Chưa ghi nhận đóng góp', 'tt-xam'],
 };
+/** Trạng thái bảng kê (MH-03…05). QUA_HAN ở đây là quá hạn nộp, khác QUA_HAN của đợt đóng góp. */
+const NHAN_BANG_KE = {
+  DU_THAO: ['Dự thảo', 'tt-xam'], CHUA_NOP: ['Chưa nộp', 'tt-vang'], QUA_HAN: ['Quá hạn', 'tt-do'], DA_NOP: ['Đã nộp', 'tt-xanh'],
+};
+function nhanBangKe(ma) {
+  const [ten, lop] = NHAN_BANG_KE[ma] || [ma, 'tt-xam'];
+  return `<span class="nhan-tt ${lop}">${e(ten)}</span>`;
+}
+/** Mã thao tác chống gửi lặp (NFR-012): sinh một lần khi mở hộp thu tiền, gửi lại cùng mã nếu bấm lại. */
+function maThaoTacMoi() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'MT-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+}
+function thangHienTai() {
+  const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}`;
+}
+function thangVN(s) { if (!s) return '—'; const [y, m] = String(s).split('-'); return `${m}/${y}`; }
 const TEN_QUAN_HE = { CHU_HO: 'Chủ hộ', VO_CHONG: 'Vợ/chồng', CON: 'Con', CHA_ME: 'Cha/mẹ', ANH_CHI_EM: 'Anh/chị/em', ONG_BA: 'Ông/bà', CHAU: 'Cháu', KHAC: 'Khác' };
 const TEN_GIOI_TINH = { NAM: 'Nam', NU: 'Nữ', KHAC: 'Khác' };
 const TEN_BIEN_DONG = { GHI_NHAN_BAN_DAU: 'Ghi nhận ban đầu', CHUYEN_DEN: 'Chuyển đến', CHUYEN_DI: 'Chuyển đi', DOI_QUAN_HE: 'Đổi quan hệ' };

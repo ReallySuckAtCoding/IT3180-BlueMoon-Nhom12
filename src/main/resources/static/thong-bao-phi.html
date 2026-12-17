@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8">
+  <link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thông báo phí – BlueMoon</title><link rel="stylesheet" href="css/layout.css"></head>
+<body>
+<main class="noi-dung">
+  <div class="tieu-de-trang khong-in"><div><h1>Thông báo thu phí</h1><p>MH-04 Xem / in lại thông báo · BM-US-014 (AC-014C)</p></div>
+    <div class="nhom-nut"><a class="nut nut-phu" href="ky-thu.html" id="nut-quay-lai">‹ Về kỳ thu</a><button class="nut nut-chinh" type="button" onclick="window.print()">In thông báo</button></div></div>
+  <div id="giay" class="giay-in"><p class="trang-thai-bang">Đang tải…</p></div>
+</main>
+<script src="js/common.js"></script>
+<script src="js/auth.js"></script>
+<script>
+if (AUTH.batDauTrang('ky-thu', 'KHOAN_THU_XEM', 'Thu phí / Kỳ thu / <b>Thông báo phí</b>')) {
+  const id = new URLSearchParams(location.search).get('id');
+  const giay = document.getElementById('giay');
+  (async () => {
+    try {
+      const b = await goiApi('/bang-ke/' + encodeURIComponent(id || ''));
+      if (b.trangThai === 'DU_THAO') { giay.innerHTML = '<p class="thong-bao loi">Bảng kê còn ở dự thảo, chưa có thông báo để in.</p>'; return; }
+      document.getElementById('nut-quay-lai').href = 'ky-thu.html?thang=' + b.thang;
+      document.title = 'Thông báo phí ' + b.maBangKe + ' – BlueMoon';
+      giay.innerHTML = `
+        <div class="dau-giay"><div><b>BAN QUẢN TRỊ CHUNG CƯ BLUEMOON</b><div class="goi-y">Phần mềm BlueMoon · Nhóm 12</div></div>
+          <div style="text-align:right">Ngày phát hành: <b>${ngayGio(b.thoiDiemPhatHanh)}</b></div></div>
+        <h2>Thông báo thu phí tháng ${thangVN(b.thang)}</h2>
+        <div class="so-giay">Mã bảng kê: <b>${e(b.maBangKe)}</b></div>
+        <dl class="danh-sach-thong-tin"><dt>Hộ</dt><dd>${e(b.maHo)} – ${e(b.tenChuHo)}</dd>
+          <dt>Căn hộ</dt><dd>${e(b.maCanHo)} · diện tích tính phí ${soM2(b.dienTich)}</dd>
+          <dt>Hạn nộp</dt><dd><b>${ngay(b.hanNop)}</b></dd><dt>Trạng thái</dt><dd>${nhanBangKe(b.trangThaiHienThi)}${b.soPhieu ? ' · phiếu thu ' + e(b.soPhieu) : ''}</dd></dl>
+        <table class="bang"><thead><tr><th>Khoản phí</th><th>Cách tính</th><th class="so">Số tiền</th></tr></thead><tbody>
+          ${b.dong.map(d => `<tr><td>${e(d.tenLoaiPhi)}</td><td>${e(d.congThuc)}</td><td class="so">${tien(d.soTien)}</td></tr>`).join('')}
+          <tr class="tong-cong"><td colspan="2">Tổng số tiền phải nộp</td><td class="so">${tien(b.tongTien)}</td></tr></tbody></table>
+        <p style="margin-top:16px">Đề nghị hộ nộp <b>đủ một lần</b> số tiền trên trước hoặc trong ngày hạn nộp, bằng tiền mặt hoặc chuyển khoản tại Ban quản trị.</p>
+        <div class="chan-giay">In lại giữ nguyên mã bảng kê và số tiền; không tạo khoản phải thu mới.</div>`;
+    } catch (err) { giay.innerHTML = `<p class="thong-bao loi">${e(err.message)}</p>`; }
+  })();
+}
+</script>
+</body>
+</html>

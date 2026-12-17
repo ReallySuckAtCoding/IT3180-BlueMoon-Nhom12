@@ -22,6 +22,9 @@ const AUTH = (() => {
     { nhom: 'Thu phí', muc: [
       { khoa: 'danh-muc-phi', href: 'danh-muc-phi.html', ten: 'Biểu phí bắt buộc', gui: 'MH-01', can: 'KHOAN_THU_XEM' },
       { khoa: 'dot-dong-gop', href: 'dot-dong-gop.html', ten: 'Đợt đóng góp tự nguyện', gui: 'MH-02', can: 'KHOAN_THU_XEM' },
+      { khoa: 'ky-thu', href: 'ky-thu.html', ten: 'Kỳ thu & phát hành', gui: 'MH-03/04', can: 'KHOAN_THU_XEM' },
+      { khoa: 'thu-phi', href: 'thu-phi.html', ten: 'Thu phí bắt buộc', gui: 'MH-05/07', can: 'THU_TIEN' },
+      { khoa: 'thu-dong-gop', href: 'thu-dong-gop.html', ten: 'Ghi nhận đóng góp', gui: 'MH-06/07', can: 'THU_TIEN' },
     ]},
     { nhom: 'Hệ thống', muc: [
       { khoa: 'phan-quyen', href: 'phan-quyen.html', ten: 'Tài khoản & phân quyền', gui: 'GUI-03/06', can: 'QUAN_TRI' },
@@ -85,7 +88,7 @@ const AUTH = (() => {
     menu.innerHTML = html;
     const chan = document.createElement('footer');
     chan.className = 'chan-trang';
-    chan.innerHTML = '<span>BlueMoon · Nhóm 12 · IT3180</span><span>v0.2-sprint2</span>';
+    chan.innerHTML = '<span>BlueMoon · Nhóm 12 · IT3180</span><span>v0.3-sprint3</span>';
     document.body.prepend(menu);
     document.body.prepend(tren);
     document.body.appendChild(chan);

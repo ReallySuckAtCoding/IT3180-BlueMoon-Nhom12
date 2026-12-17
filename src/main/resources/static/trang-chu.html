@@ -30,6 +30,8 @@
     const loiTat = [];
     if (AUTH.coQuyen('HO_DAN_XEM')) loiTat.push('<a class="nut nut-phu" href="ho-dan.html">Tra cứu hộ dân</a>', '<a class="nut nut-phu" href="can-ho.html">Danh sách căn hộ</a>');
     if (AUTH.coQuyen('HO_DAN_SUA')) loiTat.push('<a class="nut nut-chinh" href="ho-dan.html?tao=1">+ Tạo hồ sơ hộ</a>');
+    if (AUTH.coQuyen('KHOAN_THU_XEM')) loiTat.push('<a class="nut nut-phu" href="ky-thu.html">Kỳ thu &amp; phát hành</a>');
+    if (AUTH.coQuyen('THU_TIEN')) loiTat.push('<a class="nut nut-chinh" href="thu-phi.html">Thu phí</a>', '<a class="nut nut-phu" href="thu-dong-gop.html">Ghi nhận đóng góp</a>');
     if (AUTH.laQuanTri()) loiTat.push('<a class="nut nut-phu" href="phan-quyen.html">Duyệt yêu cầu đăng ký</a>');
     loiTat.push('<a class="nut nut-phu" href="ho-so.html">Thông tin cá nhân</a>');
     document.getElementById('loi-tat').innerHTML = loiTat.join('');
