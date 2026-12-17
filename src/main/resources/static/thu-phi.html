@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8">
+  <link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thu phí bắt buộc – BlueMoon</title><link rel="stylesheet" href="css/layout.css"></head>
+<body>
+<main class="noi-dung">
+  <div class="tieu-de-trang"><div><h1>Thu phí bắt buộc</h1><p>MH-05 Ghi nhận thu tiền · BM-US-015</p></div>
+    <a class="nut nut-phu" href="phieu-thu.html">Tra cứu phiếu thu</a></div>
+  <div class="thong-bao thong-tin">Mỗi bảng kê được thu <b>đủ một lần</b> bằng đúng tổng số tiền phải thu (QD-10). Hệ thống chưa hỗ trợ thu một phần hoặc thu thừa.
+    Bấm lưu nhiều lần hoặc mất mạng giữa chừng không tạo giao dịch trùng (NFR-012).</div>
+  <form class="thanh-loc" id="form-loc">
+    <div><label class="nhan-truong" for="thang">Kỳ thu</label><input class="o-nhap" type="month" id="thang" name="thang"></div>
+    <div><label class="nhan-truong" for="trangThai">Trạng thái</label>
+      <select class="o-nhap" id="trangThai" name="trangThai"><option value="DA_PHAT_HANH">Chưa nộp / quá hạn</option><option value="DA_NOP">Đã nộp</option><option value="">Tất cả</option></select></div>
+    <div><label class="nhan-truong" for="tuKhoa">Mã hộ, căn hộ hoặc chủ hộ</label><input class="o-nhap" id="tuKhoa" name="tuKhoa"></div>
+    <button class="nut nut-chinh" type="submit">Tìm</button>
+  </form>
+  <div class="vung-bang"><table class="bang">
+    <thead><tr><th>Mã bảng kê</th><th>Kỳ</th><th>Hộ / căn hộ</th><th class="so">Phải thu</th><th class="so">Đã thu</th><th class="so">Còn thiếu</th><th>Hạn nộp</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+    <tbody id="than-bang"><tr><td colspan="9" class="trang-thai-bang">Đang tải…</td></tr></tbody></table></div>
+  <div class="phan-trang" id="phan-trang"></div>
+</main>
+<script src="js/common.js"></script>
+<script src="js/auth.js"></script>
+<script>
+if (AUTH.batDauTrang('thu-phi', 'THU_TIEN', 'Thu phí / <b>Thu phí bắt buộc</b>')) {
+  const tbody = document.getElementById('than-bang'), formLoc = document.getElementById('form-loc');
+  formLoc.thang.value = new URLSearchParams(location.search).get('thang') || '';
+  let ds = [];
+  formLoc.addEventListener('submit', ev => { ev.preventDefault(); taiDanhSach(0); });
+
+  async function taiDanhSach(p) {
+    const q = new URLSearchParams({ page: p, size: 10 });
+    ['thang', 'trangThai', 'tuKhoa'].forEach(k => { if (formLoc[k].value.trim()) q.set(k, formLoc[k].value.trim()); });
+    tbody.innerHTML = '<tr><td colspan="9" class="trang-thai-bang">Đang tải…</td></tr>';
+    try {
+      const kq = await goiApi('/bang-ke?' + q);
+      ds = kq.items;
+      tbody.innerHTML = ds.length ? ds.map(b => `<tr>
+          <td><b>${e(b.maBangKe)}</b></td><td>${thangVN(b.thang)}</td>
+          <td><b>${e(b.maHo)}</b> · ${e(b.maCanHo)}<div class="goi-y">${e(b.tenChuHo)}</div></td>
+          <td class="so"><b>${tien(b.tongTien)}</b></td><td class="so">${tien(b.daThu)}</td><td class="so">${tien(b.conThieu)}</td>
+          <td>${ngay(b.hanNop)}</td><td>${nhanBangKe(b.trangThaiHienThi)}</td>
+          <td>${b.trangThai === 'DA_NOP'
+            ? `<a class="nut nut-phu nut-nho" href="phieu-thu.html?so=${encodeURIComponent(b.soPhieu)}">Xem phiếu ${e(b.soPhieu)}</a>`
+            : `<button class="nut nut-chinh nut-nho" type="button" data-thu="${b.id}">Thu tiền</button>`}</td></tr>`).join('')
+        : '<tr><td colspan="9" class="trang-thai-bang">Không có bảng kê theo bộ lọc.</td></tr>';
+      document.getElementById('phan-trang').innerHTML = phanTrangHtml(kq, 'taiDanhSach');
+      tbody.querySelectorAll('[data-thu]').forEach(b => b.addEventListener('click', () => moThu(+b.dataset.thu)));
+    } catch (err) { tbody.innerHTML = `<tr><td colspan="9" class="trang-thai-bang">Chưa tải được dữ liệu. ${e(err.message)}</td></tr>`; }
+  }
+  window.taiDanhSach = taiDanhSach;
+
+  async function moThu(id) {
+    let b;
+    try { b = await goiApi('/bang-ke/' + id); } catch (err) { return toast(err.message, 'loi'); }
+    const maThaoTac = maThaoTacMoi(); // giữ nguyên trong suốt lần mở hộp này
+    const hop = moHopThoai('Thu tiền bảng kê ' + b.maBangKe, `
+      <form id="form-thu" novalidate><div class="loi-chung thong-bao loi an" role="alert"></div>
+      <dl class="danh-sach-thong-tin"><dt>Hộ</dt><dd>${e(b.maHo)} – ${e(b.tenChuHo)} (căn ${e(b.maCanHo)})</dd>
+        <dt>Kỳ / hạn nộp</dt><dd>${thangVN(b.thang)} · ${ngay(b.hanNop)} ${nhanBangKe(b.trangThaiHienThi)}</dd></dl>
+      <div class="vung-bang" style="margin-bottom:16px"><table class="bang"><tbody>
+        ${b.dong.map(d => `<tr><td>${e(d.tenLoaiPhi)}</td><td class="so">${tien(d.soTien)}</td></tr>`).join('')}
+        <tr class="tong-cong"><td>Tổng phải thu</td><td class="so">${tien(b.tongTien)}</td></tr></tbody></table></div>
+      <div class="truong"><label for="soTien">Số tiền thực nhận (đ) <span class="bat-buoc">*</span></label>
+        <input class="o-nhap" id="soTien" name="soTien" inputmode="numeric" autocomplete="off" placeholder="${Number(b.tongTien)}"><div class="loi-truong" data-cho="soTien"></div></div>
+      <div class="truong"><span class="nhan-truong">Hình thức thanh toán <span class="bat-buoc">*</span></span>
+        <label class="hop-chon"><input type="radio" name="hinhThuc" value="TIEN_MAT"> Tiền mặt</label>
+        <label class="hop-chon"><input type="radio" name="hinhThuc" value="CHUYEN_KHOAN"> Chuyển khoản</label>
+        <div class="loi-truong" data-cho="hinhThuc"></div></div>
+      <div class="luoi-2"><div class="truong"><label for="nguoiNop">Người nộp</label><input class="o-nhap" id="nguoiNop" name="nguoiNop" maxlength="100" value="${e(b.tenChuHo)}"></div>
+        <div class="truong"><label for="ghiChu">Ghi chú</label><input class="o-nhap" id="ghiChu" name="ghiChu" maxlength="255"></div></div>
+      <div class="goi-y" style="margin-bottom:12px">Mã thao tác: <code>${e(maThaoTac)}</code></div>
+      <div class="nhom-nut"><button type="button" class="nut nut-phu" data-dong>Hủy</button>
+        <button type="submit" class="nut nut-chinh" id="nut-luu">Xác nhận thu tiền</button></div></form>`);
+    const f = hop.querySelector('#form-thu');
+    f.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const d = duLieuForm(f), loi = {};
+      const soTien = String(d.soTien || '').replace(/[.\s,đ]/g, '');
+      if (!soTien) loi.soTien = 'Nhập số tiền thực nhận.';
+      if (!d.hinhThuc) loi.hinhThuc = 'Vui lòng chọn hình thức thanh toán.';
+      if (Object.keys(loi).length) return hienLoiForm(f, { loiTruong: loi, message: '' });
+      await dangXuLy(hop.querySelector('#nut-luu'), 'Đang lưu…', async () => {
+        try {
+          const p = await goiApi('/thu-phi', { method: 'POST', body: { bangKeId: b.id, soTien, hinhThuc: d.hinhThuc, nguoiNop: d.nguoiNop, ghiChu: d.ghiChu, maThaoTac } });
+          hop.dong();
+          toast(p.daGhiTruoc ? 'Giao dịch đã được ghi trước đó. Phiếu ' + p.soPhieu + '.' : 'Ghi nhận thu tiền thành công. Đã tạo phiếu thu ' + p.soPhieu + '.');
+          location.href = 'phieu-thu.html?so=' + encodeURIComponent(p.soPhieu);
+        } catch (err) {
+          hienLoiForm(f, err);
+          if (err.maLoi !== 'DU_LIEU_KHONG_HOP_LE') { const c = f.querySelector('.loi-chung'); c.textContent = err.message; c.classList.remove('an'); }
+          if (err.maLoi === 'BANG_KE_DA_NOP') taiDanhSach(0);
+        }
+      });
+    });
+  }
+  taiDanhSach(0);
+}
+</script>
+</body>
+</html>
