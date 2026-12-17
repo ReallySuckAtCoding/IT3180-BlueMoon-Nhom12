@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8">
+  <link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghi nhận đóng góp – BlueMoon</title><link rel="stylesheet" href="css/layout.css"></head>
+<body>
+<main class="noi-dung">
+  <div class="tieu-de-trang"><div><h1>Ghi nhận đóng góp tự nguyện</h1><p>MH-06 Ghi nhận đóng góp · BM-US-016</p></div>
+    <a class="nut nut-phu" href="dot-dong-gop.html">Danh sách đợt (MH-02)</a></div>
+  <div class="thong-bao thong-tin">Đóng góp tự nguyện không sinh công nợ: hộ chưa đóng chỉ hiện "Chưa ghi nhận đóng góp" (AC-016B). Một hộ được đóng nhiều lần khi đợt còn mở.</div>
+  <form class="thanh-loc" id="form-loc">
+    <div><label class="nhan-truong" for="dot">Đợt vận động</label><select class="o-nhap" id="dot" name="dot"></select></div>
+    <div><label class="nhan-truong" for="tuKhoa">Mã hộ, căn hộ hoặc chủ hộ</label><input class="o-nhap" id="tuKhoa" name="tuKhoa"></div>
+    <button class="nut nut-chinh" type="submit">Xem</button>
+  </form>
+  <div id="canh-bao-dot" class="thong-bao loi an" role="status"></div>
+  <div class="hang-so-lieu" id="so-lieu"></div>
+  <div class="vung-bang"><table class="bang">
+    <thead><tr><th>Mã hộ</th><th>Căn hộ</th><th>Chủ hộ</th><th class="so">Số lần</th><th class="so">Tổng đã đóng</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+    <tbody id="than-bang"><tr><td colspan="7" class="trang-thai-bang">Đang tải…</td></tr></tbody></table></div>
+  <div class="phan-trang" id="phan-trang"></div>
+</main>
+<script src="js/common.js"></script>
+<script src="js/auth.js"></script>
+<script>
+if (AUTH.batDauTrang('thu-dong-gop', 'THU_TIEN', 'Thu phí / <b>Ghi nhận đóng góp</b>')) {
+  const formLoc = document.getElementById('form-loc'), chonDot = document.getElementById('dot'), tbody = document.getElementById('than-bang');
+  const canhBao = document.getElementById('canh-bao-dot');
+  let dsDot = [], dot = null, dsHo = [];
+  formLoc.addEventListener('submit', ev => { ev.preventDefault(); taiHo(0); });
+  chonDot.addEventListener('change', () => taiHo(0));
+
+  async function taiDot() {
+    const kq = await goiApi('/dot-dong-gop?page=0&size=100');
+    dsDot = kq.items;
+    const muon = +new URLSearchParams(location.search).get('dot');
+    chonDot.innerHTML = dsDot.length ? dsDot.map(d => `<option value="${d.id}"${d.id === muon ? ' selected' : ''}>${e(d.maDot)} – ${e(d.ten)}${d.nhanDongGop ? '' : ' (không nhận đóng góp)'}</option>`).join('')
+      : '<option value="">Chưa có đợt nào</option>';
+    if (!muon) { const mo = dsDot.find(d => d.nhanDongGop); if (mo) chonDot.value = mo.id; }
+  }
+
+  async function taiHo(p) {
+    if (!chonDot.value) { tbody.innerHTML = '<tr><td colspan="7" class="trang-thai-bang">Chưa có đợt đóng góp.</td></tr>'; return; }
+    history.replaceState(null, '', '?dot=' + chonDot.value);
+    try {
+      dot = await goiApi('/dot-dong-gop/' + chonDot.value);
+      document.getElementById('so-lieu').innerHTML = `
+        <div class="o-so-lieu"><div class="nhan">${e(dot.maDot)} · ${ngay(dot.tuNgay)} – ${ngay(dot.denNgay)}</div><div style="margin-top:8px">${nhanTrangThai(dot.trangThaiHienThi)}</div></div>
+        <div class="o-so-lieu"><div class="so">${dot.soHoThamGia}</div><div class="nhan">Hộ đã đóng góp</div></div>
+        <div class="o-so-lieu"><div class="so">${tien(dot.tongDaNhan)}</div><div class="nhan">Tổng đã nhận (${dot.soGiaoDich} giao dịch)</div></div>`;
+      canhBao.classList.toggle('an', dot.nhanDongGop);
+      canhBao.textContent = dot.trangThai === 'DA_KET_THUC' || dot.trangThaiHienThi === 'QUA_HAN'
+        ? 'Đợt vận động này đã kết thúc, hệ thống ngừng tiếp nhận đóng góp bổ sung.' : 'Đợt vận động chưa bắt đầu, chưa nhận đóng góp.';
+      const q = new URLSearchParams({ page: p, size: 10 });
+      if (formLoc.tuKhoa.value.trim()) q.set('tuKhoa', formLoc.tuKhoa.value.trim());
+      const kq = await goiApi(`/dot-dong-gop/${dot.id}/ho?` + q);
+      dsHo = kq.items;
+      tbody.innerHTML = dsHo.length ? dsHo.map(h => `<tr>
+          <td><b>${e(h.maHo)}</b></td><td>${e(h.maCanHo)}</td><td>${e(h.tenChuHo)}</td>
+          <td class="so">${h.soLan}</td><td class="so">${tien(h.tongDaDong)}</td><td>${nhanTrangThai(h.trangThai)}</td>
+          <td>${dot.nhanDongGop ? `<button class="nut nut-chinh nut-nho" type="button" data-ho="${h.hoDanId}">Ghi nhận</button>` : ''}</td></tr>`).join('')
+        : '<tr><td colspan="7" class="trang-thai-bang">Không có hộ theo bộ lọc.</td></tr>';
+      document.getElementById('phan-trang').innerHTML = phanTrangHtml(kq, 'taiHo');
+      tbody.querySelectorAll('[data-ho]').forEach(b => b.addEventListener('click', () => moGhiNhan(dsHo.find(h => h.hoDanId === +b.dataset.ho))));
+    } catch (err) { tbody.innerHTML = `<tr><td colspan="7" class="trang-thai-bang">${e(err.message)}</td></tr>`; }
+  }
+  window.taiHo = taiHo;
+
+  function moGhiNhan(h) {
+    const maThaoTac = maThaoTacMoi();
+    const hop = moHopThoai('Ghi nhận đóng góp – ' + dot.maDot, `
+      <form id="form-dg" novalidate><div class="loi-chung thong-bao loi an" role="alert"></div>
+      <dl class="danh-sach-thong-tin"><dt>Đợt</dt><dd>${e(dot.ten)}</dd><dt>Hộ</dt><dd>${e(h.maHo)} – ${e(h.tenChuHo)} (căn ${e(h.maCanHo)})</dd>
+        <dt>Đã đóng</dt><dd>${h.soLan} lần · ${tien(h.tongDaDong)}</dd></dl>
+      <input type="hidden" name="hoDanId" value="${h.hoDanId}">
+      <div class="truong"><label for="soTien">Số tiền đóng góp (đ) <span class="bat-buoc">*</span></label>
+        <input class="o-nhap" id="soTien" name="soTien" inputmode="numeric" autocomplete="off"><div class="loi-truong" data-cho="soTien"></div></div>
+      <div class="truong"><span class="nhan-truong">Hình thức thanh toán <span class="bat-buoc">*</span></span>
+        <label class="hop-chon"><input type="radio" name="hinhThuc" value="TIEN_MAT" checked> Tiền mặt</label>
+        <label class="hop-chon"><input type="radio" name="hinhThuc" value="CHUYEN_KHOAN"> Chuyển khoản</label>
+        <div class="loi-truong" data-cho="hinhThuc"></div></div>
+      <div class="luoi-2"><div class="truong"><label for="nguoiNop">Người nộp</label><input class="o-nhap" id="nguoiNop" name="nguoiNop" maxlength="100" value="${e(h.tenChuHo)}"></div>
+        <div class="truong"><label for="ghiChu">Ghi chú</label><input class="o-nhap" id="ghiChu" name="ghiChu" maxlength="255"></div></div>
+      <div class="nhom-nut"><button type="button" class="nut nut-phu" data-dong>Hủy</button>
+        <button type="submit" class="nut nut-chinh" id="nut-luu">Lưu và lập phiếu</button></div></form>`);
+    const f = hop.querySelector('#form-dg');
+    f.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const d = duLieuForm(f);
+      const soTien = String(d.soTien || '').replace(/[.\s,đ]/g, '');
+      if (!soTien || !(Number(soTien) > 0)) return hienLoiForm(f, { loiTruong: { soTien: 'Số tiền đóng góp tự nguyện phải lớn hơn 0 đồng.' }, message: '' });
+      if (!d.hinhThuc) return hienLoiForm(f, { loiTruong: { hinhThuc: 'Vui lòng chọn hình thức thanh toán.' }, message: '' });
+      await dangXuLy(hop.querySelector('#nut-luu'), 'Đang lưu…', async () => {
+        try {
+          const p = await goiApi('/dong-gop', { method: 'POST', body: { dotDongGopId: dot.id, hoDanId: h.hoDanId, soTien, hinhThuc: d.hinhThuc, nguoiNop: d.nguoiNop, ghiChu: d.ghiChu, maThaoTac } });
+          hop.dong();
+          toast(`Đã ghi nhận khoản đóng góp tự nguyện của hộ ${h.maHo}. Số phiếu: ${p.soPhieu}.`);
+          taiHo(0);
+          const xem = await xacNhan({ tieuDe: 'Đã lập phiếu ' + p.soPhieu, noiDung: `Đã ghi nhận ${tien(p.tongTien)} của hộ <b>${e(h.maHo)}</b>. Mở phiếu thu để in?`, nutXacNhan: 'Xem / in phiếu' });
+          if (xem) location.href = 'phieu-thu.html?so=' + encodeURIComponent(p.soPhieu);
+        } catch (err) {
+          hienLoiForm(f, err);
+          if (err.maLoi !== 'DU_LIEU_KHONG_HOP_LE') { const c = f.querySelector('.loi-chung'); c.textContent = err.message; c.classList.remove('an'); }
+        }
+      });
+    });
+  }
+  (async () => { try { await taiDot(); } catch (err) { toast(err.message, 'loi'); } taiHo(0); })();
+}
+</script>
+</body>
+</html>

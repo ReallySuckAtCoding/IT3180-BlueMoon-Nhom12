@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8">
+  <link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kỳ thu &amp; phát hành – BlueMoon</title><link rel="stylesheet" href="css/layout.css"></head>
+<body>
+<main class="noi-dung">
+  <div class="tieu-de-trang"><div><h1>Kỳ thu phí bắt buộc</h1><p>MH-03 Lập khoản phải thu · MH-04 Phát hành thông báo · BM-US-013, BM-US-014</p></div>
+    <div class="nhom-nut">
+      <button class="nut nut-phu an" type="button" id="nut-du-thao">Lập / cập nhật bảng kê dự thảo</button>
+      <button class="nut nut-chinh an" type="button" id="nut-phat-hanh">Phát hành thông báo</button></div></div>
+  <div class="thong-bao thong-tin">Số tiền tính theo diện tích tính phí và đơn giá có hiệu lực tại <b>ngày đầu kỳ</b> (QD-08), làm tròn từng dòng về đồng (QD-09).
+    Bảng kê đã phát hành bị khóa số liệu; lập lại chỉ tính lại các hộ còn ở dự thảo (AC-013C).</div>
+  <form class="thanh-loc" id="form-ky">
+    <div><label class="nhan-truong" for="thang">Kỳ thu (tháng)</label><input class="o-nhap" type="month" id="thang" name="thang"></div>
+    <button class="nut nut-chinh" type="submit">Xem kỳ</button>
+    <div class="goi-y" id="ds-ky"></div>
+  </form>
+  <div id="ket-qua" class="thong-bao an" role="status"></div>
+  <div class="hang-so-lieu" id="so-lieu"></div>
+  <div class="tab" role="tablist">
+    <button type="button" class="dang-mo" data-tab="hop-le" role="tab">Bảng kê hộ hợp lệ <span id="dem-hop-le"></span></button>
+    <button type="button" data-tab="loi" role="tab">Hộ lỗi dữ liệu <span id="dem-loi"></span></button></div>
+  <div id="tab-hop-le"><div class="vung-bang"><table class="bang">
+    <thead><tr><th>Mã hộ</th><th>Căn hộ</th><th>Chủ hộ</th><th class="so">Diện tích</th><th class="so">Tổng phải thu</th><th>Hạn nộp</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+    <tbody id="than-bang"><tr><td colspan="8" class="trang-thai-bang">Chọn kỳ để xem.</td></tr></tbody></table></div></div>
+  <div id="tab-loi" class="an"><div class="vung-bang"><table class="bang">
+    <thead><tr><th>Mã hộ</th><th>Căn hộ</th><th>Chủ hộ</th><th>Lý do bị chặn phát hành</th></tr></thead>
+    <tbody id="than-loi"></tbody></table></div>
+    <p class="goi-y">Bổ sung diện tích ở màn Căn hộ hoặc đơn giá ở màn Biểu phí, rồi bấm "Lập / cập nhật bảng kê dự thảo" lại.</p></div>
+</main>
+<script src="js/common.js"></script>
+<script src="js/auth.js"></script>
+<script>
+if (AUTH.batDauTrang('ky-thu', 'KHOAN_THU_XEM', 'Thu phí / <b>Kỳ thu &amp; phát hành</b>')) {
+  const coSua = AUTH.coQuyen('KHOAN_THU_CAU_HINH');
+  const f = document.getElementById('form-ky'), oThang = document.getElementById('thang');
+  const ketQua = document.getElementById('ket-qua');
+  const qs = new URLSearchParams(location.search);
+  oThang.value = qs.get('thang') || thangHienTai();
+  let ky = null;
+  if (coSua) ['nut-du-thao', 'nut-phat-hanh'].forEach(id => document.getElementById(id).classList.remove('an'));
+
+  document.querySelectorAll('.tab button').forEach(b => b.addEventListener('click', () => chonTab(b.dataset.tab)));
+  function chonTab(t) {
+    document.querySelectorAll('.tab button').forEach(x => x.classList.toggle('dang-mo', x.dataset.tab === t));
+    document.getElementById('tab-hop-le').classList.toggle('an', t !== 'hop-le');
+    document.getElementById('tab-loi').classList.toggle('an', t !== 'loi');
+  }
+  function baoKetQua(noiDung, loai = 'thanh-cong') { ketQua.className = 'thong-bao ' + loai; ketQua.textContent = noiDung; }
+
+  async function taiDsKy() {
+    try {
+      const ds = await goiApi('/ky-thu');
+      document.getElementById('ds-ky').innerHTML = ds.length ? 'Kỳ đã có bảng kê: ' + ds.map(k =>
+        `<a href="#" data-ky="${e(k.thang)}">${thangVN(k.thang)}</a>`).join(', ') : 'Chưa có kỳ nào được lập.';
+      document.querySelectorAll('[data-ky]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); oThang.value = a.dataset.ky; taiKy(); }));
+    } catch (err) { /* danh sách kỳ chỉ để gợi ý */ }
+  }
+
+  function ve(k) {
+    ky = k;
+    document.getElementById('so-lieu').innerHTML = `
+      <div class="o-so-lieu"><div class="nhan">Trạng thái kỳ ${thangVN(k.thang)}</div><div style="margin-top:8px">${nhanTrangThai(k.trangThaiKy)}</div></div>
+      <div class="o-so-lieu"><div class="so">${k.soHoHieuLuc}</div><div class="nhan">Hộ hiệu lực ngày ${ngay(k.dauKy)}</div></div>
+      <div class="o-so-lieu"><div class="so">${k.soDuThao}</div><div class="nhan">Dự thảo · ${tien(k.tongDuThao)}</div></div>
+      <div class="o-so-lieu"><div class="so">${k.soDaPhatHanh + k.soDaNop}</div><div class="nhan">Đã phát hành (${k.soDaNop} đã nộp) · ${tien(k.tongDaPhatHanh)}</div></div>`;
+    document.getElementById('dem-hop-le').textContent = `(${k.bangKe.length})`;
+    document.getElementById('dem-loi').textContent = `(${k.hoLoi.length})`;
+    const tb = document.getElementById('than-bang');
+    tb.innerHTML = k.bangKe.length ? k.bangKe.map(b => `<tr>
+        <td><b>${e(b.maHo)}</b>${b.maBangKe ? '<div class="goi-y">' + e(b.maBangKe) + '</div>' : ''}</td><td>${e(b.maCanHo)}</td><td>${e(b.tenChuHo)}</td>
+        <td class="so">${soM2(b.dienTich)}</td><td class="so"><b>${tien(b.tongTien)}</b></td><td>${ngay(b.hanNop)}</td>
+        <td>${nhanBangKe(b.trangThaiHienThi)}</td>
+        <td><div class="nhom-nut"><button class="nut nut-phu nut-nho" type="button" data-xem="${b.id}">Chi tiết</button>
+          ${b.trangThai !== 'DU_THAO' ? `<a class="nut nut-phu nut-nho" href="thong-bao-phi.html?id=${b.id}" target="_blank" rel="noopener">Xem / in thông báo</a>` : ''}</div></td></tr>`).join('')
+      : `<tr><td colspan="8" class="trang-thai-bang">${e(k.thongBao || 'Kỳ này chưa có bảng kê.')}</td></tr>`;
+    tb.querySelectorAll('[data-xem]').forEach(b => b.addEventListener('click', () => xemChiTiet(k.bangKe.find(x => x.id === +b.dataset.xem))));
+    document.getElementById('than-loi').innerHTML = k.hoLoi.length ? k.hoLoi.map(h => `<tr>
+        <td><b>${e(h.maHo)}</b></td><td>${e(h.maCanHo)}</td><td>${e(h.tenChuHo)}</td>
+        <td class="cho-xuong-dong">${h.lyDo.map(x => '<div>• ' + e(x) + '</div>').join('')}</td></tr>`).join('')
+      : '<tr><td colspan="4" class="trang-thai-bang">Không có hộ lỗi dữ liệu.</td></tr>';
+    document.getElementById('nut-phat-hanh').disabled = !k.soDuThao;
+  }
+
+  async function taiKy() {
+    history.replaceState(null, '', '?thang=' + oThang.value);
+    try { ve(await goiApi('/ky-thu/' + oThang.value)); }
+    catch (err) { document.getElementById('than-bang').innerHTML = `<tr><td colspan="8" class="trang-thai-bang">${e(err.message)}</td></tr>`; }
+  }
+  f.addEventListener('submit', ev => { ev.preventDefault(); ketQua.classList.add('an'); taiKy(); });
+
+  function xemChiTiet(b) {
+    moHopThoai('Bảng kê ' + (b.maBangKe || 'dự thảo') + ' – hộ ' + b.maHo, `
+      <dl class="danh-sach-thong-tin"><dt>Kỳ</dt><dd>${thangVN(b.thang)}</dd><dt>Căn hộ</dt><dd>${e(b.maCanHo)} · ${soM2(b.dienTich)}</dd>
+        <dt>Chủ hộ</dt><dd>${e(b.tenChuHo)}</dd><dt>Trạng thái</dt><dd>${nhanBangKe(b.trangThaiHienThi)}</dd></dl>
+      <div class="vung-bang"><table class="bang"><thead><tr><th>Khoản phí</th><th>Công thức</th><th class="so">Số tiền</th></tr></thead><tbody>
+        ${b.dong.map(d => `<tr><td>${e(d.tenLoaiPhi)}</td><td class="cho-xuong-dong">${e(d.congThuc)}</td><td class="so">${tien(d.soTien)}</td></tr>`).join('')}
+        <tr><td colspan="2"><b>Tổng phải thu</b></td><td class="so"><b>${tien(b.tongTien)}</b></td></tr></tbody></table></div>
+      <div class="nhom-nut" style="justify-content:flex-end;margin-top:16px"><button type="button" class="nut nut-phu" data-dong>Đóng</button></div>`);
+  }
+
+  document.getElementById('nut-du-thao').addEventListener('click', async ev => {
+    await dangXuLy(ev.currentTarget, 'Đang tính…', async () => {
+      try { const k = await goiApi(`/ky-thu/${oThang.value}/du-thao`, { method: 'POST' }); ve(k); baoKetQua(k.thongBao, k.hoLoi.length ? 'loi' : 'thanh-cong'); taiDsKy(); }
+      catch (err) { baoKetQua(err.message, 'loi'); }
+    });
+  });
+
+  document.getElementById('nut-phat-hanh').addEventListener('click', () => {
+    if (!ky) return;
+    const hop = moHopThoai('Phát hành thông báo kỳ ' + thangVN(ky.thang) + ' (MH-04)', `
+      <form id="form-ph" novalidate><div class="loi-chung thong-bao loi an" role="alert"></div>
+      <p class="chu-thich">Phát hành <b>${ky.soDuThao}</b> bảng kê dự thảo hợp lệ, tổng <b>${tien(ky.tongDuThao)}</b>.
+        ${ky.hoLoi.length ? `<br><b>${ky.hoLoi.length}</b> hộ lỗi dữ liệu không được phát hành.` : ''} Sau khi phát hành, số liệu bị khóa.</p>
+      <div class="truong"><label for="hanNop">Hạn nộp tiền <span class="bat-buoc">*</span></label>
+        <input class="o-nhap" type="date" id="hanNop" name="hanNop" min="${homNay()}"><div class="loi-truong" data-cho="hanNop"></div>
+        <div class="goi-y">Quá hạn được tính từ ngày sau hạn nộp (QD-14).</div></div>
+      <div class="nhom-nut"><button type="button" class="nut nut-phu" data-dong>Hủy</button>
+        <button type="submit" class="nut nut-chinh" id="nut-xn">Phát hành</button></div></form>`);
+    const fp = hop.querySelector('#form-ph');
+    fp.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const d = duLieuForm(fp);
+      if (!d.hanNop) return hienLoiForm(fp, { loiTruong: { hanNop: 'Vui lòng chọn ngày hạn nộp tiền trước khi phát hành.' }, message: '' });
+      await dangXuLy(hop.querySelector('#nut-xn'), 'Đang phát hành…', async () => {
+        try {
+          const kq = await goiApi(`/ky-thu/${oThang.value}/phat-hanh`, { method: 'POST', body: d });
+          hop.dong(); await taiKy(); baoKetQua(kq.thongBao); taiDsKy();
+        } catch (err) { hienLoiForm(fp, err); }
+      });
+    });
+  });
+
+  taiDsKy(); taiKy();
+}
+</script>
+</body>
+</html>
