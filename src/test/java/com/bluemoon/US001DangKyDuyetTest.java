@@ -65,7 +65,7 @@ class US001DangKyDuyetTest extends KiemThuCoSo {
                 .andExpect(jsonPath("$.danhSachQuyen[0]").value("HO_DAN_XEM"))
                 .andExpect(jsonPath("$.nguoiDuyetId").value(id("admin")))
                 .andExpect(jsonPath("$.thoiDiemDuyet").isNotEmpty());
-        assertThat(nhatKyRepo.findByDoiTuongAndDoiTuongIdOrderByThoiGianDesc("NGUOI_DUNG", cho))
+        assertThat(nhatKyRepo.findByDoiTuongAndDoiTuongIdOrderByThoiGianDescIdDesc("NGUOI_DUNG", cho))
                 .anyMatch(n -> n.getHanhDong().equals("DUYET_TAI_KHOAN"));
         dangNhap("cho01"); // sau duyệt đăng nhập được
         // duyệt lại một yêu cầu đã xử lý bị chặn
@@ -117,7 +117,7 @@ class US001DangKyDuyetTest extends KiemThuCoSo {
                 .andExpect(jsonPath("$.lyDoTuChoi").value("Không thuộc BQT"))
                 .andExpect(jsonPath("$.vaiTro").isEmpty())
                 .andExpect(jsonPath("$.danhSachQuyen").isEmpty());
-        assertThat(nhatKyRepo.findByDoiTuongAndDoiTuongIdOrderByThoiGianDesc("NGUOI_DUNG", cho))
+        assertThat(nhatKyRepo.findByDoiTuongAndDoiTuongIdOrderByThoiGianDescIdDesc("NGUOI_DUNG", cho))
                 .anyMatch(n -> n.getHanhDong().equals("TU_CHOI_TAI_KHOAN"));
     }
 }

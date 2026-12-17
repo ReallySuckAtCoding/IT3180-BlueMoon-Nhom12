@@ -1,6 +1,6 @@
 # Thiết kế CSDL Sprint 2 (S2-02, S2-27, DỰ THẢO)
 
-> Người phụ trách theo bảng: Hoàng Phúc Bảo; phối hợp: Đoàn Trung Nghĩa. Script thật: `database/schema_sprint2.sql`, `database/seed_sprint2.sql` (chạy sau 2 script Sprint 1). Đã nạp thử trên MySQL 8.0 trống ngày 11/12/2026 không lỗi. Chưa đưa vào SDD mục 2.2.1.
+> Script thật: `database/schema_sprint2.sql`, `database/seed_sprint2.sql` (chạy sau 2 script Sprint 1). Đã nạp thử trên MySQL 8.0 trống ngày 11/12/2026 không lỗi. Chưa đưa vào SDD mục 2.2.1.
 
 | Bảng | Mục đích | Cột/ràng buộc chính |
 |---|---|---|

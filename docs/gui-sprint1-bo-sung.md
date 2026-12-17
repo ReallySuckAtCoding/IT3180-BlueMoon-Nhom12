@@ -1,6 +1,6 @@
 # Bổ sung GUI Sprint 1 – Đăng ký, Chờ duyệt, Hộ dân/Căn hộ (S1-05, S1-25B, DỰ THẢO)
 
-> Người phụ trách theo bảng: Hoàng Tùng Lâm (S1-05: phối hợp Nguyễn Gia Bảo, Hoàng Việt Anh; S1-25B: phối hợp Đoàn Trung Nghĩa). Trợ lý AI soạn để tác giả đưa vào tài liệu GUI gốc. "Mockup" ở đây là **ảnh chụp giao diện đã chạy thật** trong `docs/demo/anh/` (không vẽ riêng). Chưa có xác nhận của người phối hợp.
+> Người phụ trách theo bảng: Hoàng Tùng Lâm (S1-05: phối hợp Nguyễn Gia Bảo, Hoàng Việt Anh; S1-25B: phối hợp Đoàn Trung Nghĩa). Soạn để tác giả đưa vào tài liệu GUI gốc. "Mockup" ở đây là **ảnh chụp giao diện đã chạy thật** trong `docs/demo/anh/` (không vẽ riêng). Chưa có xác nhận của người phối hợp.
 
 ## 1. Sơ đồ trạng thái tài khoản (S1-05)
 ```mermaid

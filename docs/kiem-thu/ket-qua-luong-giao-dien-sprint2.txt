@@ -1,0 +1,35 @@
+# Luồng giao diện Sprint 2 (Playwright + Chrome, 2026-12-11, CSDL seed S1+S2, sau khi chạy Postman)
+Đạt	Menu có nhóm Dân cư (Nhân khẩu) và Thu phí
+Đạt	US-007 Danh sách nhân khẩu có dữ liệu seed
+Đạt	US-007 Bỏ trống trường bắt buộc → báo lỗi dưới trường
+Đạt	US-007 Thêm nhân khẩu thành công, hiện trong danh sách
+Đạt	US-007 Trùng số định danh → báo lỗi, không tạo
+Đạt	US-008 Xem hộ HD001 tại hai ngày, thấy NK00003 ở ngày trước biến động
+Đạt	US-008 Sổ biến động có bản ghi chuyển đi
+Đạt	US-009 Danh sách tạm trú/tạm vắng có bản ghi seed
+Đạt	US-011 Xem trước 80,55 m² × 7.500,5 = 604.165 đ (HALF_UP)
+Đạt	US-011 Đơn giá 0 → "Đơn giá phải là số lớn hơn 0."
+Đạt	US-012 Đợt DOT-2026-01 (có giao dịch) không có nút Xóa
+Đạt	US-012 Ngày kết thúc < ngày bắt đầu → báo lỗi
+Đạt	US-012 Tạo đợt thành công, mã tự sinh DOT-2026-xx
+Đạt	US-005 xem01: trang Nhân khẩu ẩn nút Thêm
+Đạt	US-005 xem01: xem được biểu phí nhưng ẩn nút tạo
+
+# Hồi quy luồng giao diện Sprint 1 trên bản 0.2.0-sprint2
+Đạt	S1-04 Token hết hạn → tự chuyển login.html
+Đạt	US-001 Trùng tên đăng nhập hiện lỗi dưới trường
+Đạt	US-001 Đăng ký qua giao diện hiện thông báo chờ duyệt
+Đạt	US-001 Quản trị duyệt qua giao diện (yêu cầu rời tab Chờ duyệt)
+Đạt	US-002/005 Tài khoản mới đăng nhập, không thấy menu Tài khoản & phân quyền
+Đạt	US-005 Chỉ quyền Xem: nút Tạo hồ sơ hộ bị ẩn
+Đạt	US-004 SĐT sai định dạng báo lỗi dưới trường
+Đạt	US-004 Lưu SĐT hợp lệ, tải lại vẫn còn
+Đạt	US-003 Sai mật khẩu hiện tại báo lỗi
+Đạt	US-003 Đổi MK thành công → về trang đăng nhập
+Đạt	US-003 Đăng nhập bằng mật khẩu mới
+Đạt	US-006 Trùng mã hộ báo lỗi dưới trường
+Đạt	US-006 Tạo hộ HD021 và tìm lại được
+Đạt	US-005 Sau khi quản trị đổi quyền, phiên cũ bị đưa về đăng nhập
+Đạt	US-005 Đăng nhập lại có quyền Sửa: thấy nút Tạo hồ sơ hộ
+Đạt	US-002 Đăng xuất (có hộp xác nhận) về trang đăng nhập
+Đạt	US-002 Sau đăng xuất bấm Back không xem lại được trang nghiệp vụ
