@@ -6,6 +6,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
 
 public interface GiaoDichDongGopRepository extends JpaRepository<GiaoDichDongGop, Long> {
 
@@ -16,4 +19,10 @@ public interface GiaoDichDongGopRepository extends JpaRepository<GiaoDichDongGop
 
     @Query("select count(distinct g.hoDan.id) from GiaoDichDongGop g where g.dotDongGop.id = :dotId")
     long soHoThamGia(@Param("dotId") Long dotId);
+
+    Optional<GiaoDichDongGop> findByMaThaoTac(String maThaoTac);
+
+    /** Tổng hợp theo hộ cho một đợt: [hoDanId, số lần, tổng tiền] (AC-016B). */
+    @Query("select g.hoDan.id, count(g), sum(g.soTien) from GiaoDichDongGop g where g.dotDongGop.id = :dotId and g.hoDan.id in :hoIds group by g.hoDan.id")
+    List<Object[]> tongTheoHo(@Param("dotId") Long dotId, @Param("hoIds") Collection<Long> hoIds);
 }

@@ -9,8 +9,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * Giao dịch đóng góp tự nguyện. Sprint 2 chỉ tạo bảng để chặn xóa đợt đã có giao dịch (AC-012C);
- * API ghi nhận (MH-06, BM-US-016) thuộc Sprint 3.
+ * Giao dịch đóng góp tự nguyện (BM-US-016, MH-06). Sprint 2 tạo bảng để chặn xóa đợt đã có giao dịch (AC-012C);
+ * Sprint 3 thêm API ghi nhận, hình thức thanh toán, người nộp, ghi chú. Một hộ được đóng nhiều lần (QD-11).
  */
 @Entity
 @Table(name = "giao_dich_dong_gop")
@@ -38,4 +38,14 @@ public class GiaoDichDongGop extends BaseEntity {
 
     @Column(name = "nguoi_thu_id")
     private Long nguoiThuId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "hinh_thuc", nullable = false, length = 15)
+    private HinhThucThanhToan hinhThuc = HinhThucThanhToan.TIEN_MAT;
+
+    @Column(name = "nguoi_nop", length = 100)
+    private String nguoiNop;
+
+    @Column(name = "ghi_chu", length = 255)
+    private String ghiChu;
 }
