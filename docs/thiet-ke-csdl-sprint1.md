@@ -1,6 +1,6 @@
 # Thiết kế CSDL Sprint 1 (bổ sung cho SDD 2.2.1) – S1-34 / S1-03 / S1-06 / S1-17 / S1-26 (DỰ THẢO)
 
-> Người phụ trách theo bảng: Hoàng Phúc Bảo (S1-34, S1-03, S1-06, S1-17, S1-26). Bản này soạn để đối chiếu với script `database/schema_sprint1.sql`; **chưa** được đưa vào tài liệu SDD 2.2.1 gốc và **chưa** có xác nhận của người nhận xét (Hoàng Việt Anh, NX-03).
+> Bản này soạn để đối chiếu với script `database/schema_sprint1.sql`; **chưa** được đưa vào tài liệu SDD 2.2.1 gốc và **chưa** có xác nhận của người nhận xét (Hoàng Việt Anh, NX-03).
 > Nguồn đối chiếu: được sinh từ `information_schema` của MySQL 8.0 sau khi chạy script trên CSDL trống (11/12/2026).
 
 ## Sơ đồ quan hệ
