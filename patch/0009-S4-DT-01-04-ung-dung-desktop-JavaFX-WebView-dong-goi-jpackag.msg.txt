@@ -1,0 +1,6 @@
+S4-DT-01/04: ứng dụng desktop JavaFX WebView + đóng gói jpackage
+
+Module desktop/ riêng (không đổi backend): kiểm tra điểm sức khỏe, tự chạy backend cục bộ hoặc kết nối
+backend đang chạy, hộp thoại cấu hình CSDL lần đầu (không mật khẩu trong mã), cầu nối lưu file/in,
+dừng backend khi đóng, chế độ tự kiểm tra; script jpackage Windows/Linux và README-desktop.md.
+Phụ trách: Hoàng Tùng Lâm.

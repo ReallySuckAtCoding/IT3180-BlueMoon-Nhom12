@@ -1,0 +1,106 @@
+diff --git a/src/main/resources/static/js/auth.js b/src/main/resources/static/js/auth.js
+index 8efc7d9abe46d5627248576a3effc44612ad2a7c..463e200941b0cf7ca33cb5e79fccbc2aba71491e 100644
+--- a/src/main/resources/static/js/auth.js
++++ b/src/main/resources/static/js/auth.js
+@@ -26,6 +26,13 @@ const AUTH = (() => {
+       { khoa: 'thu-phi', href: 'thu-phi.html', ten: 'Thu phí bắt buộc', gui: 'MH-05/07', can: 'THU_TIEN' },
+       { khoa: 'thu-dong-gop', href: 'thu-dong-gop.html', ten: 'Ghi nhận đóng góp', gui: 'MH-06/07', can: 'THU_TIEN' },
+     ]},
++    // Sprint 4: tra cứu, thống kê, báo cáo (BM-US-010, 017–020). Xem và xuất dùng quyền dữ liệu sẵn có (D21, D22 – Proposed).
++    { nhom: 'Tra cứu & báo cáo', muc: [
++      { khoa: 'tra-cuu-khoan-thu', href: 'tra-cuu-khoan-thu.html', ten: 'Tra cứu khoản thu', gui: 'MH-08', can: 'KHOAN_THU_XEM' },
++      { khoa: 'thong-ke-thu-phi', href: 'thong-ke-thu-phi.html', ten: 'Thống kê phí bắt buộc', gui: 'MH-09', can: 'KHOAN_THU_XEM' },
++      { khoa: 'thong-ke-dong-gop', href: 'thong-ke-dong-gop.html', ten: 'Thống kê đóng góp', gui: 'MH-10', can: 'KHOAN_THU_XEM' },
++      { khoa: 'bao-cao-dan-cu', href: 'bao-cao-dan-cu.html', ten: 'Báo cáo dân cư', gui: 'GUI-14', can: 'HO_DAN_XEM' },
++    ]},
+     { nhom: 'Hệ thống', muc: [
+       { khoa: 'phan-quyen', href: 'phan-quyen.html', ten: 'Tài khoản & phân quyền', gui: 'GUI-03/06', can: 'QUAN_TRI' },
+     ]},
+@@ -88,7 +95,7 @@ const AUTH = (() => {
+     menu.innerHTML = html;
+     const chan = document.createElement('footer');
+     chan.className = 'chan-trang';
+-    chan.innerHTML = '<span>BlueMoon · Nhóm 12 · IT3180</span><span>v0.3-sprint3</span>';
++    chan.innerHTML = `<span>BlueMoon · Nhóm 12 · IT3180</span><span>v0.4-sprint4${window.bluemoonDesktop ? ' · desktop' : ''}</span>`;
+     document.body.prepend(menu);
+     document.body.prepend(tren);
+     document.body.appendChild(chan);
+diff --git a/src/main/resources/static/js/common.js b/src/main/resources/static/js/common.js
+index ef0817459407f567cc694a4c05360b467f70c8d5..42353e4bd0689cbc743c7cee2dfde3a81e212fc4 100644
+--- a/src/main/resources/static/js/common.js
++++ b/src/main/resources/static/js/common.js
+@@ -228,3 +228,48 @@ function phanTrangHtml(kq, goi) {
+       <button class="nut nut-phu nut-nho" ${kq.page + 1 >= kq.tongTrang ? 'disabled' : ''} onclick="${goi}(${kq.page + 1})">Sau ›</button>
+     </span>`;
+ }
++
++/* ---------- Sprint 4: tải file và in, dùng chung cho web và bản desktop (S4-DT-03) ----------
++   Bản desktop (JavaFX WebView) không hỗ trợ <a download> và window.print, nên ứng dụng desktop gắn
++   đối tượng window.bluemoonDesktop { luuFile(tenFile, base64), inTrang() }. Trình duyệt thường dùng cách mặc định. */
++function tenFileTuHeader(res, macDinh) {
++  const cd = res.headers.get('Content-Disposition') || '';
++  const m = /filename\*=UTF-8''([^;]+)/i.exec(cd) || /filename="?([^";]+)"?/i.exec(cd);
++  return m ? decodeURIComponent(m[1]) : macDinh;
++}
++async function taiXuong(duongDan, tenMacDinh = 'bao-cao.xlsx') {
++  const headers = {};
++  const token = localStorage.getItem('bm_token');
++  if (token) headers['Authorization'] = 'Bearer ' + token;
++  let res;
++  try { res = await fetch(API_GOC + duongDan, { headers }); }
++  catch (err) { throw new LoiApi(0, { ma_loi: 'MAT_KET_NOI', thong_bao: 'Không kết nối được máy chủ.' }); }
++  if (!res.ok) {
++    let duLieu = null; try { duLieu = JSON.parse(await res.text()); } catch (err) { duLieu = null; }
++    if (res.status === 401) { location.replace('login.html?ly_do=het_phien'); }
++    throw new LoiApi(res.status, duLieu);  // không tạo file khi lỗi hoặc không có quyền (AC-010C, AC-020C)
++  }
++  const ten = tenFileTuHeader(res, tenMacDinh);
++  const buf = await res.arrayBuffer();
++  if (window.bluemoonDesktop && window.bluemoonDesktop.luuFile) {
++    let nhiPhan = ''; const b = new Uint8Array(buf);
++    for (let i = 0; i < b.length; i += 0x8000) nhiPhan += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
++    const kq = window.bluemoonDesktop.luuFile(ten, btoa(nhiPhan));
++    return kq ? ten : null;
++  }
++  const url = URL.createObjectURL(new Blob([buf], { type: res.headers.get('Content-Type') || 'application/octet-stream' }));
++  const a = document.createElement('a'); a.href = url; a.download = ten; document.body.appendChild(a); a.click(); a.remove();
++  setTimeout(() => URL.revokeObjectURL(url), 2000);
++  return ten;
++}
++function inTrang() {
++  if (window.bluemoonDesktop && window.bluemoonDesktop.inTrang) window.bluemoonDesktop.inTrang(); else window.print();
++}
++/** Chuỗi truy vấn từ đối tượng, bỏ trường rỗng. */
++function truyVan(dt) {
++  const q = new URLSearchParams();
++  Object.entries(dt).forEach(([k, v]) => { if (v !== null && v !== undefined && String(v).trim() !== '') q.set(k, String(v).trim()); });
++  return q.toString();
++}
++/** Tỷ lệ % từ máy chủ; null = "Không áp dụng" (AC-018C). */
++function tyLe(v) { return v === null || v === undefined ? 'Không áp dụng' : Number(v).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' %'; }
+diff --git a/src/main/resources/static/phieu-thu.html b/src/main/resources/static/phieu-thu.html
+index 019a19fa34a0303cff64a37959de12656959b761..da8e88c354cfcae55f50fb3fbe1a8cff03d35e55 100644
+--- a/src/main/resources/static/phieu-thu.html
++++ b/src/main/resources/static/phieu-thu.html
+@@ -7,7 +7,7 @@
+ <main class="noi-dung">
+   <div class="tieu-de-trang khong-in"><div><h1>Phiếu thu</h1><p>MH-07 Xem / in phiếu thu · BM-US-015, BM-US-016</p></div>
+     <div class="nhom-nut"><button class="nut nut-phu" type="button" onclick="history.length > 1 ? history.back() : location.href = 'trang-chu.html'">‹ Quay lại</button>
+-      <button class="nut nut-chinh" type="button" onclick="window.print()">In phiếu thu</button></div></div>
++      <button class="nut nut-chinh" type="button" onclick="inTrang()">In phiếu thu</button></div></div>
+   <form class="thanh-loc khong-in" id="form-tim"><div><label class="nhan-truong" for="so">Số phiếu</label><input class="o-nhap" id="so" name="so" placeholder="PT-yyyyMM-xxxxx"></div>
+     <button class="nut nut-phu" type="submit">Tìm phiếu</button></form>
+   <div id="giay" class="giay-in"><p class="trang-thai-bang">Nhập số phiếu để xem.</p></div>
+diff --git a/src/main/resources/static/thong-bao-phi.html b/src/main/resources/static/thong-bao-phi.html
+index b522dab6646b30334d5442c061dc0d9277fbb01e..6eeb36c7ef5735423cc2b9de8a706295292d50c3 100644
+--- a/src/main/resources/static/thong-bao-phi.html
++++ b/src/main/resources/static/thong-bao-phi.html
+@@ -6,7 +6,7 @@
+ <body>
+ <main class="noi-dung">
+   <div class="tieu-de-trang khong-in"><div><h1>Thông báo thu phí</h1><p>MH-04 Xem / in lại thông báo · BM-US-014 (AC-014C)</p></div>
+-    <div class="nhom-nut"><a class="nut nut-phu" href="ky-thu.html" id="nut-quay-lai">‹ Về kỳ thu</a><button class="nut nut-chinh" type="button" onclick="window.print()">In thông báo</button></div></div>
++    <div class="nhom-nut"><a class="nut nut-phu" href="ky-thu.html" id="nut-quay-lai">‹ Về kỳ thu</a><button class="nut nut-chinh" type="button" onclick="inTrang()">In thông báo</button></div></div>
+   <div id="giay" class="giay-in"><p class="trang-thai-bang">Đang tải…</p></div>
+ </main>
+ <script src="js/common.js"></script>

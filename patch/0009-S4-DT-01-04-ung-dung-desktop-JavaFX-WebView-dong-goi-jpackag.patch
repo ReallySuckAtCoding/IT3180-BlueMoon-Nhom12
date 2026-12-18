@@ -1,0 +1,1263 @@
+diff --git a/desktop/README-desktop.md b/desktop/README-desktop.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..3c4c1169fc6e7800b7a62a7dbc4eefb1770ef170
+--- /dev/null
++++ b/desktop/README-desktop.md
+@@ -0,0 +1,62 @@
++# BlueMoon Desktop (Sprint 4, bản thử)
++
++Vỏ ứng dụng desktop Java cho BlueMoon. **Giữ nguyên** backend Spring Boot, nghiệp vụ, phân quyền và CSDL MySQL;
++JavaFX WebView hiển thị đúng giao diện hiện có, nên không cần trình duyệt. Bản web vẫn chạy như cũ (phương án dự phòng).
++
++> Trạng thái quyết định: D24 "desktop = vỏ JavaFX WebView" là **Needs Lecturer Confirmation**. Đề bài ghi "ứng dụng desktop
++> Java + MySQL"; nhóm cần hỏi giảng viên cách làm này có được chấp nhận không.
++> Phụ trách: Hoàng Tùng Lâm (Part-05).
++
++## Cách hoạt động
++1. Mở cửa sổ chờ, đọc cấu hình (biến môi trường → `~/.bluemoon/bluemoon-desktop.properties` → mặc định).
++2. Lần chạy đầu (chưa có mật khẩu CSDL) hiện hộp thoại nhập URL/tài khoản/mật khẩu MySQL. Có thể chọn không lưu mật khẩu.
++3. Gọi `GET http://127.0.0.1:<cổng>/api/v1/he-thong/suc-khoe`:
++   - 200 `UP` → dùng backend đang chạy (chế độ KẾT NỐI).
++   - 503 → backend chạy nhưng không vào được CSDL → báo lỗi rõ ràng.
++   - Không phản hồi → tự chạy `bluemoon-backend.jar` bằng chính bộ Java đi kèm, chờ tối đa 120 giây.
++4. Chỉ khi sức khỏe `UP` mới mở `login.html` trong WebView. Lỗi → hộp thoại có đuôi nhật ký và nút "Sửa cấu hình và thử lại".
++5. Đóng cửa sổ → dừng backend do chính app khởi động (chờ 15 giây rồi buộc dừng), giải phóng cổng.
++
++Không có mật khẩu nào trong mã. Khóa JWT sinh ngẫu nhiên lần đầu và lưu trong file cấu hình (quyền rw------- trên Linux/macOS).
++Nhật ký backend: `~/.bluemoon/logs/backend.log`.
++
++| Biến môi trường | Ý nghĩa | Mặc định |
++|---|---|---|
++| `DB_URL` | JDBC MySQL | `jdbc:mysql://localhost:3306/bluemoon_db?...` |
++| `DB_USERNAME` / `DB_PASSWORD` | Tài khoản MySQL | `root` / (hỏi lần đầu) |
++| `BLUEMOON_PORT` | Cổng backend | `8080` |
++| `BLUEMOON_CHE_DO` | `TU_DONG` (kết nối hoặc tự chạy), `KET_NOI` (chỉ kết nối) | `TU_DONG` |
++| `BLUEMOON_BACKEND_JAR` | Đường dẫn jar backend khác | tự tìm |
++| `BLUEMOON_JWT_SECRET` | Khóa JWT (≥ 32 ký tự) | sinh ngẫu nhiên |
++| `BLUEMOON_DESKTOP_HOME` | Thư mục cấu hình thay cho `~/.bluemoon` | |
++
++## Chạy từ mã nguồn
++Cần JDK 17+ (đã thử JDK 21), Maven, MySQL 8 đã nạp `database/schema_sprint1..4.sql` và seed.
++```bash
++mvn -DskipTests package                 # ở thư mục gốc: tạo target/bluemoon-nhom12-0.4.0-sprint4.jar
++cd desktop && mvn package               # tạo desktop/target/bluemoon-desktop.jar + lib/ (JavaFX theo hệ điều hành đang build)
++./dong-goi/chay-desktop.sh              # Windows: dong-goi\chay-desktop.bat
++```
++
++## Đóng gói bằng jpackage
++```bash
++desktop/dong-goi/dong-goi-linux.sh app-image      # hoặc deb / rpm
++desktop\dong-goi\dong-goi-windows.bat app-image   # hoặc exe / msi (cần WiX Toolset 3.x)
++```
++Kết quả ở `desktop/target/dist/BlueMoon/`. Script giữ lệnh `java` trong runtime (không dùng `--strip-native-commands`)
++vì vỏ desktop cần nó để chạy backend; jar backend nằm ở `lib/app/backend/bluemoon-backend.jar` (Linux) hoặc `app\backend\` (Windows).
++Người dùng cuối vẫn cần **MySQL** cài sẵn và đã nạp script CSDL; app không cài MySQL.
++
++## Tự kiểm tra (dùng cho bằng chứng)
++```bash
++BLUEMOON_TK_MAT_KHAU=<mật khẩu tài khoản demo> java -jar target/bluemoon-desktop.jar --tu-kiem-tra=/tmp/dt-kq
++# Linux không màn hình: xvfb-run java -jar ...
++```
++Chạy 11 nhóm bước DT-01…DT-11 (khởi động backend, đăng nhập trong WebView, gọi API thống kê, tra cứu, thu một bảng kê,
++gửi lại cùng mã thao tác, xuất 2 file XLSX qua cầu nối, đóng app và kiểm tra cổng đã đóng), ghi `ket-qua-tu-kiem-tra.txt` và ảnh PNG.
++**Lưu ý:** bước thu tiền ghi một giao dịch thật vào CSDL; chỉ chạy trên CSDL thử.
++
++## Đã kiểm chứng / chưa kiểm chứng (12/12/2026, trên máy Linux)
++- Đã: build, 2 test đơn vị, tự kiểm tra trên `java -jar` và trên bản app-image jpackage Linux (xvfb), xuất XLSX, dừng backend khi đóng.
++- Chưa: bản Windows `.exe`/`.msi` (không có Windows/WiX trong môi trường), in thật ra máy in (chỉ gọi được hộp thoại in),
++  hiển thị trên màn hình thật (chỉ màn hình ảo), macOS. Nhóm cần chạy thử trên máy Windows trước khi demo.
+diff --git a/desktop/dong-goi/chay-desktop.bat b/desktop/dong-goi/chay-desktop.bat
+new file mode 100644
+index 0000000000000000000000000000000000000000..8fd3fa846f2c7efbc858728fc4bd207db5d0f339
+--- /dev/null
++++ b/desktop/dong-goi/chay-desktop.bat
+@@ -0,0 +1,5 @@
++@echo off
++REM Chay vo desktop tu ma nguon. Can da build: mvn package o goc va o desktop\.
++REM Thong tin CSDL: dat DB_URL/DB_USERNAME/DB_PASSWORD hoac nhap o hop thoai lan dau.
++set GOC=%~dp0..\..
++java -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Ho_Chi_Minh -jar "%GOC%\desktop\target\bluemoon-desktop.jar" %*
+diff --git a/desktop/dong-goi/chay-desktop.sh b/desktop/dong-goi/chay-desktop.sh
+new file mode 100755
+index 0000000000000000000000000000000000000000..7e688accdcb7277413d2628ade8b59fc7a5c4be8
+--- /dev/null
++++ b/desktop/dong-goi/chay-desktop.sh
+@@ -0,0 +1,5 @@
++#!/usr/bin/env bash
++# Chạy vỏ desktop từ mã nguồn (không đóng gói). Cần đã build: mvn package ở gốc và ở desktop/.
++# Thông tin CSDL: đặt DB_URL/DB_USERNAME/DB_PASSWORD hoặc nhập ở hộp thoại lần đầu.
++GOC="$(cd "$(dirname "$0")/../.." && pwd)"
++exec java -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Ho_Chi_Minh -jar "$GOC/desktop/target/bluemoon-desktop.jar" "$@"
+diff --git a/desktop/dong-goi/dong-goi-linux.sh b/desktop/dong-goi/dong-goi-linux.sh
+new file mode 100755
+index 0000000000000000000000000000000000000000..5cc5ceaab618da5572791ebc11d4dc03afaded52
+--- /dev/null
++++ b/desktop/dong-goi/dong-goi-linux.sh
+@@ -0,0 +1,37 @@
++#!/usr/bin/env bash
++# Đóng gói BlueMoon Desktop cho Linux bằng jpackage (JDK 17+ có jpackage).
++# Dùng: ./dong-goi-linux.sh [app-image|deb|rpm]   (mặc định app-image)
++# Không chứa mật khẩu: cấu hình CSDL nhập ở lần chạy đầu hoặc qua biến môi trường.
++set -euo pipefail
++KIEU="${1:-app-image}"
++GOC="$(cd "$(dirname "$0")/../.." && pwd)"
++PHIEN_BAN_SO="0.4.0"          # jpackage chỉ nhận số, không nhận hậu tố -sprint4
++
++echo "== 1. Build backend (bỏ qua test, test chạy riêng bằng mvn test) =="
++(cd "$GOC" && mvn -q -DskipTests package)
++echo "== 2. Build vỏ desktop =="
++(cd "$GOC/desktop" && mvn -q -DskipTests package)
++
++DAU_VAO="$GOC/desktop/target/jpackage-input"
++rm -rf "$DAU_VAO" "$GOC/desktop/target/dist"
++mkdir -p "$DAU_VAO/backend"
++cp "$GOC/desktop/target/bluemoon-desktop.jar" "$DAU_VAO/"
++cp -r "$GOC/desktop/target/lib" "$DAU_VAO/lib"
++cp "$GOC"/target/bluemoon-nhom12-*.jar "$DAU_VAO/backend/bluemoon-backend.jar"
++
++echo "== 3. jpackage ($KIEU) =="
++# --jlink-options KHÔNG có --strip-native-commands để giữ lệnh 'java' (vỏ desktop dùng nó chạy backend).
++jpackage --type "$KIEU" \
++  --name BlueMoon \
++  --app-version "$PHIEN_BAN_SO" \
++  --vendor "Nhom 12 CNPM" \
++  --description "BlueMoon - quan ly cu dan va thu phi chung cu" \
++  --input "$DAU_VAO" \
++  --main-jar bluemoon-desktop.jar \
++  --main-class com.bluemoon.desktop.KhoiChay \
++  --add-modules java.se,jdk.unsupported,jdk.zipfs,jdk.localedata,jdk.jsobject,jdk.xml.dom,jdk.net,jdk.management,jdk.crypto.ec,jdk.charsets \
++  --jlink-options "--strip-debug --no-man-pages --no-header-files" \
++  --java-options "-Dfile.encoding=UTF-8" \
++  --java-options "-Duser.timezone=Asia/Ho_Chi_Minh" \
++  --dest "$GOC/desktop/target/dist"
++echo "Xong: $GOC/desktop/target/dist"
+diff --git a/desktop/dong-goi/dong-goi-windows.bat b/desktop/dong-goi/dong-goi-windows.bat
+new file mode 100644
+index 0000000000000000000000000000000000000000..fdacd46ac5fe60acb9866b9709feca44f0228149
+--- /dev/null
++++ b/desktop/dong-goi/dong-goi-windows.bat
+@@ -0,0 +1,47 @@
++@echo off
++REM Dong goi BlueMoon Desktop cho Windows bang jpackage.
++REM Can: JDK 17+ (co jpackage), Maven. Muon tao .exe can WiX Toolset 3.x trong PATH;
++REM neu khong co WiX, dung kieu app-image (thu muc chay duoc, khong can cai dat).
++REM Dung: dong-goi-windows.bat [app-image|exe|msi]   (mac dinh app-image)
++REM Khong chua mat khau: cau hinh CSDL nhap o lan chay dau hoac qua bien moi truong.
++setlocal
++set KIEU=%1
++if "%KIEU%"=="" set KIEU=app-image
++set GOC=%~dp0..\..
++set PHIEN_BAN_SO=0.4.0
++
++echo == 1. Build backend ==
++pushd "%GOC%" && call mvn -q -DskipTests package || goto :loi
++popd
++echo == 2. Build vo desktop (tren Windows Maven tu lay JavaFX ban -win) ==
++pushd "%GOC%\desktop" && call mvn -q -DskipTests package || goto :loi
++popd
++
++set DAU_VAO=%GOC%\desktop\target\jpackage-input
++if exist "%DAU_VAO%" rmdir /s /q "%DAU_VAO%"
++if exist "%GOC%\desktop\target\dist" rmdir /s /q "%GOC%\desktop\target\dist"
++mkdir "%DAU_VAO%\backend"
++copy "%GOC%\desktop\target\bluemoon-desktop.jar" "%DAU_VAO%\" >nul
++xcopy /e /i /q "%GOC%\desktop\target\lib" "%DAU_VAO%\lib" >nul
++for %%f in ("%GOC%\target\bluemoon-nhom12-*.jar") do copy "%%f" "%DAU_VAO%\backend\bluemoon-backend.jar" >nul
++
++echo == 3. jpackage (%KIEU%) ==
++jpackage --type %KIEU% ^
++  --name BlueMoon ^
++  --app-version %PHIEN_BAN_SO% ^
++  --vendor "Nhom 12 CNPM" ^
++  --description "BlueMoon - quan ly cu dan va thu phi chung cu" ^
++  --input "%DAU_VAO%" ^
++  --main-jar bluemoon-desktop.jar ^
++  --main-class com.bluemoon.desktop.KhoiChay ^
++  --add-modules java.se,jdk.unsupported,jdk.zipfs,jdk.localedata,jdk.jsobject,jdk.xml.dom,jdk.net,jdk.management,jdk.crypto.ec,jdk.charsets ^
++  --jlink-options "--strip-debug --no-man-pages --no-header-files" ^
++  --java-options "-Dfile.encoding=UTF-8" ^
++  --java-options "-Duser.timezone=Asia/Ho_Chi_Minh" ^
++  --win-menu --win-shortcut --win-dir-chooser ^
++  --dest "%GOC%\desktop\target\dist" || goto :loi
++echo Xong: %GOC%\desktop\target\dist
++exit /b 0
++:loi
++echo Dong goi that bai.
++exit /b 1
+diff --git a/desktop/pom.xml b/desktop/pom.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..0fe8a5ddcf2a5d3055cc03f023a383508254d92d
+--- /dev/null
++++ b/desktop/pom.xml
+@@ -0,0 +1,88 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<!--
++  BlueMoon Desktop (Sprint 4, Part-05 Hoàng Tùng Lâm): lớp vỏ JavaFX + WebView bọc giao diện web hiện có.
++  Module riêng, KHÔNG nằm trong build của backend: `mvn test` ở thư mục gốc không bị ảnh hưởng.
++  Build: cd desktop && mvn -B package   → target/bluemoon-desktop.jar + target/lib/*.jar (JavaFX theo hệ điều hành đang build)
++-->
++<project xmlns="http://maven.apache.org/POM/4.0.0"
++         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
++         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
++    <modelVersion>4.0.0</modelVersion>
++    <groupId>com.bluemoon</groupId>
++    <artifactId>bluemoon-desktop</artifactId>
++    <version>0.4.0-sprint4</version>
++    <name>bluemoon-desktop</name>
++    <description>BlueMoon desktop: JavaFX WebView + backend Spring Boot cục bộ</description>
++
++    <properties>
++        <maven.compiler.release>17</maven.compiler.release>
++        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
++        <javafx.version>21.0.5</javafx.version>
++        <junit.version>5.10.2</junit.version>
++    </properties>
++
++    <dependencies>
++        <dependency>
++            <groupId>org.openjfx</groupId>
++            <artifactId>javafx-controls</artifactId>
++            <version>${javafx.version}</version>
++        </dependency>
++        <dependency>
++            <groupId>org.openjfx</groupId>
++            <artifactId>javafx-web</artifactId>
++            <version>${javafx.version}</version>
++        </dependency>
++        <dependency>
++            <groupId>org.openjfx</groupId>
++            <artifactId>javafx-swing</artifactId>
++            <version>${javafx.version}</version>
++        </dependency>
++        <dependency>
++            <groupId>org.junit.jupiter</groupId>
++            <artifactId>junit-jupiter</artifactId>
++            <version>${junit.version}</version>
++            <scope>test</scope>
++        </dependency>
++    </dependencies>
++
++    <build>
++        <finalName>bluemoon-desktop</finalName>
++        <plugins>
++            <plugin>
++                <groupId>org.apache.maven.plugins</groupId>
++                <artifactId>maven-surefire-plugin</artifactId>
++                <version>3.2.5</version>
++            </plugin>
++            <plugin>
++                <groupId>org.apache.maven.plugins</groupId>
++                <artifactId>maven-jar-plugin</artifactId>
++                <version>3.4.1</version>
++                <configuration>
++                    <archive>
++                        <manifest>
++                            <mainClass>com.bluemoon.desktop.KhoiChay</mainClass>
++                            <addClasspath>true</addClasspath>
++                            <classpathPrefix>lib/</classpathPrefix>
++                        </manifest>
++                    </archive>
++                </configuration>
++            </plugin>
++            <plugin>
++                <groupId>org.apache.maven.plugins</groupId>
++                <artifactId>maven-dependency-plugin</artifactId>
++                <version>3.6.1</version>
++                <executions>
++                    <execution>
++                        <id>sao-chep-thu-vien</id>
++                        <phase>package</phase>
++                        <goals><goal>copy-dependencies</goal></goals>
++                        <configuration>
++                            <outputDirectory>${project.build.directory}/lib</outputDirectory>
++                            <includeScope>runtime</includeScope>
++                        </configuration>
++                    </execution>
++                </executions>
++            </plugin>
++        </plugins>
++    </build>
++</project>
+diff --git a/desktop/src/main/java/com/bluemoon/desktop/CauHinhDesktop.java b/desktop/src/main/java/com/bluemoon/desktop/CauHinhDesktop.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..10792c2ded05c341852b6ba6ce04e8e39ca6ba91
+--- /dev/null
++++ b/desktop/src/main/java/com/bluemoon/desktop/CauHinhDesktop.java
+@@ -0,0 +1,125 @@
++package com.bluemoon.desktop;
++
++import java.io.IOException;
++import java.io.InputStream;
++import java.io.OutputStream;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.nio.file.Paths;
++import java.security.SecureRandom;
++import java.util.Base64;
++import java.util.Map;
++import java.util.Properties;
++
++/**
++ * Cấu hình bản desktop. Thứ tự ưu tiên: biến môi trường (DB_URL, DB_USERNAME, DB_PASSWORD, BLUEMOON_JWT_SECRET,
++ * BLUEMOON_PORT, BLUEMOON_BACKEND_JAR, BLUEMOON_CHE_DO) → file ~/.bluemoon/bluemoon-desktop.properties → mặc định.
++ * Không có mật khẩu hay khóa bí mật nào ghi cứng trong mã: mật khẩu MySQL do người dùng nhập (hộp Cấu hình) hoặc đặt biến
++ * môi trường; khóa JWT nếu chưa có được sinh ngẫu nhiên lần đầu và lưu vào file cấu hình của chính người dùng.
++ */
++public final class CauHinhDesktop {
++    public static final String URL_MAC_DINH =
++            "jdbc:mysql://localhost:3306/bluemoon_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh&characterEncoding=UTF-8";
++
++    /** Chế độ: TU_DONG = có backend sẵn thì kết nối, không thì tự khởi động; KET_NOI = chỉ kết nối, không khởi động. */
++    public enum CheDo { TU_DONG, KET_NOI }
++
++    private final Path thuMuc;
++    private final Path file;
++    private boolean coFile;
++    String dbUrl = URL_MAC_DINH;
++    String dbUser = "root";
++    String dbPassword = "";
++    String jwtSecret;
++    int cong = 8080;
++    String backendJar;
++    CheDo cheDo = CheDo.TU_DONG;
++
++    CauHinhDesktop(Path thuMuc) {
++        this.thuMuc = thuMuc;
++        this.file = thuMuc.resolve("bluemoon-desktop.properties");
++    }
++
++    public static CauHinhDesktop tai() {
++        String tm = System.getenv("BLUEMOON_DESKTOP_HOME");
++        Path thuMuc = tm != null && !tm.isBlank() ? Paths.get(tm) : Paths.get(System.getProperty("user.home"), ".bluemoon");
++        CauHinhDesktop c = new CauHinhDesktop(thuMuc);
++        c.docFile();
++        c.apBienMoiTruong(System.getenv());
++        return c;
++    }
++
++    void docFile() {
++        if (!Files.isRegularFile(file)) return;
++        Properties p = new Properties();
++        try (InputStream in = Files.newInputStream(file)) {
++            p.load(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8));
++        } catch (IOException ex) {
++            return;
++        }
++        coFile = true;
++        dbUrl = p.getProperty("db.url", dbUrl);
++        dbUser = p.getProperty("db.username", dbUser);
++        dbPassword = p.getProperty("db.password", dbPassword);
++        jwtSecret = p.getProperty("jwt.secret", jwtSecret);
++        cong = Integer.parseInt(p.getProperty("server.port", String.valueOf(cong)).trim());
++        backendJar = p.getProperty("backend.jar", backendJar);
++        cheDo = CheDo.valueOf(p.getProperty("che-do", cheDo.name()).trim().toUpperCase());
++    }
++
++    void apBienMoiTruong(Map<String, String> env) {
++        if (co(env, "DB_URL")) dbUrl = env.get("DB_URL");
++        if (co(env, "DB_USERNAME")) dbUser = env.get("DB_USERNAME");
++        if (env.containsKey("DB_PASSWORD")) dbPassword = env.get("DB_PASSWORD");
++        if (co(env, "BLUEMOON_JWT_SECRET")) jwtSecret = env.get("BLUEMOON_JWT_SECRET");
++        if (co(env, "BLUEMOON_PORT")) cong = Integer.parseInt(env.get("BLUEMOON_PORT").trim());
++        if (co(env, "BLUEMOON_BACKEND_JAR")) backendJar = env.get("BLUEMOON_BACKEND_JAR");
++        if (co(env, "BLUEMOON_CHE_DO")) cheDo = CheDo.valueOf(env.get("BLUEMOON_CHE_DO").trim().toUpperCase());
++    }
++
++    private static boolean co(Map<String, String> env, String k) {
++        return env.get(k) != null && !env.get(k).isBlank();
++    }
++
++    /** Lần chạy đầu: chưa có file cấu hình và chưa đặt biến môi trường DB → nên hiện hộp Cấu hình kết nối. */
++    public boolean canHoiCauHinh() {
++        return !coFile && System.getenv("DB_URL") == null && System.getenv("DB_PASSWORD") == null;
++    }
++
++    /** Khóa JWT: dùng giá trị đã cấu hình; nếu chưa có thì sinh ngẫu nhiên 48 byte (≥ 32 ký tự theo yêu cầu backend). */
++    public String khoaJwt() {
++        if (jwtSecret == null || jwtSecret.length() < 32) {
++            byte[] b = new byte[48];
++            new SecureRandom().nextBytes(b);
++            jwtSecret = Base64.getUrlEncoder().withoutPadding().encodeToString(b);
++        }
++        return jwtSecret;
++    }
++
++    /** Lưu cấu hình vào thư mục người dùng (quyền đọc chỉ cho chủ tài khoản nếu hệ điều hành hỗ trợ). */
++    public void luu(boolean luuMatKhau) throws IOException {
++        Files.createDirectories(thuMuc);
++        Properties p = new Properties();
++        p.setProperty("db.url", dbUrl);
++        p.setProperty("db.username", dbUser);
++        if (luuMatKhau) p.setProperty("db.password", dbPassword);
++        p.setProperty("jwt.secret", khoaJwt());
++        p.setProperty("server.port", String.valueOf(cong));
++        p.setProperty("che-do", cheDo.name());
++        if (backendJar != null) p.setProperty("backend.jar", backendJar);
++        try (OutputStream out = Files.newOutputStream(file)) {
++            p.store(new java.io.OutputStreamWriter(out, java.nio.charset.StandardCharsets.UTF_8),
++                    "BlueMoon desktop - cau hinh cua nguoi dung nay. Khong chia se file nay.");
++        }
++        try {
++            Files.setPosixFilePermissions(file, java.nio.file.attribute.PosixFilePermissions.fromString("rw-------"));
++        } catch (UnsupportedOperationException | IOException ignored) {
++            // Windows: file nằm trong thư mục hồ sơ người dùng
++        }
++        coFile = true;
++    }
++
++    public Path thuMuc() { return thuMuc; }
++    public Path file() { return file; }
++    public String urlGoc() { return "http://127.0.0.1:" + cong; }
++}
+diff --git a/desktop/src/main/java/com/bluemoon/desktop/CauNoiJs.java b/desktop/src/main/java/com/bluemoon/desktop/CauNoiJs.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..38ae04832f16759bde4deaec4a18a257bb849865
+--- /dev/null
++++ b/desktop/src/main/java/com/bluemoon/desktop/CauNoiJs.java
+@@ -0,0 +1,67 @@
++package com.bluemoon.desktop;
++
++import javafx.print.PrinterJob;
++import javafx.scene.web.WebEngine;
++import javafx.stage.FileChooser;
++import javafx.stage.Window;
++
++import java.io.IOException;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.util.Base64;
++
++/**
++ * Đối tượng gắn vào trang web dưới tên window.bluemoonDesktop (S4-DT-03). WebView không tự xử lý tải file và
++ * window.print, nên common.js gọi hai hàm này khi chạy trong bản desktop:
++ *  - luuFile(tenFile, base64): hộp Lưu file rồi ghi nội dung (XLSX báo cáo US-010/US-020);
++ *  - inTrang(): hộp In của hệ điều hành rồi in trang hiện tại (phiếu thu MH-07, thông báo phí MH-04).
++ * Ở chế độ tự kiểm tra, file được lưu thẳng vào thư mục kết quả, không mở hộp thoại.
++ */
++public class CauNoiJs {
++    private final WebEngine engine;
++    private final Window cuaSo;
++    private final Path thuMucTuDong;
++    private volatile Path fileCuoi;
++
++    public CauNoiJs(WebEngine engine, Window cuaSo, Path thuMucTuDong) {
++        this.engine = engine;
++        this.cuaSo = cuaSo;
++        this.thuMucTuDong = thuMucTuDong;
++    }
++
++    /** Gọi từ JavaScript. Trả true nếu đã ghi file. */
++    public boolean luuFile(String tenFile, String base64) {
++        String ten = tenFile == null || tenFile.isBlank() ? "bao-cao.xlsx" : tenFile.replaceAll("[\\\\/:*?\"<>|]", "_");
++        Path dich;
++        if (thuMucTuDong != null) {
++            dich = thuMucTuDong.resolve(ten);
++        } else {
++            FileChooser fc = new FileChooser();
++            fc.setTitle("Lưu báo cáo");
++            fc.setInitialFileName(ten);
++            if (ten.endsWith(".xlsx")) fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("Excel (*.xlsx)", "*.xlsx"));
++            java.io.File f = fc.showSaveDialog(cuaSo);
++            if (f == null) return false;
++            dich = f.toPath();
++        }
++        try {
++            Files.write(dich, Base64.getDecoder().decode(base64));
++            fileCuoi = dich;
++            return true;
++        } catch (IOException | IllegalArgumentException ex) {
++            return false;
++        }
++    }
++
++    /** Gọi từ JavaScript: in trang hiện tại bằng máy in hệ điều hành. */
++    public void inTrang() {
++        PrinterJob job = PrinterJob.createPrinterJob();
++        if (job == null) return; // máy không có máy in
++        if (thuMucTuDong != null || job.showPrintDialog(cuaSo)) {
++            engine.print(job);
++            job.endJob();
++        }
++    }
++
++    public Path fileCuoi() { return fileCuoi; }
++}
+diff --git a/desktop/src/main/java/com/bluemoon/desktop/KhoiChay.java b/desktop/src/main/java/com/bluemoon/desktop/KhoiChay.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..f92f3601f1dd6c18cdd903921e868bbc395da1cc
+--- /dev/null
++++ b/desktop/src/main/java/com/bluemoon/desktop/KhoiChay.java
+@@ -0,0 +1,16 @@
++package com.bluemoon.desktop;
++
++/**
++ * Điểm vào của bản desktop. Lớp này KHÔNG kế thừa javafx.application.Application để chạy được khi JavaFX nằm trên
++ * classpath (java -jar, jpackage) mà không cần --module-path.
++ * Tham số: --tu-kiem-tra[=thư mục kết quả]  chạy tự kiểm tra các luồng chính rồi tự đóng (dùng cho CI/biên bản).
++ */
++public final class KhoiChay {
++    private KhoiChay() {
++    }
++
++    public static void main(String[] args) {
++        System.setProperty("file.encoding", "UTF-8");
++        javafx.application.Application.launch(UngDungDesktop.class, args);
++    }
++}
+diff --git a/desktop/src/main/java/com/bluemoon/desktop/QuanLyBackend.java b/desktop/src/main/java/com/bluemoon/desktop/QuanLyBackend.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..67cd656a4ce857f8142b6273534668a351f90495
+--- /dev/null
++++ b/desktop/src/main/java/com/bluemoon/desktop/QuanLyBackend.java
+@@ -0,0 +1,191 @@
++package com.bluemoon.desktop;
++
++import java.io.IOException;
++import java.net.ConnectException;
++import java.net.URI;
++import java.net.http.HttpClient;
++import java.net.http.HttpRequest;
++import java.net.http.HttpResponse;
++import java.nio.charset.StandardCharsets;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.nio.file.Paths;
++import java.time.Duration;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Map;
++import java.util.concurrent.TimeUnit;
++import java.util.function.Consumer;
++import java.util.regex.Matcher;
++import java.util.regex.Pattern;
++
++/**
++ * Khởi động / kết nối backend Spring Boot cục bộ cho bản desktop (S4-DT-01).
++ * - Kiểm tra GET /api/v1/he-thong/suc-khoe trước khi hiện giao diện: 200 = sẵn sàng; 503 = backend chạy nhưng CSDL lỗi.
++ * - Tự khởi động `java -jar bluemoon-backend.jar` làm tiến trình con, chỉ nghe 127.0.0.1; thông tin CSDL truyền qua biến
++ *   môi trường của tiến trình con (không nằm trên dòng lệnh). Nhật ký ghi ~/.bluemoon/logs/backend.log.
++ * - Đóng app → dừng tiến trình con (destroy, chờ 15 giây, rồi destroyForcibly) để giải phóng cổng và kết nối CSDL.
++ */
++public final class QuanLyBackend {
++    public enum TrangThai { SAN_SANG, CSDL_LOI, CHUA_CHAY }
++
++    public record KetQuaKiemTra(TrangThai trangThai, String thongBao, String phienBan) {
++    }
++
++    private final CauHinhDesktop cauHinh;
++    private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2))
++            .proxy(java.net.ProxySelector.of(null)).build();
++    private Process tienTrinh;
++    private Path fileNhatKy;
++    private boolean tuKhoiDong;
++
++    public QuanLyBackend(CauHinhDesktop cauHinh) {
++        this.cauHinh = cauHinh;
++    }
++
++    public KetQuaKiemTra kiemTra() {
++        try {
++            HttpResponse<String> r = http.send(HttpRequest.newBuilder(URI.create(cauHinh.urlGoc() + "/api/v1/he-thong/suc-khoe"))
++                    .timeout(Duration.ofSeconds(4)).GET().build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
++            return phanTich(r.statusCode(), r.body());
++        } catch (ConnectException ex) {
++            return new KetQuaKiemTra(TrangThai.CHUA_CHAY, "Backend chưa chạy ở " + cauHinh.urlGoc(), null);
++        } catch (IOException ex) {
++            return new KetQuaKiemTra(TrangThai.CHUA_CHAY, "Chưa kết nối được backend: " + ex.getClass().getSimpleName(), null);
++        } catch (InterruptedException ex) {
++            Thread.currentThread().interrupt();
++            return new KetQuaKiemTra(TrangThai.CHUA_CHAY, "Bị hủy", null);
++        }
++    }
++
++    /** Đọc phản hồi điểm sức khỏe (không dùng thư viện JSON để vỏ desktop gọn nhẹ). */
++    static KetQuaKiemTra phanTich(int ma, String body) {
++        String phienBan = truong(body, "phienBan");
++        if (ma == 200 && "UP".equals(truong(body, "trangThai"))) return new KetQuaKiemTra(TrangThai.SAN_SANG, "Sẵn sàng", phienBan);
++        if (ma == 503) {
++            String tb = truong(body, "thong_bao");
++            return new KetQuaKiemTra(TrangThai.CSDL_LOI, tb == null ? "Backend không kết nối được CSDL." : tb, phienBan);
++        }
++        return new KetQuaKiemTra(TrangThai.CHUA_CHAY, "Cổng " + ma + " không phải backend BlueMoon (HTTP " + ma + ").", null);
++    }
++
++    static String truong(String json, String ten) {
++        if (json == null) return null;
++        Matcher m = Pattern.compile("\"" + Pattern.quote(ten) + "\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").matcher(json);
++        return m.find() ? m.group(1).replace("\\\"", "\"") : null;
++    }
++
++    /** Tìm file jar backend: cấu hình → <thư mục app>/backend/ → ../target (khi chạy từ mã nguồn). */
++    public Path timJarBackend() {
++        List<Path> ung = new ArrayList<>();
++        if (cauHinh.backendJar != null) ung.add(Paths.get(cauHinh.backendJar));
++        try {
++            Path jarDesktop = Paths.get(QuanLyBackend.class.getProtectionDomain().getCodeSource().getLocation().toURI());
++            Path thuMucApp = Files.isDirectory(jarDesktop) ? jarDesktop.getParent() : jarDesktop.getParent();
++            ung.add(thuMucApp.resolve("backend").resolve("bluemoon-backend.jar"));
++            Path goc = thuMucApp.getParent() == null ? null : thuMucApp.getParent().getParent();
++            if (goc != null && Files.isDirectory(goc.resolve("target"))) {
++                try (var s = Files.list(goc.resolve("target"))) {
++                    s.filter(p -> p.getFileName().toString().matches("bluemoon-nhom12-.*\\.jar")).forEach(ung::add);
++                }
++            }
++        } catch (Exception ignored) {
++            // bỏ qua, dùng các vị trí còn lại
++        }
++        return ung.stream().filter(Files::isRegularFile).findFirst().orElse(null);
++    }
++
++    static Path javaHienTai() {
++        String tenFile = System.getProperty("os.name", "").toLowerCase().contains("win") ? "java.exe" : "java";
++        return Paths.get(System.getProperty("java.home"), "bin", tenFile);
++    }
++
++    /** Khởi động backend làm tiến trình con. Ném IllegalStateException kèm thông báo dễ hiểu nếu thiếu jar/java. */
++    public void khoiDong() throws IOException {
++        Path jar = timJarBackend();
++        if (jar == null) {
++            throw new IllegalStateException("Không tìm thấy file backend (bluemoon-backend.jar). Đặt BLUEMOON_BACKEND_JAR hoặc "
++                    + "khóa backend.jar trong " + cauHinh.file() + ".");
++        }
++        Path java = javaHienTai();
++        if (!Files.isRegularFile(java)) {
++            throw new IllegalStateException("Bộ Java đóng gói không có " + java + ". Khi dùng jpackage cần giữ lệnh java "
++                    + "(--jlink-options không có --strip-native-commands), xem desktop/README-desktop.md.");
++        }
++        Path thuMucLog = cauHinh.thuMuc().resolve("logs");
++        Files.createDirectories(thuMucLog);
++        fileNhatKy = thuMucLog.resolve("backend.log");
++        ProcessBuilder pb = new ProcessBuilder(java.toString(), "-Duser.timezone=Asia/Ho_Chi_Minh", "-Dfile.encoding=UTF-8",
++                "-jar", jar.toString(),
++                "--server.port=" + cauHinh.cong, "--server.address=127.0.0.1",
++                // Cho phép backend vẫn lên khi MySQL lỗi để điểm sức khỏe báo lỗi cấu hình rõ ràng
++                "--spring.jpa.database-platform=org.hibernate.dialect.MySQLDialect");
++        Map<String, String> env = pb.environment();
++        env.put("DB_URL", cauHinh.dbUrl);
++        env.put("DB_USERNAME", cauHinh.dbUser);
++        env.put("DB_PASSWORD", cauHinh.dbPassword == null ? "" : cauHinh.dbPassword);
++        env.put("BLUEMOON_JWT_SECRET", cauHinh.khoaJwt());
++        pb.redirectErrorStream(true);
++        pb.redirectOutput(ProcessBuilder.Redirect.to(fileNhatKy.toFile()));
++        tienTrinh = pb.start();
++        tuKhoiDong = true;
++    }
++
++    /** Chờ backend sẵn sàng tối đa `giay` giây; báo tiến độ qua `tienDo`. */
++    public KetQuaKiemTra choSanSang(int giay, Consumer<String> tienDo) throws InterruptedException {
++        long het = System.nanoTime() + TimeUnit.SECONDS.toNanos(giay);
++        KetQuaKiemTra kq = kiemTra();
++        int lan = 0;
++        while (kq.trangThai() == TrangThai.CHUA_CHAY && System.nanoTime() < het) {
++            if (tienTrinh != null && !tienTrinh.isAlive()) {
++                return new KetQuaKiemTra(TrangThai.CHUA_CHAY, "Backend dừng khi khởi động (mã " + tienTrinh.exitValue() + "). "
++                        + goiYTuNhatKy(), null);
++            }
++            Thread.sleep(1000);
++            if (tienDo != null) tienDo.accept("Đang khởi động backend… " + (++lan) + " giây");
++            kq = kiemTra();
++        }
++        return kq;
++    }
++
++    /** Gợi ý theo nhật ký (sai mật khẩu, MySQL chưa chạy, chưa nạp CSDL, trùng cổng). */
++    public String goiYTuNhatKy() {
++        String log = duoiNhatKy(200);
++        if (log.contains("Access denied for user")) return "MySQL từ chối tài khoản: kiểm tra DB_USERNAME/DB_PASSWORD.";
++        if (log.contains("Communications link failure") || log.contains("Connection refused")) return "Không kết nối được MySQL: kiểm tra MySQL đã chạy và DB_URL.";
++        if (log.contains("Unknown database")) return "Chưa có CSDL bluemoon_db: chạy các script trong thư mục database/.";
++        if (log.contains("Port") && log.contains("already in use")) return "Cổng " + cauHinh.cong + " đang bị chương trình khác dùng: đổi server.port.";
++        return "Xem nhật ký: " + fileNhatKy;
++    }
++
++    public String duoiNhatKy(int soDong) {
++        if (fileNhatKy == null || !Files.isRegularFile(fileNhatKy)) return "";
++        try {
++            List<String> ds = Files.readAllLines(fileNhatKy, StandardCharsets.UTF_8);
++            return String.join("\n", ds.subList(Math.max(0, ds.size() - soDong), ds.size()));
++        } catch (IOException ex) {
++            return "";
++        }
++    }
++
++    /** Dừng backend nếu chính app đã khởi động nó; backend có sẵn từ trước (chế độ kết nối) được giữ nguyên. */
++    public boolean dung() {
++        if (tienTrinh == null || !tuKhoiDong) return false;
++        if (tienTrinh.isAlive()) {
++            tienTrinh.destroy();
++            try {
++                if (!tienTrinh.waitFor(15, TimeUnit.SECONDS)) {
++                    tienTrinh.destroyForcibly().waitFor(5, TimeUnit.SECONDS);
++                }
++            } catch (InterruptedException ex) {
++                tienTrinh.destroyForcibly();
++                Thread.currentThread().interrupt();
++            }
++        }
++        return !tienTrinh.isAlive();
++    }
++
++    public boolean daTuKhoiDong() { return tuKhoiDong; }
++    public Path fileNhatKy() { return fileNhatKy; }
++    public CauHinhDesktop cauHinh() { return cauHinh; }
++}
+diff --git a/desktop/src/main/java/com/bluemoon/desktop/TuKiemTra.java b/desktop/src/main/java/com/bluemoon/desktop/TuKiemTra.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..8046d2887260c424312c808dd1fb18b45efb741d
+--- /dev/null
++++ b/desktop/src/main/java/com/bluemoon/desktop/TuKiemTra.java
+@@ -0,0 +1,238 @@
++package com.bluemoon.desktop;
++
++import javafx.application.Platform;
++import javafx.concurrent.Worker;
++import javafx.embed.swing.SwingFXUtils;
++import javafx.scene.image.WritableImage;
++import javafx.scene.web.WebEngine;
++import javafx.scene.web.WebView;
++
++import javax.imageio.ImageIO;
++import java.io.IOException;
++import java.nio.charset.StandardCharsets;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.nio.file.StandardOpenOption;
++import java.time.LocalDateTime;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.concurrent.CompletableFuture;
++import java.util.concurrent.TimeUnit;
++
++/**
++ * Chế độ tự kiểm tra bản desktop (--tu-kiem-tra[=thư mục]): chạy các luồng chính trong chính cửa sổ WebView,
++ * chụp ảnh từng màn hình và ghi ket-qua-tu-kiem-tra.txt. Tài khoản lấy từ biến môi trường BLUEMOON_TK_TAI_KHOAN
++ * (mặc định admin) và BLUEMOON_TK_MAT_KHAU (bắt buộc, không ghi cứng). Luồng thu phí GHI DỮ LIỆU THẬT vào CSDL đang
++ * cấu hình: chỉ chạy trên CSDL demo.
++ */
++final class TuKiemTra {
++    private static final String FILE_KQ = "ket-qua-tu-kiem-tra.txt";
++    private final UngDungDesktop app;
++    private final WebEngine engine;
++    private final WebView view;
++    private final Path thuMuc;
++    private final List<String> dong = new ArrayList<>();
++    private int dat, tong;
++
++    TuKiemTra(UngDungDesktop app, WebEngine engine, WebView view, Path thuMuc) {
++        this.app = app;
++        this.engine = engine;
++        this.view = view;
++        this.thuMuc = thuMuc;
++    }
++
++    void batDau() {
++        Thread t = new Thread(this::chay, "tu-kiem-tra");
++        t.setDaemon(true);
++        t.start();
++    }
++
++    private void chay() {
++        try {
++            Files.createDirectories(thuMuc);
++            dong.add("BlueMoon desktop – tự kiểm tra lúc " + LocalDateTime.now().withNano(0));
++            dong.add("Java " + System.getProperty("java.version") + " · JavaFX " + System.getProperty("javafx.runtime.version")
++                    + " · " + System.getProperty("os.name") + " · backend " + app.backend().cauHinh().urlGoc()
++                    + (app.backend().daTuKhoiDong() ? " (app tự khởi động)" : " (có sẵn)"));
++            String tk = env("BLUEMOON_TK_TAI_KHOAN", "admin");
++            String mk = System.getenv("BLUEMOON_TK_MAT_KHAU");
++            choTai(30);
++            Thread.sleep(800);
++            kiem("DT-01 Mở được giao diện đăng nhập trong cửa sổ Java (không cần trình duyệt)",
++                    boolJs("!!document.getElementById('form-dang-nhap') && location.pathname.endsWith('login.html')"));
++            chup("01-dang-nhap");
++            kiem("DT-02 Cầu nối desktop (window.bluemoonDesktop) đã gắn", boolJs("typeof window.bluemoonDesktop === 'object'"));
++            if (mk == null || mk.isBlank()) {
++                kiem("DT-03 Đăng nhập (thiếu BLUEMOON_TK_MAT_KHAU nên bỏ qua các bước sau)", false);
++                return;
++            }
++            js("document.getElementById('tenDangNhap').value=" + chuoi(tk) + ";document.getElementById('matKhau').value=" + chuoi(mk)
++                    + ";document.getElementById('nut-dang-nhap').click();");
++            boolean vao = choJs("location.pathname.endsWith('trang-chu.html') && !!document.querySelector('.thanh-tren')", 20);
++            kiem("DT-03 Đăng nhập " + tk + " qua giao diện, vào trang chủ, backend cấp phiên", vao);
++            Thread.sleep(1200);
++            chup("02-trang-chu");
++            String[][] trang = {
++                    {"ho-dan.html", "03-ho-dan", "Sprint 1 hộ dân"}, {"nhan-khau.html", "04-nhan-khau", "Sprint 2 nhân khẩu"},
++                    {"ky-thu.html", "05-ky-thu", "Sprint 3 kỳ thu"}, {"thu-phi.html", "06-thu-phi", "Sprint 3 thu phí"},
++                    {"tra-cuu-khoan-thu.html", "07-tra-cuu", "US-017 tra cứu"}, {"thong-ke-thu-phi.html?thang=2026-11", "08-thong-ke-phi", "US-018 thống kê phí"},
++                    {"thong-ke-dong-gop.html", "09-thong-ke-dong-gop", "US-019 thống kê đóng góp"}, {"bao-cao-dan-cu.html", "10-bao-cao-dan-cu", "US-010 báo cáo dân cư"}};
++            for (String[] t : trang) {
++                taiTrang(t[0]);
++                boolean ok = boolJs("!!document.querySelector('.thanh-tren') && !location.pathname.endsWith('403.html') && !location.pathname.endsWith('login.html')"
++                        + " && !Array.from(document.querySelectorAll('.thong-bao.loi')).some(x => !x.classList.contains('an') && x.textContent.trim())");
++                kiem("DT-04 Màn hình " + t[2] + " (" + t[0] + ") hiển thị, gọi API thành công", ok);
++                chup(t[1]);
++            }
++            // US-018 qua backend từ trong WebView: kỳ 11/2026 demo có số phải thu > 0
++            String tkPhi = asyncJs("const k = await goiApi('/thong-ke/phi-bat-buoc?thang=2026-11'); return k.phaiThu + '|' + k.daThu + '|' + k.soHoQuaHan;");
++            kiem("DT-05 Gọi API thống kê kỳ 11/2026 từ desktop (phải thu|đã thu|hộ quá hạn = " + tkPhi + ")",
++                    tkPhi != null && !tkPhi.startsWith("LOI") && !tkPhi.startsWith("0|"));
++            // Luồng chính Sprint 3: thu đủ một bảng kê + gửi lặp cùng mã thao tác không tạo lần thu mới + xem phiếu
++            String thu = asyncJs("const ds = await goiApi('/bang-ke?trangThai=DA_PHAT_HANH&size=1'); if (!ds.items.length) return 'KHONG_CO_BANG_KE';"
++                    + "const b = ds.items[0]; const ma = maThaoTacMoi();"
++                    + "const body = { bangKeId: b.id, soTien: b.tongTien, hinhThuc: 'TIEN_MAT', nguoiNop: 'Tự kiểm tra desktop', maThaoTac: ma };"
++                    + "const p1 = await goiApi('/thu-phi', { method: 'POST', body }); const p2 = await goiApi('/thu-phi', { method: 'POST', body });"
++                    + "return p1.soPhieu + '|' + b.maBangKe + '|' + (p1.soPhieu === p2.soPhieu && p2.daGhiTruoc === true);");
++            boolean thuOk = thu != null && thu.matches("PT-\\d{6}-\\d{5}\\|.*\\|true");
++            kiem("DT-06 Sprint 3: thu đủ một bảng kê, gửi lặp trả lại cùng phiếu (" + thu + ")", thuOk);
++            if (thuOk) {
++                String soPhieu = thu.split("\\|")[0];
++                taiTrang("phieu-thu.html?so=" + soPhieu);
++                kiem("DT-07 Sprint 3: xem phiếu thu " + soPhieu + " trong desktop", choJs("(document.getElementById('so-phieu')||{}).textContent === " + chuoi(soPhieu), 10));
++                chup("11-phieu-thu");
++                kiem("DT-08 Nút In gọi được cầu nối in của desktop", boolJs("typeof window.bluemoonDesktop.inTrang === 'function'"));
++            }
++            // US-010/US-020: xuất XLSX qua cầu nối lưu file
++            taiTrang("bao-cao-dan-cu.html");
++            String xuat = asyncJs("return await taiXuong('/bao-cao/dan-cu/xuat?loai=HO', 'bao-cao.xlsx');");
++            Path f = app.cauNoi().fileCuoi();
++            boolean coFile = f != null && Files.isRegularFile(f) && Files.size(f) > 100 && Files.readAllBytes(f)[0] == 'P';
++            kiem("DT-09 Xuất báo cáo dân cư XLSX qua cầu nối desktop (" + xuat + ")", coFile);
++            taiTrang("thong-ke-thu-phi.html?thang=2026-11");
++            String xuat2 = asyncJs("return await taiXuong('/bao-cao/thu-phi/phi-bat-buoc/xuat?thang=2026-11', 'phi.xlsx');");
++            Path f2 = app.cauNoi().fileCuoi();
++            kiem("DT-10 Xuất báo cáo thu phí XLSX (US-020) qua cầu nối desktop (" + xuat2 + ")",
++                    f2 != null && !f2.equals(f) && Files.isRegularFile(f2) && Files.size(f2) > 100);
++        } catch (Exception ex) {
++            kiem("Lỗi ngoài dự kiến: " + ex, false);
++        } finally {
++            dong.add("Tổng: " + dat + "/" + tong + " bước đạt.");
++            ghi(dong, false);
++            Platform.runLater(app::dongUngDung);
++        }
++    }
++
++    // ---------------- tiện ích ----------------
++    private static String env(String k, String macDinh) {
++        String v = System.getenv(k);
++        return v == null || v.isBlank() ? macDinh : v;
++    }
++
++    private void kiem(String moTa, boolean ok) {
++        tong++;
++        if (ok) dat++;
++        dong.add((ok ? "[ĐẠT] " : "[LỖI] ") + moTa);
++    }
++
++    private <T> T fx(java.util.concurrent.Callable<T> c) throws Exception {
++        CompletableFuture<T> f = new CompletableFuture<>();
++        Platform.runLater(() -> {
++            try {
++                f.complete(c.call());
++            } catch (Exception ex) {
++                f.completeExceptionally(ex);
++            }
++        });
++        return f.get(30, TimeUnit.SECONDS);
++    }
++
++    private Object js(String s) throws Exception {
++        return fx(() -> engine.executeScript(s));
++    }
++
++    private boolean boolJs(String s) throws Exception {
++        return Boolean.TRUE.equals(js("(function(){ try { return !!(" + s + "); } catch (e) { return false; } })()"));
++    }
++
++    private boolean choJs(String s, int giay) throws Exception {
++        for (int i = 0; i < giay * 4; i++) {
++            if (boolJs(s)) return true;
++            Thread.sleep(250);
++        }
++        return false;
++    }
++
++    /** Chạy đoạn async trong trang, chờ kết quả chuỗi (hoặc "LOI|thông báo"). */
++    private String asyncJs(String than) throws Exception {
++        js("window.__kqTuKiem = undefined; (async () => { try { window.__kqTuKiem = String(await (async () => { " + than
++                + " })()); } catch (e) { window.__kqTuKiem = 'LOI|' + (e && e.message); } })();");
++        for (int i = 0; i < 120; i++) {
++            Object v = js("window.__kqTuKiem === undefined ? null : window.__kqTuKiem");
++            if (v instanceof String s) return s;
++            Thread.sleep(250);
++        }
++        return null;
++    }
++
++    private void taiTrang(String duongDan) throws Exception {
++        fx(() -> { engine.load(app.backend().cauHinh().urlGoc() + "/" + duongDan); return null; });
++        choTai(30);
++        Thread.sleep(1500);
++    }
++
++    private void choTai(int giay) throws Exception {
++        for (int i = 0; i < giay * 4; i++) {
++            Worker.State s = fx(() -> engine.getLoadWorker().getState());
++            if (s == Worker.State.SUCCEEDED) return;
++            Thread.sleep(250);
++        }
++    }
++
++    private void chup(String ten) {
++        try {
++            WritableImage img = fx(() -> view.snapshot(null, null));
++            ImageIO.write(SwingFXUtils.fromFXImage(img, null), "png", thuMuc.resolve("desktop-" + ten + ".png").toFile());
++        } catch (Exception ex) {
++            dong.add("  (không chụp được ảnh " + ten + ": " + ex + ")");
++        }
++    }
++
++    private static String chuoi(String s) {
++        return "'" + s.replace("\\", "\\\\").replace("'", "\\'") + "'";
++    }
++
++    private void ghi(List<String> ds, boolean noiThem) {
++        try {
++            Files.write(thuMuc.resolve(FILE_KQ), ds, StandardCharsets.UTF_8, noiThem
++                    ? new StandardOpenOption[]{StandardOpenOption.CREATE, StandardOpenOption.APPEND}
++                    : new StandardOpenOption[]{StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING});
++        } catch (IOException ignored) {
++            // không ghi được kết quả thì vẫn thoát
++        }
++    }
++
++    static void ghiLoiNghiem(Path thuMuc, String noiDung) {
++        try {
++            Files.createDirectories(thuMuc);
++            Files.writeString(thuMuc.resolve(FILE_KQ), "[LỖI] Backend không sẵn sàng: " + noiDung + "\n", StandardCharsets.UTF_8);
++        } catch (IOException ignored) {
++            // bỏ qua
++        }
++    }
++
++    /** Ghi kết quả đóng app: backend đã dừng và cổng đã được giải phóng. */
++    static void ghiDong(Path thuMuc, QuanLyBackend backend, boolean daDung) {
++        if (backend == null) return;
++        boolean congTrong = backend.kiemTra().trangThai() == QuanLyBackend.TrangThai.CHUA_CHAY;
++        String s = backend.daTuKhoiDong()
++                ? ((daDung && congTrong ? "[ĐẠT] " : "[LỖI] ") + "DT-11 Đóng app: dừng tiến trình backend do app khởi động, cổng "
++                + backend.cauHinh().urlGoc() + (congTrong ? " đã đóng" : " vẫn mở"))
++                : "[GHI CHÚ] DT-11 Backend có sẵn từ trước nên app không dừng nó (chế độ kết nối).";
++        try {
++            Files.writeString(thuMuc.resolve(FILE_KQ), s + "\n", StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
++        } catch (IOException ignored) {
++            // bỏ qua
++        }
++    }
++}
+diff --git a/desktop/src/main/java/com/bluemoon/desktop/UngDungDesktop.java b/desktop/src/main/java/com/bluemoon/desktop/UngDungDesktop.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..fd49717776b03249b9dedee6047e89fd4ffa7a0c
+--- /dev/null
++++ b/desktop/src/main/java/com/bluemoon/desktop/UngDungDesktop.java
+@@ -0,0 +1,255 @@
++package com.bluemoon.desktop;
++
++import javafx.application.Application;
++import javafx.application.Platform;
++import javafx.concurrent.Worker;
++import javafx.geometry.Insets;
++import javafx.geometry.Pos;
++import javafx.scene.Scene;
++import javafx.scene.control.Alert;
++import javafx.scene.control.Button;
++import javafx.scene.control.ButtonType;
++import javafx.scene.control.CheckBox;
++import javafx.scene.control.Dialog;
++import javafx.scene.control.Label;
++import javafx.scene.control.PasswordField;
++import javafx.scene.control.ProgressIndicator;
++import javafx.scene.control.TextArea;
++import javafx.scene.control.TextField;
++import javafx.scene.control.TextInputDialog;
++import javafx.scene.layout.BorderPane;
++import javafx.scene.layout.GridPane;
++import javafx.scene.layout.HBox;
++import javafx.scene.layout.VBox;
++import javafx.scene.text.Font;
++import javafx.scene.web.WebEngine;
++import javafx.scene.web.WebView;
++import javafx.stage.Stage;
++import netscape.javascript.JSObject;
++
++import java.nio.file.Path;
++import java.nio.file.Paths;
++import java.util.Optional;
++
++/**
++ * BlueMoon desktop (Sprint 4, S4-DT-01…04, Part-05 Hoàng Tùng Lâm).
++ * Luồng: đọc cấu hình → (lần đầu) hộp Cấu hình kết nối → kiểm tra/khởi động backend → chờ điểm sức khỏe UP
++ * → hiện giao diện hiện có (login.html) trong WebView. Đóng cửa sổ → dừng backend do app khởi động.
++ * Không thay nghiệp vụ: mọi kiểm tra quyền, phiếu thu, chống thu trùng vẫn nằm ở backend Spring Boot + MySQL.
++ */
++public class UngDungDesktop extends Application {
++    private CauHinhDesktop cauHinh;
++    private QuanLyBackend backend;
++    private Stage stage;
++    private Label trangThai;
++    private WebView webView;
++    private CauNoiJs cauNoi;
++    private Path thuMucTuKiemTra;
++
++    @Override
++    public void start(Stage stage) {
++        this.stage = stage;
++        for (String a : getParameters().getRaw()) {
++            if (a.startsWith("--tu-kiem-tra")) {
++                String tm = a.contains("=") ? a.substring(a.indexOf('=') + 1) : "ket-qua-tu-kiem-tra";
++                thuMucTuKiemTra = Paths.get(tm).toAbsolutePath();
++            }
++        }
++        cauHinh = CauHinhDesktop.tai();
++        backend = new QuanLyBackend(cauHinh);
++        stage.setTitle("BlueMoon – Quản lý chung cư (desktop)");
++        stage.setWidth(1280);
++        stage.setHeight(820);
++        stage.setScene(new Scene(manHinhCho(), 1280, 820));
++        stage.setOnCloseRequest(ev -> dongUngDung());
++        stage.show();
++        if (thuMucTuKiemTra == null && cauHinh.canHoiCauHinh() && !hopCauHinh(true)) {
++            dongUngDung();
++            return;
++        }
++        ketNoiBackend();
++    }
++
++    private BorderPane manHinhCho() {
++        Label tieuDe = new Label("🌙 BlueMoon");
++        tieuDe.setFont(Font.font(28));
++        trangThai = new Label("Đang kiểm tra backend…");
++        VBox v = new VBox(16, tieuDe, new ProgressIndicator(), trangThai);
++        v.setAlignment(Pos.CENTER);
++        BorderPane p = new BorderPane(v);
++        p.setStyle("-fx-background-color: #f4f7fb;");
++        return p;
++    }
++
++    /** Hộp cấu hình kết nối MySQL. Trả false nếu người dùng hủy. */
++    private boolean hopCauHinh(boolean lanDau) {
++        Dialog<ButtonType> d = new Dialog<>();
++        d.initOwner(stage);
++        d.setTitle(lanDau ? "Cấu hình lần đầu" : "Cấu hình kết nối");
++        d.setHeaderText("Kết nối MySQL cho BlueMoon. Thông tin chỉ lưu trên máy này (" + cauHinh.file() + ").");
++        TextField url = new TextField(cauHinh.dbUrl);
++        url.setPrefColumnCount(48);
++        TextField user = new TextField(cauHinh.dbUser);
++        PasswordField mk = new PasswordField();
++        mk.setText(cauHinh.dbPassword);
++        TextField cong = new TextField(String.valueOf(cauHinh.cong));
++        CheckBox luuMk = new CheckBox("Lưu mật khẩu MySQL trên máy này");
++        luuMk.setSelected(true);
++        GridPane g = new GridPane();
++        g.setHgap(8);
++        g.setVgap(8);
++        g.setPadding(new Insets(12));
++        g.addRow(0, new Label("DB URL"), url);
++        g.addRow(1, new Label("Tài khoản MySQL"), user);
++        g.addRow(2, new Label("Mật khẩu MySQL"), mk);
++        g.addRow(3, new Label("Cổng backend"), cong);
++        g.add(luuMk, 1, 4);
++        d.getDialogPane().setContent(g);
++        d.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
++        Optional<ButtonType> kq = d.showAndWait();
++        if (kq.isEmpty() || kq.get() != ButtonType.OK) return false;
++        cauHinh.dbUrl = url.getText().trim();
++        cauHinh.dbUser = user.getText().trim();
++        cauHinh.dbPassword = mk.getText();
++        try {
++            cauHinh.cong = Integer.parseInt(cong.getText().trim());
++        } catch (NumberFormatException ex) {
++            cauHinh.cong = 8080;
++        }
++        try {
++            cauHinh.luu(luuMk.isSelected());
++        } catch (Exception ex) {
++            baoLoi("Không lưu được cấu hình", ex.getMessage(), null);
++        }
++        return true;
++    }
++
++    private void ketNoiBackend() {
++        Thread t = new Thread(() -> {
++            try {
++                QuanLyBackend.KetQuaKiemTra kq = backend.kiemTra();
++                if (kq.trangThai() == QuanLyBackend.TrangThai.CHUA_CHAY) {
++                    if (cauHinh.cheDo == CauHinhDesktop.CheDo.KET_NOI) {
++                        hienLoiKetNoi("Không có backend đang chạy ở " + cauHinh.urlGoc() + " (chế độ KET_NOI không tự khởi động).");
++                        return;
++                    }
++                    capNhat("Đang khởi động backend Spring Boot…");
++                    backend.khoiDong();
++                    kq = backend.choSanSang(120, this::capNhat);
++                } else {
++                    capNhat("Đã có backend đang chạy, kết nối…");
++                }
++                switch (kq.trangThai()) {
++                    case SAN_SANG -> Platform.runLater(this::hienGiaoDien);
++                    case CSDL_LOI -> hienLoiKetNoi("Backend đã chạy nhưng không kết nối được MySQL.\n" + kq.thongBao());
++                    default -> hienLoiKetNoi(kq.thongBao());
++                }
++            } catch (IllegalStateException ex) {
++                hienLoiKetNoi(ex.getMessage());
++            } catch (Exception ex) {
++                hienLoiKetNoi("Lỗi khi khởi động backend: " + ex);
++            }
++        }, "khoi-dong-backend");
++        t.setDaemon(true);
++        t.start();
++    }
++
++    private void capNhat(String s) {
++        Platform.runLater(() -> trangThai.setText(s));
++    }
++
++    private void hienLoiKetNoi(String thongBao) {
++        if (thuMucTuKiemTra != null) {
++            TuKiemTra.ghiLoiNghiem(thuMucTuKiemTra, thongBao + "\n" + backend.duoiNhatKy(40));
++            Platform.runLater(this::dongUngDung);
++            return;
++        }
++        Platform.runLater(() -> {
++            String log = backend.duoiNhatKy(25);
++            ButtonType thuLai = new ButtonType("Sửa cấu hình và thử lại");
++            Alert a = new Alert(Alert.AlertType.ERROR, thongBao, thuLai, ButtonType.CLOSE);
++            a.initOwner(stage);
++            a.setTitle("BlueMoon chưa sẵn sàng");
++            a.setHeaderText("Không mở được giao diện");
++            if (!log.isBlank()) {
++                TextArea ta = new TextArea(log);
++                ta.setEditable(false);
++                ta.setPrefRowCount(12);
++                a.getDialogPane().setExpandableContent(ta);
++            }
++            Optional<ButtonType> kq = a.showAndWait();
++            if (kq.isPresent() && kq.get() == thuLai && hopCauHinh(false)) {
++                backend.dung();
++                backend = new QuanLyBackend(cauHinh);
++                ketNoiBackend();
++            } else {
++                dongUngDung();
++            }
++        });
++    }
++
++    private void hienGiaoDien() {
++        webView = new WebView();
++        WebEngine engine = webView.getEngine();
++        engine.setUserDataDirectory(cauHinh.thuMuc().resolve("webview").toFile());
++        cauNoi = new CauNoiJs(engine, stage, thuMucTuKiemTra);
++        engine.setOnAlert(ev -> baoLoi("BlueMoon", ev.getData(), null));
++        engine.setConfirmHandler(s -> {
++            Alert a = new Alert(Alert.AlertType.CONFIRMATION, s, ButtonType.OK, ButtonType.CANCEL);
++            a.initOwner(stage);
++            return a.showAndWait().filter(b -> b == ButtonType.OK).isPresent();
++        });
++        engine.setPromptHandler(p -> new TextInputDialog(p.getDefaultValue()).showAndWait().orElse(null));
++        // Gắn cầu nối ngay khi có document mới (trước khi script của trang chạy xong) và nhắc lại khi tải xong
++        engine.documentProperty().addListener((o, cu, moi) -> ganCauNoi(engine));
++        engine.getLoadWorker().stateProperty().addListener((o, cu, moi) -> {
++            if (moi == Worker.State.SUCCEEDED) ganCauNoi(engine);
++            if (moi == Worker.State.FAILED) baoLoi("Không tải được trang", engine.getLocation(), null);
++        });
++        Button veTrangChu = new Button("⟳ Tải lại");
++        veTrangChu.setOnAction(ev -> engine.reload());
++        Label phienBan = new Label("Backend: " + cauHinh.urlGoc() + (backend.daTuKhoiDong() ? " (do app khởi động)" : " (có sẵn)"));
++        HBox thanh = new HBox(10, veTrangChu, phienBan);
++        thanh.setPadding(new Insets(4, 8, 4, 8));
++        thanh.setAlignment(Pos.CENTER_LEFT);
++        BorderPane goc = new BorderPane(webView);
++        goc.setBottom(thanh);
++        stage.getScene().setRoot(goc);
++        engine.load(cauHinh.urlGoc() + "/login.html");
++        if (thuMucTuKiemTra != null) new TuKiemTra(this, engine, webView, thuMucTuKiemTra).batDau();
++    }
++
++    private void ganCauNoi(WebEngine engine) {
++        try {
++            JSObject w = (JSObject) engine.executeScript("window");
++            w.setMember("bluemoonDesktop", cauNoi);
++            engine.executeScript("window.print = function(){ window.bluemoonDesktop.inTrang(); };");
++        } catch (Exception ignored) {
++            // trang chưa sẵn sàng; sẽ gắn lại khi tải xong
++        }
++    }
++
++    private void baoLoi(String tieuDe, String noiDung, String chiTiet) {
++        if (thuMucTuKiemTra != null) return;
++        Alert a = new Alert(Alert.AlertType.INFORMATION, noiDung, ButtonType.OK);
++        a.initOwner(stage);
++        a.setTitle(tieuDe);
++        a.setHeaderText(null);
++        a.showAndWait();
++    }
++
++    /** Đóng app: dừng backend do app khởi động (giải phóng cổng + kết nối MySQL), rồi thoát JavaFX. */
++    void dongUngDung() {
++        boolean daDung = backend != null && backend.dung();
++        if (thuMucTuKiemTra != null) TuKiemTra.ghiDong(thuMucTuKiemTra, backend, daDung);
++        Platform.exit();
++    }
++
++    @Override
++    public void stop() {
++        if (backend != null) backend.dung();
++    }
++
++    CauNoiJs cauNoi() { return cauNoi; }
++    QuanLyBackend backend() { return backend; }
++}
+diff --git a/desktop/src/test/java/com/bluemoon/desktop/QuanLyBackendTest.java b/desktop/src/test/java/com/bluemoon/desktop/QuanLyBackendTest.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..4095586a78a1e588da4d919743a2d1195b8b2e85
+--- /dev/null
++++ b/desktop/src/test/java/com/bluemoon/desktop/QuanLyBackendTest.java
+@@ -0,0 +1,49 @@
++package com.bluemoon.desktop;
++
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.io.TempDir;
++
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.util.Map;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertFalse;
++import static org.junit.jupiter.api.Assertions.assertNotEquals;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++/** Kiểm thử đơn vị vỏ desktop (không cần màn hình, không cần JavaFX chạy). */
++class QuanLyBackendTest {
++
++    @Test
++    void phanTichSucKhoe() {
++        assertEquals(QuanLyBackend.TrangThai.SAN_SANG,
++                QuanLyBackend.phanTich(200, "{\"trangThai\":\"UP\",\"csdl\":\"OK\",\"phienBan\":\"0.4.0-sprint4\"}").trangThai());
++        QuanLyBackend.KetQuaKiemTra loi = QuanLyBackend.phanTich(503,
++                "{\"trangThai\":\"DOWN\",\"csdl\":\"LOI\",\"ma_loi\":\"CSDL_KHONG_KET_NOI\",\"thong_bao\":\"Không kết nối được MySQL.\"}");
++        assertEquals(QuanLyBackend.TrangThai.CSDL_LOI, loi.trangThai());
++        assertEquals("Không kết nối được MySQL.", loi.thongBao());
++        assertEquals(QuanLyBackend.TrangThai.CHUA_CHAY, QuanLyBackend.phanTich(404, "<html>").trangThai());
++    }
++
++    @Test
++    void cauHinhUuTienBienMoiTruongVaKhongGhiCungBiMat(@TempDir Path tm) throws Exception {
++        CauHinhDesktop c = new CauHinhDesktop(tm);
++        c.docFile();
++        assertEquals("root", c.dbUser);
++        assertEquals("", c.dbPassword);
++        c.apBienMoiTruong(Map.of("DB_USERNAME", "bm", "DB_PASSWORD", "mat-khau-thu", "BLUEMOON_PORT", "18080"));
++        assertEquals("bm", c.dbUser);
++        assertEquals(18080, c.cong);
++        String k1 = c.khoaJwt();
++        assertTrue(k1.length() >= 32);
++        assertNotEquals(k1, new CauHinhDesktop(tm).khoaJwt(), "khóa JWT sinh ngẫu nhiên, không cố định");
++        c.luu(false);
++        String noiDung = Files.readString(c.file());
++        assertFalse(noiDung.contains("mat-khau-thu"), "không lưu mật khẩu khi người dùng bỏ chọn");
++        CauHinhDesktop doc = new CauHinhDesktop(tm);
++        doc.docFile();
++        assertEquals(k1, doc.khoaJwt());
++        assertEquals(18080, doc.cong);
++    }
++}
