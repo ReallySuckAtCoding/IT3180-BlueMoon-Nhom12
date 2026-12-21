@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8">
+  <link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thống kê đóng góp – BlueMoon</title><link rel="stylesheet" href="css/layout.css"></head>
+<body>
+<main class="noi-dung">
+  <div class="tieu-de-trang"><div><h1>Thống kê đóng góp tự nguyện</h1><p>MH-10 Thống kê đóng góp theo đợt · BM-US-019</p></div>
+    <div class="nhom-nut" id="vung-nut-xuat"></div></div>
+  <div class="thong-bao thong-tin">Tổng tiền là số thực nhận; số hộ đếm mỗi hộ một lần dù đóng nhiều lần. Hộ chưa đóng góp không bị tính nợ hay phạt.</div>
+  <form class="thanh-loc" id="form-loc">
+    <div><label class="nhan-truong" for="dotId">Đợt vận động</label><select class="o-nhap" id="dotId" name="dotId"><option value="">Tất cả đợt</option></select></div>
+    <div><label class="nhan-truong" for="ngayChot">Chốt đến hết ngày (bỏ trống = hiện tại)</label><input class="o-nhap" type="date" id="ngayChot" name="ngayChot"></div>
+    <button class="nut nut-chinh" type="submit">Thống kê</button>
+  </form>
+  <div id="loi" class="thong-bao loi an" role="alert"></div>
+  <div class="hang-so-lieu" id="so-lieu"></div>
+  <p class="goi-y" id="ghi-chu-mau-so"></p>
+  <h2 class="tieu-de-phan">Theo đợt</h2>
+  <div class="vung-bang"><table class="bang"><thead><tr><th>Mã đợt</th><th>Tên đợt</th><th>Thời gian</th><th>Trạng thái</th><th class="so">Số giao dịch</th><th class="so">Số hộ</th><th class="so">Tổng thực nhận</th></tr></thead>
+    <tbody id="bang-dot"><tr><td colspan="7" class="trang-thai-bang">Đang tải…</td></tr></tbody></table></div>
+  <h2 class="tieu-de-phan">Hộ tham gia</h2>
+  <div class="vung-bang"><table class="bang"><thead><tr><th>Mã hộ</th><th>Căn hộ</th><th>Chủ hộ</th><th class="so">Số lần</th><th class="so">Tổng đã đóng</th><th>Lần gần nhất</th></tr></thead>
+    <tbody id="bang-ho"><tr><td colspan="6" class="trang-thai-bang">—</td></tr></tbody></table></div>
+</main>
+<script src="js/common.js"></script>
+<script src="js/auth.js"></script>
+<script>
+if (AUTH.batDauTrang('thong-ke-dong-gop', 'KHOAN_THU_XEM', 'Tra cứu & báo cáo / <b>Thống kê đóng góp</b>')) {
+  const form = document.getElementById('form-loc'), loi = document.getElementById('loi');
+  const qs = new URLSearchParams(location.search);
+  window.boLocThongKeDongGop = () => ({ dotId: form.dotId.value, ngayChot: form.ngayChot.value });
+  async function taiDot() {
+    const kq = await goiApi('/dot-dong-gop?page=0&size=100');
+    form.dotId.innerHTML = '<option value="">Tất cả đợt</option>' + kq.items.map(d => `<option value="${d.id}">${e(d.maDot)} – ${e(d.ten)}</option>`).join('');
+    if (qs.get('dotId')) form.dotId.value = qs.get('dotId');
+    if (qs.get('ngayChot')) form.ngayChot.value = qs.get('ngayChot');
+  }
+  async function tai() {
+    loi.classList.add('an');
+    const q = truyVan(boLocThongKeDongGop());
+    history.replaceState(null, '', q ? '?' + q : location.pathname);
+    try {
+      const k = await goiApi('/thong-ke/dong-gop' + (q ? '?' + q : ''));
+      document.getElementById('so-lieu').innerHTML = `
+        <div class="o-so-lieu"><div class="so" id="tk-tong">${tien(k.tongTien)}</div><div class="nhan">Tổng thực nhận · ${e(k.tenDot)}</div></div>
+        <div class="o-so-lieu"><div class="so" id="tk-so-ho">${k.soHoThamGia}</div><div class="nhan">Hộ tham gia (đếm một lần)</div></div>
+        <div class="o-so-lieu"><div class="so">${k.soGiaoDich}</div><div class="nhan">Giao dịch</div></div>
+        <div class="o-so-lieu"><div class="so">${tyLe(k.tyLeThamGia)}</div><div class="nhan">Tỷ lệ hộ tham gia</div></div>`;
+      document.getElementById('ghi-chu-mau-so').textContent = k.ghiChuMauSo + ' Chốt lúc ' + ngayGio(k.thoiDiemChot) + '.';
+      document.getElementById('bang-dot').innerHTML = k.theoDot.length ? k.theoDot.map(d => `<tr><td><b>${e(d.maDot)}</b></td><td>${e(d.ten)}</td>
+          <td>${ngay(d.tuNgay)} – ${ngay(d.denNgay)}</td><td>${nhanTrangThai(d.trangThai)}</td><td class="so">${d.soGiaoDich}</td>
+          <td class="so">${d.soHoThamGia}</td><td class="so">${tien(d.tongTien)}</td></tr>`).join('')
+        : '<tr><td colspan="7" class="trang-thai-bang">Không có dữ liệu.</td></tr>';
+      document.getElementById('bang-ho').innerHTML = k.hoThamGia.length ? k.hoThamGia.map(h => `<tr><td><b>${e(h.maHo)}</b></td><td>${e(h.maCanHo)}</td>
+          <td>${e(h.tenChuHo)}</td><td class="so">${h.soLan}</td><td class="so">${tien(h.tongTien)}</td><td>${ngayGio(h.lanCuoi)}</td></tr>`).join('')
+        : '<tr><td colspan="6" class="trang-thai-bang">Chưa có hộ nào đóng góp theo bộ lọc.</td></tr>';
+    } catch (err) { loi.textContent = err.message; loi.classList.remove('an'); }
+  }
+  form.addEventListener('submit', ev => { ev.preventDefault(); tai(); });
+  taiDot().then(tai).catch(err => { loi.textContent = err.message; loi.classList.remove('an'); });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8">
+  <link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thống kê phí bắt buộc – BlueMoon</title><link rel="stylesheet" href="css/layout.css"></head>
+<body>
+<main class="noi-dung">
+  <div class="tieu-de-trang"><div><h1>Thống kê phí bắt buộc</h1><p>MH-09 Thống kê thu phí theo kỳ · BM-US-018</p></div>
+    <div class="nhom-nut" id="vung-nut-xuat"></div></div>
+  <div class="thong-bao thong-tin">Phải thu = bảng kê đã phát hành đến thời điểm chốt; đã thu = tiền đã phân bổ của giao dịch ghi đến thời điểm chốt.
+    Quá hạn tính từ ngày sau hạn nộp. Đóng góp tự nguyện không nằm trong thống kê này.</div>
+  <form class="thanh-loc" id="form-loc">
+    <div><label class="nhan-truong" for="thang">Kỳ (tháng)</label><input class="o-nhap" type="month" id="thang" name="thang" required></div>
+    <div><label class="nhan-truong" for="ngayChot">Chốt đến hết ngày (bỏ trống = hiện tại)</label><input class="o-nhap" type="date" id="ngayChot" name="ngayChot"></div>
+    <button class="nut nut-chinh" type="submit">Thống kê</button>
+  </form>
+  <div id="loi" class="thong-bao loi an" role="alert"></div>
+  <div class="hang-so-lieu" id="so-lieu"></div>
+  <h2 class="tieu-de-phan">Theo loại phí</h2>
+  <div class="vung-bang"><table class="bang"><thead><tr><th>Loại phí</th><th class="so">Phải thu</th><th class="so">Đã thu</th><th class="so">Còn thiếu</th></tr></thead>
+    <tbody id="bang-loai"><tr><td colspan="4" class="trang-thai-bang">Chọn kỳ để thống kê.</td></tr></tbody></table></div>
+  <h2 class="tieu-de-phan">Hộ quá hạn</h2>
+  <div class="vung-bang"><table class="bang"><thead><tr><th>Mã hộ</th><th>Căn hộ</th><th>Chủ hộ</th><th>Hạn nộp</th><th class="so">Số ngày quá hạn</th><th class="so">Còn thiếu</th></tr></thead>
+    <tbody id="bang-qua-han"><tr><td colspan="6" class="trang-thai-bang">—</td></tr></tbody></table></div>
+  <h2 class="tieu-de-phan">Chi tiết theo hộ</h2>
+  <div class="vung-bang"><table class="bang"><thead><tr><th>Mã hộ</th><th>Căn hộ</th><th>Chủ hộ</th><th>Mã bảng kê</th><th>Hạn nộp</th><th class="so">Phải thu</th><th class="so">Đã thu</th><th class="so">Còn thiếu</th><th>Trạng thái</th></tr></thead>
+    <tbody id="bang-chi-tiet"><tr><td colspan="9" class="trang-thai-bang">—</td></tr></tbody></table></div>
+</main>
+<script src="js/common.js"></script>
+<script src="js/auth.js"></script>
+<script>
+if (AUTH.batDauTrang('thong-ke-thu-phi', 'KHOAN_THU_XEM', 'Tra cứu & báo cáo / <b>Thống kê phí bắt buộc</b>')) {
+  const form = document.getElementById('form-loc'), loi = document.getElementById('loi');
+  const qs = new URLSearchParams(location.search);
+  form.thang.value = qs.get('thang') || thangHienTai();
+  if (qs.get('ngayChot')) form.ngayChot.value = qs.get('ngayChot');
+  window.boLocThongKePhi = () => ({ thang: form.thang.value, ngayChot: form.ngayChot.value });
+
+  async function tai() {
+    loi.classList.add('an');
+    const q = truyVan(boLocThongKePhi());
+    history.replaceState(null, '', '?' + q);
+    try {
+      const k = await goiApi('/thong-ke/phi-bat-buoc?' + q);
+      document.getElementById('so-lieu').innerHTML = `
+        <div class="o-so-lieu"><div class="so" id="tk-phai-thu">${tien(k.phaiThu)}</div><div class="nhan">Phải thu kỳ ${thangVN(k.thang)}</div></div>
+        <div class="o-so-lieu"><div class="so" id="tk-da-thu">${tien(k.daThu)}</div><div class="nhan">Đã thu</div></div>
+        <div class="o-so-lieu"><div class="so" id="tk-con-thieu">${tien(k.conThieu)}</div><div class="nhan">Còn thiếu</div></div>
+        <div class="o-so-lieu"><div class="so" id="tk-ty-le">${tyLe(k.tyLeTheoTien)}</div><div class="nhan" title="${e(k.ghiChuTyLe)}">Tỷ lệ đã thu theo tiền</div></div>
+        <div class="o-so-lieu"><div class="so">${k.soHoDaNop}/${k.soHoPhatHanh}</div><div class="nhan">Hộ đã nộp · <b id="tk-qua-han">${k.soHoQuaHan}</b> hộ quá hạn</div></div>
+        <div class="o-so-lieu"><div class="nhan">Chốt lúc</div><div>${ngayGio(k.thoiDiemChot)}</div></div>`;
+      document.getElementById('bang-loai').innerHTML = k.theoLoaiPhi.length ? k.theoLoaiPhi.map(l => `<tr><td>${e(l.tenLoaiPhi)}</td>
+          <td class="so">${tien(l.phaiThu)}</td><td class="so">${tien(l.daThu)}</td><td class="so">${tien(l.conThieu)}</td></tr>`).join('')
+        : '<tr><td colspan="4" class="trang-thai-bang">Không có dữ liệu: kỳ này chưa có bảng kê phát hành đến thời điểm chốt.</td></tr>';
+      document.getElementById('bang-qua-han').innerHTML = k.hoQuaHan.length ? k.hoQuaHan.map(h => `<tr><td><b>${e(h.maHo)}</b></td><td>${e(h.maCanHo)}</td>
+          <td>${e(h.tenChuHo)}</td><td>${ngay(h.hanNop)}</td><td class="so">${h.soNgayQuaHan}</td><td class="so">${tien(h.conThieu)}</td></tr>`).join('')
+        : '<tr><td colspan="6" class="trang-thai-bang">Không có hộ quá hạn.</td></tr>';
+      document.getElementById('bang-chi-tiet').innerHTML = k.chiTiet.length ? k.chiTiet.map(h => `<tr><td><b>${e(h.maHo)}</b></td><td>${e(h.maCanHo)}</td>
+          <td>${e(h.tenChuHo)}</td><td><a href="thong-bao-phi.html?id=${h.bangKeId}">${e(h.maBangKe)}</a></td><td>${ngay(h.hanNop)}</td>
+          <td class="so">${tien(h.phaiThu)}</td><td class="so">${tien(h.daThu)}</td><td class="so">${tien(h.conThieu)}</td><td>${nhanBangKe(h.trangThai)}</td></tr>`).join('')
+        : '<tr><td colspan="9" class="trang-thai-bang">Không có dữ liệu.</td></tr>';
+    } catch (err) { loi.textContent = err.message; loi.classList.remove('an'); }
+  }
+  form.addEventListener('submit', ev => { ev.preventDefault(); tai(); });
+  tai();
+}
+</script>
+</body>
+</html>
