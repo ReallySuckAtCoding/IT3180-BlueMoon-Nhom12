@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8">
+  <link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tra cứu khoản thu – BlueMoon</title><link rel="stylesheet" href="css/layout.css"></head>
+<body>
+<main class="noi-dung">
+  <div class="tieu-de-trang"><div><h1>Tra cứu khoản thu và lịch sử</h1><p>MH-08 Tra cứu khoản thu · BM-US-017</p></div>
+    <div class="nhom-nut" id="vung-nut-xuat"></div></div>
+  <div class="thong-bao thong-tin">Lọc theo kỳ chỉ hiện phí bắt buộc; lọc theo đợt chỉ hiện đóng góp tự nguyện. Bấm số phiếu để xem hoặc in lại phiếu gốc (không tạo lần thu mới).</div>
+  <form class="thanh-loc" id="form-loc">
+    <div><label class="nhan-truong" for="tuKhoa">Mã hộ, căn hộ hoặc chủ hộ</label><input class="o-nhap" id="tuKhoa" name="tuKhoa"></div>
+    <div><label class="nhan-truong" for="loai">Loại</label><select class="o-nhap" id="loai" name="loai">
+      <option value="">Tất cả</option><option value="BAT_BUOC">Phí bắt buộc</option><option value="TU_NGUYEN">Đóng góp tự nguyện</option></select></div>
+    <div><label class="nhan-truong" for="thang">Kỳ</label><input class="o-nhap" type="month" id="thang" name="thang"></div>
+    <div><label class="nhan-truong" for="dotId">Đợt</label><select class="o-nhap" id="dotId" name="dotId"><option value="">Tất cả</option></select></div>
+    <div><label class="nhan-truong" for="loaiPhiId">Loại phí</label><select class="o-nhap" id="loaiPhiId" name="loaiPhiId"><option value="">Tất cả</option></select></div>
+    <button class="nut nut-chinh" type="submit">Tìm</button>
+    <button class="nut nut-phu" type="button" id="nut-xoa-loc">Xóa lọc</button>
+  </form>
+  <div id="loi" class="thong-bao loi an" role="alert"></div>
+  <div class="hang-so-lieu" id="so-lieu"></div>
+  <div class="vung-bang"><table class="bang">
+    <thead><tr><th>Loại</th><th>Mã hộ</th><th>Căn hộ</th><th>Nội dung</th><th>Kỳ / đợt</th><th class="so">Phải thu</th><th class="so">Đã thu</th><th class="so">Còn thiếu</th><th>Trạng thái</th><th>Phiếu thu</th></tr></thead>
+    <tbody id="than-bang"><tr><td colspan="10" class="trang-thai-bang">Đang tải…</td></tr></tbody></table></div>
+  <div class="phan-trang" id="phan-trang"></div>
+</main>
+<script src="js/common.js"></script>
+<script src="js/auth.js"></script>
+<script>
+if (AUTH.batDauTrang('tra-cuu-khoan-thu', 'KHOAN_THU_XEM', 'Tra cứu & báo cáo / <b>Tra cứu khoản thu</b>')) {
+  const form = document.getElementById('form-loc'), tbody = document.getElementById('than-bang'), loi = document.getElementById('loi');
+  const qs = new URLSearchParams(location.search);
+  window.boLocTraCuu = () => ({ tuKhoa: form.tuKhoa.value, loai: form.loai.value, thang: form.thang.value, dotId: form.dotId.value, loaiPhiId: form.loaiPhiId.value });
+  async function taiDanhMuc() {
+    const [dot, phi] = await Promise.all([goiApi('/dot-dong-gop?page=0&size=100'), goiApi('/loai-phi')]);
+    form.dotId.innerHTML = '<option value="">Tất cả</option>' + dot.items.map(d => `<option value="${d.id}">${e(d.maDot)} – ${e(d.ten)}</option>`).join('');
+    form.loaiPhiId.innerHTML = '<option value="">Tất cả</option>' + (phi.items || phi).map(l => `<option value="${l.id}">${e(l.ten)}</option>`).join('');
+    ['tuKhoa', 'loai', 'thang', 'dotId', 'loaiPhiId'].forEach(k => { if (qs.get(k)) form[k].value = qs.get(k); });
+  }
+  let lanGoi = 0; // chỉ hiển thị kết quả của lần lọc mới nhất (tránh phản hồi cũ ghi đè khi bấm liên tiếp)
+  async function tai(p = 0) {
+    const lan = ++lanGoi;
+    loi.classList.add('an');
+    const loc = boLocTraCuu();
+    const q = truyVan({ ...loc, page: p, size: 20 });
+    history.replaceState(null, '', '?' + truyVan(loc));
+    tbody.innerHTML = '<tr><td colspan="10" class="trang-thai-bang">Đang tải…</td></tr>';
+    try {
+      const kq = await goiApi('/tra-cuu/khoan-thu?' + q);
+      if (lan !== lanGoi) return;
+      document.getElementById('so-lieu').innerHTML = `
+        <div class="o-so-lieu"><div class="so">${kq.tongSo}</div><div class="nhan">Khoản tìm thấy</div></div>
+        <div class="o-so-lieu"><div class="so">${tien(kq.tongPhaiThu)}</div><div class="nhan">Phải thu (bắt buộc)</div></div>
+        <div class="o-so-lieu"><div class="so">${tien(kq.tongDaThu)}</div><div class="nhan">Đã thu (bắt buộc)</div></div>
+        <div class="o-so-lieu"><div class="so">${tien(kq.tongConThieu)}</div><div class="nhan">Còn thiếu</div></div>
+        <div class="o-so-lieu"><div class="so">${tien(kq.tongTuNguyen)}</div><div class="nhan">Đóng góp tự nguyện</div></div>`;
+      tbody.innerHTML = kq.items.length ? kq.items.map(d => `<tr>
+          <td>${d.loai === 'BAT_BUOC' ? '<span class="nhan-tt tt-lam">Bắt buộc</span>' : '<span class="nhan-tt tt-xanh">Tự nguyện</span>'}</td>
+          <td><b>${e(d.maHo)}</b><div class="goi-y">${e(d.tenChuHo)}</div></td><td>${e(d.maCanHo)}</td>
+          <td>${e(d.noiDung)}<div class="goi-y">${e(d.maChungTu || '')}</div></td>
+          <td>${d.ky ? thangVN(d.ky) : e(d.maDot)}</td>
+          <td class="so">${d.phaiThu === null ? '—' : tien(d.phaiThu)}</td><td class="so">${tien(d.daThu)}</td>
+          <td class="so">${d.conThieu === null ? '—' : tien(d.conThieu)}</td>
+          <td>${d.loai === 'BAT_BUOC' ? nhanBangKe(d.trangThai) : nhanTrangThai(d.trangThai)}</td>
+          <td>${d.soPhieu ? `<a href="phieu-thu.html?so=${encodeURIComponent(d.soPhieu)}">${e(d.soPhieu)}</a>` : '—'}</td></tr>`).join('')
+        : `<tr><td colspan="10" class="trang-thai-bang">${e(kq.thongBao || 'Không có dữ liệu.')}</td></tr>`;
+      document.getElementById('phan-trang').innerHTML = phanTrangHtml(kq, 'taiTraCuu');
+    } catch (err) {
+      if (lan !== lanGoi) return;
+      tbody.innerHTML = '<tr><td colspan="10" class="trang-thai-bang">—</td></tr>';
+      document.getElementById('so-lieu').innerHTML = '';
+      loi.textContent = err.message; loi.classList.remove('an');
+    }
+  }
+  window.taiTraCuu = tai;
+  form.addEventListener('submit', ev => { ev.preventDefault(); tai(0); });
+  document.getElementById('nut-xoa-loc').addEventListener('click', () => { form.reset(); tai(0); });
+  taiDanhMuc().then(() => tai(0)).catch(err => { loi.textContent = err.message; loi.classList.remove('an'); });
+}
+</script>
+<script>
+/* BM-US-020 (Part-04): nút Xuất Excel dùng đúng bộ lọc đang hiển thị (AC-020A); lỗi/không quyền → thông báo, không có file (AC-020C) */
+(() => {
+  const vung = document.getElementById('vung-nut-xuat');
+  if (!vung || !AUTH.daDangNhap()) return;
+  vung.innerHTML = '<button class="nut nut-chinh" type="button" id="nut-xuat">Xuất Excel (XLSX)</button>';
+  document.getElementById('nut-xuat').addEventListener('click', ev => dangXuLy(ev.currentTarget, 'Đang xuất…', async () => {
+    try { const q = truyVan(boLocTraCuu()); const ten = await taiXuong('/bao-cao/thu-phi/tra-cuu/xuat' + (q ? '?' + q : ''), 'bao-cao-tra-cuu-khoan-thu.xlsx'); if (ten) toast('Đã xuất ' + ten); }
+    catch (err) { toast(err.message, 'loi'); }
+  }));
+})();
+</script>
+</body>
+</html>
