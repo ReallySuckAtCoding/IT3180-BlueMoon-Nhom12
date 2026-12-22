@@ -26,6 +26,13 @@ const AUTH = (() => {
       { khoa: 'thu-phi', href: 'thu-phi.html', ten: 'Thu phí bắt buộc', gui: 'MH-05/07', can: 'THU_TIEN' },
       { khoa: 'thu-dong-gop', href: 'thu-dong-gop.html', ten: 'Ghi nhận đóng góp', gui: 'MH-06/07', can: 'THU_TIEN' },
     ]},
+    // Sprint 4: tra cứu, thống kê, báo cáo (BM-US-010, 017–020). Xem và xuất dùng quyền dữ liệu sẵn có (D21, D22 – Proposed).
+    { nhom: 'Tra cứu & báo cáo', muc: [
+      { khoa: 'tra-cuu-khoan-thu', href: 'tra-cuu-khoan-thu.html', ten: 'Tra cứu khoản thu', gui: 'MH-08', can: 'KHOAN_THU_XEM' },
+      { khoa: 'thong-ke-thu-phi', href: 'thong-ke-thu-phi.html', ten: 'Thống kê phí bắt buộc', gui: 'MH-09', can: 'KHOAN_THU_XEM' },
+      { khoa: 'thong-ke-dong-gop', href: 'thong-ke-dong-gop.html', ten: 'Thống kê đóng góp', gui: 'MH-10', can: 'KHOAN_THU_XEM' },
+      { khoa: 'bao-cao-dan-cu', href: 'bao-cao-dan-cu.html', ten: 'Báo cáo dân cư', gui: 'GUI-14', can: 'HO_DAN_XEM' },
+    ]},
     { nhom: 'Hệ thống', muc: [
       { khoa: 'phan-quyen', href: 'phan-quyen.html', ten: 'Tài khoản & phân quyền', gui: 'GUI-03/06', can: 'QUAN_TRI' },
     ]},
@@ -88,7 +95,7 @@ const AUTH = (() => {
     menu.innerHTML = html;
     const chan = document.createElement('footer');
     chan.className = 'chan-trang';
-    chan.innerHTML = '<span>BlueMoon · Nhóm 12 · IT3180</span><span>v0.3-sprint3</span>';
+    chan.innerHTML = `<span>BlueMoon · Nhóm 12 · IT3180</span><span>v0.4-sprint4${window.bluemoonDesktop ? ' · desktop' : ''}</span>`;
     document.body.prepend(menu);
     document.body.prepend(tren);
     document.body.appendChild(chan);

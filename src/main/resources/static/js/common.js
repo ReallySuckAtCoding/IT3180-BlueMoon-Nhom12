@@ -228,3 +228,48 @@ function phanTrangHtml(kq, goi) {
       <button class="nut nut-phu nut-nho" ${kq.page + 1 >= kq.tongTrang ? 'disabled' : ''} onclick="${goi}(${kq.page + 1})">Sau ›</button>
     </span>`;
 }
+
+/* ---------- Sprint 4: tải file và in, dùng chung cho web và bản desktop (S4-DT-03) ----------
+   Bản desktop (JavaFX WebView) không hỗ trợ <a download> và window.print, nên ứng dụng desktop gắn
+   đối tượng window.bluemoonDesktop { luuFile(tenFile, base64), inTrang() }. Trình duyệt thường dùng cách mặc định. */
+function tenFileTuHeader(res, macDinh) {
+  const cd = res.headers.get('Content-Disposition') || '';
+  const m = /filename\*=UTF-8''([^;]+)/i.exec(cd) || /filename="?([^";]+)"?/i.exec(cd);
+  return m ? decodeURIComponent(m[1]) : macDinh;
+}
+async function taiXuong(duongDan, tenMacDinh = 'bao-cao.xlsx') {
+  const headers = {};
+  const token = localStorage.getItem('bm_token');
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  let res;
+  try { res = await fetch(API_GOC + duongDan, { headers }); }
+  catch (err) { throw new LoiApi(0, { ma_loi: 'MAT_KET_NOI', thong_bao: 'Không kết nối được máy chủ.' }); }
+  if (!res.ok) {
+    let duLieu = null; try { duLieu = JSON.parse(await res.text()); } catch (err) { duLieu = null; }
+    if (res.status === 401) { location.replace('login.html?ly_do=het_phien'); }
+    throw new LoiApi(res.status, duLieu);  // không tạo file khi lỗi hoặc không có quyền (AC-010C, AC-020C)
+  }
+  const ten = tenFileTuHeader(res, tenMacDinh);
+  const buf = await res.arrayBuffer();
+  if (window.bluemoonDesktop && window.bluemoonDesktop.luuFile) {
+    let nhiPhan = ''; const b = new Uint8Array(buf);
+    for (let i = 0; i < b.length; i += 0x8000) nhiPhan += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+    const kq = window.bluemoonDesktop.luuFile(ten, btoa(nhiPhan));
+    return kq ? ten : null;
+  }
+  const url = URL.createObjectURL(new Blob([buf], { type: res.headers.get('Content-Type') || 'application/octet-stream' }));
+  const a = document.createElement('a'); a.href = url; a.download = ten; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  return ten;
+}
+function inTrang() {
+  if (window.bluemoonDesktop && window.bluemoonDesktop.inTrang) window.bluemoonDesktop.inTrang(); else window.print();
+}
+/** Chuỗi truy vấn từ đối tượng, bỏ trường rỗng. */
+function truyVan(dt) {
+  const q = new URLSearchParams();
+  Object.entries(dt).forEach(([k, v]) => { if (v !== null && v !== undefined && String(v).trim() !== '') q.set(k, String(v).trim()); });
+  return q.toString();
+}
+/** Tỷ lệ % từ máy chủ; null = "Không áp dụng" (AC-018C). */
+function tyLe(v) { return v === null || v === undefined ? 'Không áp dụng' : Number(v).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' %'; }
