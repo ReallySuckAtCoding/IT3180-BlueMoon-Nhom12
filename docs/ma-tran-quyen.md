@@ -92,3 +92,14 @@ Quyền mới `THU_TIEN` (mapping đề xuất cho AC-005B: "Ghi nhận thu phí
 | Thu phí bắt buộc | thu-phi.html | MH-05 | THU_TIEN |
 | Ghi nhận đóng góp | thu-dong-gop.html | MH-06 | THU_TIEN |
 | (từ MH-05/06) Phiếu thu | phieu-thu.html | MH-07 | KHOAN_THU_XEM |
+
+## Bổ sung Sprint 4 (DỰ THẢO, D21–D22 Proposed)
+Không thêm quyền mới. Báo cáo và thống kê dùng lại quyền xem của nhóm dữ liệu tương ứng:
+| Màn hình | Trang | API | Quyền | Ghi chú |
+|---|---|---|---|---|
+| MH-08 Tra cứu khoản thu (US-017) | tra-cuu-khoan-thu.html | GET /tra-cuu/khoan-thu, /bao-cao/thu-phi/tra-cuu/xuat | KHOAN_THU_XEM | thu01, phi01, xem01, admin |
+| MH-09 Thống kê phí bắt buộc (US-018, US-020) | thong-ke-thu-phi.html | GET /thong-ke/phi-bat-buoc, /bao-cao/thu-phi/phi-bat-buoc/xuat | KHOAN_THU_XEM | |
+| MH-10 Thống kê đóng góp (US-019, US-020) | thong-ke-dong-gop.html | GET /thong-ke/dong-gop, /bao-cao/thu-phi/dong-gop/xuat | KHOAN_THU_XEM | |
+| GUI-14 Báo cáo dân cư (US-010) | bao-cao-dan-cu.html | GET /bao-cao/dan-cu, /bao-cao/dan-cu/xuat | HO_DAN_XEM | bqt01, xem01, admin |
+| – | – | GET /he-thong/suc-khoe | Không cần đăng nhập | Chỉ trả trạng thái, không trả dữ liệu |
+Tài liệu API gốc có `REPORT_VIEW`; nếu nhóm/GV muốn tách quyền báo cáo thì thêm quyền mới và sửa 4 controller (Part-04 phối hợp).
