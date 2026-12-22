@@ -61,5 +61,17 @@ if (AUTH.batDauTrang('thong-ke-dong-gop', 'KHOAN_THU_XEM', 'Tra cứu & báo cá
   taiDot().then(tai).catch(err => { loi.textContent = err.message; loi.classList.remove('an'); });
 }
 </script>
+<script>
+/* BM-US-020 (Part-04): nút Xuất Excel dùng đúng bộ lọc đang hiển thị (AC-020A); lỗi/không quyền → thông báo, không có file (AC-020C) */
+(() => {
+  const vung = document.getElementById('vung-nut-xuat');
+  if (!vung || !AUTH.daDangNhap()) return;
+  vung.innerHTML = '<button class="nut nut-chinh" type="button" id="nut-xuat">Xuất Excel (XLSX)</button>';
+  document.getElementById('nut-xuat').addEventListener('click', ev => dangXuLy(ev.currentTarget, 'Đang xuất…', async () => {
+    try { const q = truyVan(boLocThongKeDongGop()); const ten = await taiXuong('/bao-cao/thu-phi/dong-gop/xuat' + (q ? '?' + q : ''), 'bao-cao-dong-gop.xlsx'); if (ten) toast('Đã xuất ' + ten); }
+    catch (err) { toast(err.message, 'loi'); }
+  }));
+})();
+</script>
 </body>
 </html>
