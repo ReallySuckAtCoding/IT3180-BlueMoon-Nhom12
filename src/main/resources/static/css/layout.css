@@ -174,3 +174,6 @@ table.bang { width: 100%; border-collapse: collapse; font-size: 15px; }
   body { background: #fff; }
   .giay-in { border: none; padding: 0; max-width: none; }
 }
+
+/* Sprint 4: tiêu đề bảng con trên trang thống kê/báo cáo (MH-08…10, GUI-14) */
+.tieu-de-phan { font-size: 17px; margin: 22px 0 8px; }
