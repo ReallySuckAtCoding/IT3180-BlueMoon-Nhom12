@@ -1,6 +1,7 @@
 package com.bluemoon.service.thongke;
 
 import com.bluemoon.exception.LoiNghiepVu;
+import com.bluemoon.service.DinhDang;
 import com.bluemoon.model.BangKeThu;
 import com.bluemoon.model.DongPhaiThu;
 import com.bluemoon.model.DotDongGop;
@@ -204,7 +205,7 @@ public class ThongKeService {
         return new ThongKeDongGop(t, dot == null ? null : dot.getId(), dot == null ? null : dot.getMaDot(),
                 dot == null ? "Tất cả đợt" : dot.getTen(), dot == null ? null : dot.getTrangThai().name(),
                 dsGd.size(), hoThamGia.size(), tong, soHoXet, tyLeThamGia,
-                "Mẫu số tỷ lệ tham gia = " + soHoXet + " hộ đang hiệu lực tại ngày " + ngayT + "; hộ chưa đóng góp không bị tính nợ hoặc phạt.",
+                "Mẫu số tỷ lệ tham gia = " + soHoXet + " hộ đang hiệu lực tại ngày " + DinhDang.ngay(ngayT) + "; hộ chưa đóng góp không bị tính nợ hoặc phạt.",
                 theoDot, hoThamGia);
     }
 }

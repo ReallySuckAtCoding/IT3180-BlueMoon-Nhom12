@@ -169,7 +169,7 @@ public class BaoCaoDanCuService {
     private BangBaoCao baoCaoTamTru(LocalDate tu, LocalDate den, String tk, String tuKhoaGoc) {
         List<List<Object>> dong = new ArrayList<>();
         tamTruRepository.findAll().stream()
-                .filter(t -> !t.getTuNgay().isAfter(den) && (t.getDenNgay() == null || t.getDenNgay().isAfter(tu)))
+                .filter(t -> !t.getTuNgay().isAfter(den) && (t.getDenNgay() == null || !t.getDenNgay().isBefore(tu))) // LG-21: [từ, đến] tính cả hai đầu
                 .filter(t -> khop(tk, t.getNhanKhau().getMaNhanKhau(), t.getNhanKhau().getHoTen(), t.getHoDan().getMaHo()))
                 .sorted(Comparator.comparing(TamTruTamVang::getTuNgay).thenComparing(TamTruTamVang::getId))
                 .forEach(t -> dong.add(List.of(t.getLoai().getTen(), java.util.Objects.toString(t.getNhanKhau().getMaNhanKhau(), ""), t.getNhanKhau().getHoTen(), t.getHoDan().getMaHo(),

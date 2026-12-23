@@ -5,10 +5,10 @@
 <title>Đợt đóng góp tự nguyện – BlueMoon</title><link rel="stylesheet" href="css/layout.css"></head>
 <body>
 <main class="noi-dung">
-  <div class="tieu-de-trang"><div><h1>Đợt đóng góp tự nguyện</h1><p>MH-02 Quản lý đợt đóng góp · BM-US-012</p></div>
+  <div class="tieu-de-trang"><div><h1>Đợt đóng góp tự nguyện</h1><p>Tạo và theo dõi các đợt vận động đóng góp tự nguyện.</p></div>
     <button class="nut nut-chinh an" type="button" id="nut-tao">+ Tạo đợt mới</button></div>
-  <div class="thong-bao" style="margin-bottom:12px">Đóng góp là <b>tự nguyện</b>: hệ thống không sinh khoản nợ hay nhắc nợ cho hộ chưa tham gia (AC-012B).
-    Đợt đã có giao dịch không xóa được, chỉ <b>Kết thúc đợt</b> (AC-012C). Ghi nhận khoản đóng góp ở màn <a href="thu-dong-gop.html">Ghi nhận đóng góp (MH-06)</a>, cần quyền Thu tiền.</div>
+  <div class="thong-bao" style="margin-bottom:12px">Đóng góp là <b>tự nguyện</b>: hệ thống không sinh khoản nợ hay nhắc nợ cho hộ chưa tham gia.
+    Đợt đã có giao dịch không xóa được, chỉ <b>Kết thúc đợt</b>. Ghi nhận khoản đóng góp ở màn <a href="thu-dong-gop.html">Ghi nhận đóng góp</a>, cần quyền Thu tiền.</div>
   <form class="thanh-loc" id="form-loc">
     <div><label class="nhan-truong" for="tuKhoa">Tên hoặc mã đợt</label><input class="o-nhap" id="tuKhoa" name="tuKhoa"></div>
     <div><label class="nhan-truong" for="trangThai">Trạng thái</label>
@@ -40,7 +40,7 @@ if (AUTH.batDauTrang('dot-dong-gop', 'KHOAN_THU_XEM', 'Thu phí / <b>Đợt đó
       tbody.innerHTML = kq.items.length ? kq.items.map(d => `<tr data-id="${d.id}">
           <td><b>${e(d.maDot)}</b></td><td><b>${e(d.ten)}</b><div class="goi-y">${e(d.mucDich)}</div></td>
           <td>${ngay(d.tuNgay)} – ${ngay(d.denNgay)}${d.ngayKetThucThucTe ? '<div class="goi-y">Kết thúc ngày ' + ngay(d.ngayKetThucThucTe) + '</div>' : ''}</td>
-          <td>${nhanTrangThai(d.trangThaiHienThi)}</td><td class="so">${d.soHoThamGia}</td><td class="so">${tien(d.tongDaNhan)}</td>
+          <td>${nhanTrangThai(d.trangThaiHienThi)}</td><td class="so">${d.soHoThamGia}</td><td class="so">${tien(d.tongDaNhan)}${d.mucTieu ? '<div class="goi-y">Mục tiêu ' + tien(d.mucTieu) + '</div>' : ''}</td>
           <td><div class="nhom-nut">${coSua && d.trangThai === 'DANG_MO' ? `<button class="nut nut-phu nut-nho" type="button" data-kt="${d.id}">Kết thúc đợt</button>` : ''}
             ${coSua && d.duocXoa ? `<button class="nut nut-canh-bao nut-nho" type="button" data-xoa="${d.id}">Xóa</button>` : ''}</div></td></tr>`).join('')
         : '<tr><td colspan="7" class="trang-thai-bang">Chưa có đợt đóng góp theo bộ lọc.</td></tr>';
@@ -69,7 +69,7 @@ if (AUTH.batDauTrang('dot-dong-gop', 'KHOAN_THU_XEM', 'Thu phí / <b>Đợt đó
   }
 
   function moTao() {
-    const hop = moHopThoai('Tạo đợt đóng góp (MH-02)', `
+    const hop = moHopThoai('Tạo đợt đóng góp', `
       <form id="form-tao" novalidate><div class="loi-chung thong-bao loi an" role="alert"></div>
       <div class="truong"><label>Mã đợt</label><input class="o-nhap" value="Hệ thống tự sinh khi lưu (DOT-năm-số)" readonly></div>
       <div class="truong"><label for="ten">Tên đợt vận động <span class="bat-buoc">*</span></label>
@@ -82,6 +82,10 @@ if (AUTH.batDauTrang('dot-dong-gop', 'KHOAN_THU_XEM', 'Thu phí / <b>Đợt đó
         <div class="truong"><label for="denNgay">Ngày kết thúc <span class="bat-buoc">*</span></label>
           <input class="o-nhap" type="date" id="denNgay" name="denNgay"><div class="loi-truong" data-cho="denNgay"></div></div>
       </div>
+      <div class="goi-y">Ngày bắt đầu được lùi tối đa 30 ngày; ngày kết thúc không được trước hôm nay. Không tạo hai đợt cùng tên trùng thời gian (LG-20).</div>
+      <div class="truong"><label for="mucTieu">Mục tiêu (đồng, không bắt buộc)</label>
+        <input class="o-nhap" type="number" min="1" step="1000" id="mucTieu" name="mucTieu" placeholder="Ví dụ 20000000">
+        <div class="goi-y">Chỉ để theo dõi tiến độ ở trang Thống kê đóng góp. Hộ không đóng góp không bị tính nợ.</div><div class="loi-truong" data-cho="mucTieu"></div></div>
       <div class="nhom-nut" style="justify-content:flex-end"><button type="button" class="nut nut-phu" data-dong>Hủy</button>
         <button type="submit" class="nut nut-chinh" id="nut-luu">Lưu đợt</button></div></form>`);
     const f = hop.querySelector('#form-tao');
@@ -93,6 +97,10 @@ if (AUTH.batDauTrang('dot-dong-gop', 'KHOAN_THU_XEM', 'Thu phí / <b>Đợt đó
       if (!d.tuNgay) loi.tuNgay = 'Nhập ngày bắt đầu.';
       if (!d.denNgay) loi.denNgay = 'Nhập ngày kết thúc.';
       else if (d.tuNgay && d.denNgay < d.tuNgay) loi.denNgay = 'Ngày kết thúc không được nhỏ hơn ngày bắt đầu.';
+      else if (d.denNgay < homNay()) loi.denNgay = 'Ngày kết thúc đã qua. Đợt mới phải kết thúc từ hôm nay trở đi.';
+      if (d.mucTieu === '' || d.mucTieu === undefined) delete d.mucTieu;
+      else if (!(+d.mucTieu > 0)) loi.mucTieu = 'Mục tiêu phải lớn hơn 0 đồng.';
+      else d.mucTieu = Math.round(+d.mucTieu);
       if (Object.keys(loi).length) return hienLoiForm(f, { loiTruong: loi, message: '' });
       await dangXuLy(hop.querySelector('#nut-luu'), 'Đang lưu…', async () => {
         try {

@@ -27,6 +27,10 @@ public interface DotDongGopRepository extends JpaRepository<DotDongGop, Long> {
     Page<DotDongGop> timKiem(@Param("trangThai") TrangThaiDotDongGop trangThai, @Param("tuKhoa") String tuKhoa,
                              Pageable pageable);
 
+    /** LG-20 (Sprint 5): các đợt cùng tên (không phân biệt hoa thường) để kiểm tra trùng khoảng ngày. */
+    @Query("select d from DotDongGop d where lower(trim(d.ten)) = lower(:ten)")
+    List<DotDongGop> cungTen(@Param("ten") String tenDaChuanHoa);
+
     /** Khóa đợt khi ghi nhận đóng góp: tuần tự hóa với Kết thúc đợt và gửi lặp cùng mã thao tác (AC-016C, AC-016D). */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select d from DotDongGop d where d.id = :id")

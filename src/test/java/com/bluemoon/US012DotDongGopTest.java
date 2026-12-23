@@ -46,8 +46,8 @@ class US012DotDongGopTest extends KiemThuCoSo {
     void ac012b_khongSinhNo() throws Exception {
         taoHo("HD501", "C-501");
         String t = dangNhap("phi01");
-        long id = json(goi(POST("/api/v1/dot-dong-gop"), t, dot("Đợt đã qua", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31)))
-                .andExpect(status().isCreated())).get("id").asLong();
+        // Sprint 5 (LG-19): API chặn tạo đợt đã qua → đợt cũ ghi thẳng vào CSDL
+        long id = taoDotCu("Đợt đã qua", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31));
         goi(GET("/api/v1/dot-dong-gop/" + id), t, null)
                 .andExpect(jsonPath("$.trangThaiHienThi").value("QUA_HAN"))
                 .andExpect(jsonPath("$.nhanDongGop").value(false))

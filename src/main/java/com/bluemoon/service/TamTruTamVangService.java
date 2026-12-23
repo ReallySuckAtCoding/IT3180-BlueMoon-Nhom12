@@ -20,7 +20,8 @@ import java.time.LocalDate;
 import java.util.Map;
 
 /**
- * BM-US-009 Tạm trú/tạm vắng: khoảng [tuNgay, denNgay) (AC-009A); chặn ngày kết thúc không sau ngày bắt đầu
+ * BM-US-009 Tạm trú/tạm vắng: khoảng [tuNgay, denNgay] tính cả ngày kết thúc (Sprint 5 – LG-21; trước là [tuNgay, denNgay))
+ * (AC-009A); tạm vắng đúng 1 ngày ghi từ = đến; chặn ngày kết thúc trước ngày bắt đầu
  * và khoảng chồng nhau của cùng một người (AC-009B); không có xóa – chỉ kết thúc, lịch sử giữ nguyên (AC-009C).
  */
 @Service
@@ -66,8 +67,8 @@ public class TamTruTamVangService {
         t.setNguoiGhiId(nguoiThucHienId);
         t = repository.save(t);
         nhatKyService.ghi(nguoiThucHienId, "GHI_" + req.loai().name(), "NHAN_KHAU", n.getId(),
-                req.loai().getTen() + " " + n.getMaNhanKhau() + " từ " + req.tuNgay()
-                        + (req.denNgay() == null ? " (chưa có ngày kết thúc)" : " đến trước " + req.denNgay())
+                req.loai().getTen() + " " + n.getMaNhanKhau() + " từ " + DinhDang.ngay(req.tuNgay())
+                        + (req.denNgay() == null ? " (chưa có ngày kết thúc)" : " đến hết " + DinhDang.ngay(req.denNgay()))
                         + ", địa chỉ " + t.getDiaChi());
         return TamTruTamVangDTO.tu(t, LocalDate.now());
     }
@@ -83,26 +84,26 @@ public class TamTruTamVangService {
         t.setDenNgay(req.denNgay());
         nhatKyService.ghi(nguoiThucHienId, "KET_THUC_" + t.getLoai().name(), "NHAN_KHAU", t.getNhanKhau().getId(),
                 "Kết thúc " + t.getLoai().getTen().toLowerCase() + " " + t.getNhanKhau().getMaNhanKhau() + " từ "
-                        + t.getTuNgay() + ": ngày kết thúc " + (cu == null ? "(trống)" : cu) + " → " + req.denNgay());
+                        + DinhDang.ngay(t.getTuNgay()) + ": ngày kết thúc " + (cu == null ? "(trống)" : DinhDang.ngay(cu)) + " → " + DinhDang.ngay(req.denNgay()));
         return TamTruTamVangDTO.tu(t, LocalDate.now());
     }
 
     private static void kiemTraKhoang(LocalDate tu, LocalDate den) {
-        if (den != null && !den.isAfter(tu)) {
-            String tb = "Ngày kết thúc phải sau ngày bắt đầu (" + tu + ").";
+        if (den != null && den.isBefore(tu)) {
+            String tb = "Ngày kết thúc không được trước ngày bắt đầu (" + DinhDang.ngay(tu) + "). Tạm vắng 1 ngày: chọn ngày kết thúc bằng ngày bắt đầu.";
             throw new LoiNghiepVu(HttpStatus.BAD_REQUEST, MA_NGAY_SAI, tb, Map.of("denNgay", tb));
         }
     }
 
-    /** Hai khoảng [a,b) và [c,d) chồng nhau khi a < d và c < b (null = không giới hạn). */
+    /** Hai khoảng đóng [a,b] và [c,d] chồng nhau khi a ≤ d và c ≤ b (null = không giới hạn) – LG-21. */
     private void chanChong(Long nhanKhauId, Long boQuaId, LocalDate tu, LocalDate den) {
         repository.findByNhanKhauIdOrderByTuNgayDesc(nhanKhauId).stream()
                 .filter(x -> !x.getId().equals(boQuaId))
-                .filter(x -> (den == null || x.getTuNgay().isBefore(den)) && (x.getDenNgay() == null || tu.isBefore(x.getDenNgay())))
+                .filter(x -> (den == null || !x.getTuNgay().isAfter(den)) && (x.getDenNgay() == null || !tu.isAfter(x.getDenNgay())))
                 .findFirst()
                 .ifPresent(x -> {
-                    String tb = "Khoảng thời gian chồng với " + x.getLoai().getTen().toLowerCase() + " từ " + x.getTuNgay()
-                            + (x.getDenNgay() == null ? " (chưa kết thúc)" : " đến trước " + x.getDenNgay()) + ".";
+                    String tb = "Khoảng thời gian chồng với " + x.getLoai().getTen().toLowerCase() + " từ " + DinhDang.ngay(x.getTuNgay())
+                            + (x.getDenNgay() == null ? " (chưa kết thúc)" : " đến hết " + DinhDang.ngay(x.getDenNgay())) + ".";
                     throw new LoiNghiepVu(HttpStatus.CONFLICT, BienDongService.MA_XUNG_DOT, tb, Map.of("tuNgay", tb));
                 });
     }

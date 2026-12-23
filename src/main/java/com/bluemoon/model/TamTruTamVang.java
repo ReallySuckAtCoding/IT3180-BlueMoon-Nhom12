@@ -7,7 +7,10 @@ import lombok.Setter;
 
 import java.time.LocalDate;
 
-/** Bản ghi tạm trú/tạm vắng trong khoảng [tuNgay, denNgay); không xóa, chỉ kết thúc (US-009, QD-07). */
+/**
+ * Bản ghi tạm trú/tạm vắng trong khoảng [tuNgay, denNgay] TÍNH CẢ NGÀY KẾT THÚC (Sprint 5 – LG-21, đề xuất D28; trước đó là
+ * [tuNgay, denNgay) nên không ghi được tạm vắng đúng 1 ngày). Không xóa, chỉ kết thúc (US-009, QD-07).
+ */
 @Entity
 @Table(name = "tam_tru_tam_vang")
 @Getter
@@ -43,6 +46,6 @@ public class TamTruTamVang extends BaseEntity {
     private Long nguoiGhiId;
 
     public boolean hieuLucTai(LocalDate ngay) {
-        return !tuNgay.isAfter(ngay) && (denNgay == null || denNgay.isAfter(ngay));
+        return !tuNgay.isAfter(ngay) && (denNgay == null || !denNgay.isBefore(ngay));
     }
 }

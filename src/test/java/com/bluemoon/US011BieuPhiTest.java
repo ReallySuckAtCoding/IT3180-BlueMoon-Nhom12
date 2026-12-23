@@ -104,7 +104,7 @@ class US011BieuPhiTest extends KiemThuCoSo {
         goi(GET("/api/v1/bieu-phi?loaiPhiId=" + dichVu.getId()), t, null)
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[1].trangThai").value("DANG_AP_DUNG"));
-        assertThat(nhatKyRepo.findAll()).anyMatch(n -> n.getHanhDong().equals("THEM_BIEU_PHI") && n.getNoiDung().contains("kết thúc tại " + thangSau));
+        assertThat(nhatKyRepo.findAll()).anyMatch(n -> n.getHanhDong().equals("THEM_BIEU_PHI") && n.getNoiDung().contains("kết thúc tại " + com.bluemoon.service.DinhDang.ngay(thangSau)));
     }
 
     private static Map<String, Object> bp(long loai, String donGia, LocalDate tu, LocalDate den) {
