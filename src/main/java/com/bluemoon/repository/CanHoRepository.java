@@ -10,6 +10,11 @@ import org.springframework.data.repository.query.Param;
 
 public interface CanHoRepository extends JpaRepository<CanHo, Long> {
 
+    /** LG-10 (Sprint 5): khóa dòng căn hộ khi tạo hộ để hai yêu cầu đồng thời không cùng chen vào một căn. */
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select c from CanHo c where c.id = :id")
+    java.util.Optional<CanHo> khoa(@Param("id") Long id);
+
     boolean existsByMaCanHo(String maCanHo);
 
     long countByTrangThai(TrangThaiHieuLuc trangThai);
@@ -20,7 +25,7 @@ public interface CanHoRepository extends JpaRepository<CanHo, Long> {
               and (:tuKhoa is null or lower(c.maCanHo) like lower(concat('%', :tuKhoa, '%'))
                    or lower(c.toaNha) like lower(concat('%', :tuKhoa, '%')))
               and (:conTrong = false or not exists (
-                   select h.id from HoDan h where h.canHo = c and h.trangThai = com.bluemoon.model.TrangThaiHieuLuc.HIEU_LUC))
+                   select h.id from HoDan h where h.canHo = c and (h.ngayNgung is null or h.ngayNgung > current_date)))
             """)
     Page<CanHo> timKiem(@Param("trangThai") TrangThaiHieuLuc trangThai,
                         @Param("tuKhoa") String tuKhoa,
