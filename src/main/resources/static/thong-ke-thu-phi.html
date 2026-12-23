@@ -65,5 +65,17 @@ if (AUTH.batDauTrang('thong-ke-thu-phi', 'KHOAN_THU_XEM', 'Tra cứu & báo cáo
   tai();
 }
 </script>
+<script>
+/* BM-US-020 (Part-04): nút Xuất Excel dùng đúng bộ lọc đang hiển thị (AC-020A); lỗi/không quyền → thông báo, không có file (AC-020C) */
+(() => {
+  const vung = document.getElementById('vung-nut-xuat');
+  if (!vung || !AUTH.daDangNhap()) return;
+  vung.innerHTML = '<button class="nut nut-chinh" type="button" id="nut-xuat">Xuất Excel (XLSX)</button>';
+  document.getElementById('nut-xuat').addEventListener('click', ev => dangXuLy(ev.currentTarget, 'Đang xuất…', async () => {
+    try { const q = truyVan(boLocThongKePhi()); const ten = await taiXuong('/bao-cao/thu-phi/phi-bat-buoc/xuat' + (q ? '?' + q : ''), 'bao-cao-phi-bat-buoc.xlsx'); if (ten) toast('Đã xuất ' + ten); }
+    catch (err) { toast(err.message, 'loi'); }
+  }));
+})();
+</script>
 </body>
 </html>
