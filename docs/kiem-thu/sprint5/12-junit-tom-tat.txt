@@ -1,0 +1,64 @@
+[INFO] Running com.bluemoon.S4XuatXlsxTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.136 s -- in com.bluemoon.S4XuatXlsxTest
+[INFO] Running com.bluemoon.S5KyThuTimKiemTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.00 s -- in com.bluemoon.S5KyThuTimKiemTest
+[INFO] Running com.bluemoon.S5BaoMatHoDanTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.169 s -- in com.bluemoon.S5BaoMatHoDanTest
+[INFO] Running com.bluemoon.US005PhanQuyenSprint3Test
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.117 s -- in com.bluemoon.US005PhanQuyenSprint3Test
+[INFO] Running com.bluemoon.US015ThuPhiBatBuocTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.642 s -- in com.bluemoon.US015ThuPhiBatBuocTest
+[INFO] Running com.bluemoon.US007NhanKhauTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.563 s -- in com.bluemoon.US007NhanKhauTest
+[INFO] Running com.bluemoon.S5BieuPhiDotTamVangTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.144 s -- in com.bluemoon.S5BieuPhiDotTamVangTest
+[INFO] Running com.bluemoon.US002DangNhapDangXuatTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.088 s -- in com.bluemoon.US002DangNhapDangXuatTest
+[INFO] Running com.bluemoon.US017TraCuuKhoanThuTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.304 s -- in com.bluemoon.US017TraCuuKhoanThuTest
+[INFO] Running com.bluemoon.US004HoSoCaNhanTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.200 s -- in com.bluemoon.US004HoSoCaNhanTest
+[INFO] Running com.bluemoon.US019ThongKeDongGopTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.222 s -- in com.bluemoon.US019ThongKeDongGopTest
+[INFO] Running com.bluemoon.US008BienDongTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.499 s -- in com.bluemoon.US008BienDongTest
+[INFO] Running com.bluemoon.US012DotDongGopTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.368 s -- in com.bluemoon.US012DotDongGopTest
+[INFO] Running com.bluemoon.US020XuatBaoCaoThuPhiTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.824 s -- in com.bluemoon.US020XuatBaoCaoThuPhiTest
+[INFO] Running com.bluemoon.US014PhatHanhThongBaoTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.943 s -- in com.bluemoon.US014PhatHanhThongBaoTest
+[INFO] Running com.bluemoon.S5KiemToanTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.429 s -- in com.bluemoon.S5KiemToanTest
+[INFO] Running com.bluemoon.US018ThongKePhiBatBuocTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.961 s -- in com.bluemoon.US018ThongKePhiBatBuocTest
+[INFO] Running com.bluemoon.US005PhanQuyenTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.639 s -- in com.bluemoon.US005PhanQuyenTest
+[INFO] Running com.bluemoon.US001DangKyDuyetTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.227 s -- in com.bluemoon.US001DangKyDuyetTest
+[INFO] Running com.bluemoon.US010BaoCaoDanCuTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.317 s -- in com.bluemoon.US010BaoCaoDanCuTest
+[INFO] Running com.bluemoon.US003DoiMatKhauTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.722 s -- in com.bluemoon.US003DoiMatKhauTest
+[INFO] Running com.bluemoon.US009TamTruTamVangTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.289 s -- in com.bluemoon.US009TamTruTamVangTest
+[INFO] Running com.bluemoon.US013LapKhoanPhaiThuTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.416 s -- in com.bluemoon.US013LapKhoanPhaiThuTest
+[INFO] Running com.bluemoon.US011BieuPhiTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.302 s -- in com.bluemoon.US011BieuPhiTest
+[INFO] Running com.bluemoon.US008GiaoDichTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.604 s -- in com.bluemoon.US008GiaoDichTest
+[INFO] Running com.bluemoon.S5ThongBaoTrangChuMh10Test
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.177 s -- in com.bluemoon.S5ThongBaoTrangChuMh10Test
+[INFO] Running com.bluemoon.US016DongGopTuNguyenTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.486 s -- in com.bluemoon.US016DongGopTuNguyenTest
+[INFO] Running com.bluemoon.US005PhanQuyenSprint2Test
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.770 s -- in com.bluemoon.US005PhanQuyenSprint2Test
+[INFO] Running com.bluemoon.S4HeThongSucKhoeTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.646 s -- in com.bluemoon.S4HeThongSucKhoeTest
+[INFO] Running com.bluemoon.US006HoDanCanHoTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.737 s -- in com.bluemoon.US006HoDanCanHoTest
+[INFO] Running com.bluemoon.US015KhoiPhucGiaoDichTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.258 s -- in com.bluemoon.US015KhoiPhucGiaoDichTest
+[INFO] Tests run: 100, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

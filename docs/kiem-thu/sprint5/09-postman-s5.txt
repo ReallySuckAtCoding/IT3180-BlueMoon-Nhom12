@@ -1,0 +1,399 @@
+newman
+
+BlueMoon Sprint 5 – sửa lỗi, thông báo, Trang chủ, MH-10, kiểm toán
+
+→ S5-0 Đăng nhập admin
+  POST http://localhost:8080/api/v1/auth/dang-nhap [200 OK, 1.23kB, 88ms]
+  ✓  HTTP 200
+
+→ S5-0 Đăng nhập bqt01
+  POST http://localhost:8080/api/v1/auth/dang-nhap [200 OK, 1.15kB, 72ms]
+  ✓  HTTP 200
+
+→ S5-0 Đăng nhập xem01
+  POST http://localhost:8080/api/v1/auth/dang-nhap [200 OK, 1.15kB, 71ms]
+  ✓  HTTP 200
+
+→ S5-0 Đăng nhập phi01
+  POST http://localhost:8080/api/v1/auth/dang-nhap [200 OK, 1.16kB, 71ms]
+  ✓  HTTP 200
+
+→ S5-0 Đăng nhập thu01
+  POST http://localhost:8080/api/v1/auth/dang-nhap [200 OK, 1.13kB, 70ms]
+  ✓  HTTP 200
+
+→ Điểm sức khỏe: phiên bản Sprint 5
+  GET http://localhost:8080/api/v1/he-thong/suc-khoe [200 OK, 513B, 4ms]
+  ✓  HTTP 200
+  ✓  UP, CSDL OK, 0.5.0
+
+→ LG-01 Token tự ký bằng khóa mặc định cũ (công khai trong repo) bị từ chối 401
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  GET http://localhost:8080/api/v1/tai-khoan [401 Unauthorized, 591B, 9ms]
+  ✓  HTTP 401
+
+→ LG-01 Token thật của admin vẫn dùng được
+  GET http://localhost:8080/api/v1/tai-khoan [200 OK, 4.14kB, 11ms]
+  ✓  HTTP 200
+
+→ Chuẩn bị: tạo căn S5A (tòa S5, tầng 99)
+  POST http://localhost:8080/api/v1/can-ho [201 Created, 693B, 18ms]
+  ✓  HTTP 201
+
+→ Chuẩn bị: tạo hộ HA ở căn S5A từ 01/01/2026
+  POST http://localhost:8080/api/v1/ho-dan [201 Created, 951B, 21ms]
+  ✓  HTTP 201
+
+→ LG-10 Căn đang có hộ chưa ngừng: tạo hộ thứ hai -> 409 CAN_HO_DA_CO_HO
+  POST http://localhost:8080/api/v1/ho-dan [409 Conflict, 672B, 14ms]
+  ✓  HTTP 409
+  ✓  ma_loi CAN_HO_DA_CO_HO
+
+→ LG-10 Ngừng hộ HA từ ngày 1 của 6 tháng sau (ngày tương lai)
+  PUT http://localhost:8080/api/v1/ho-dan/24/ngung-hieu-luc [200 OK, 1.13kB, 17ms]
+  ✓  HTTP 200
+
+→ LG-10 Căn chưa trống trước ngày ngừng: vẫn hiện hộ HA, không nằm trong danh sách căn trống
+  GET http://localhost:8080/api/v1/can-ho?conTrong=true&tuKhoa=S5A-4687306 [200 OK, 479B, 7ms]
+  ✓  HTTP 200
+  ✓  Không có trong danh sách căn trống
+
+→ LG-10 Tạo hộ HB bắt đầu trước ngày HA ngừng -> 409 HO_CHONG_LAN_THOI_GIAN
+  POST http://localhost:8080/api/v1/ho-dan [409 Conflict, 884B, 20ms]
+  ✓  HTTP 409
+  ✓  ma_loi HO_CHONG_LAN_THOI_GIAN
+  ✓  LG-12 Thông báo nêu ngày ngừng dạng dd/MM/yyyy
+  ✓  LG-12 Không in ngày ISO
+
+→ LG-10 Ngày liền trước ngày ngừng vẫn chồng lấn -> 409
+  POST http://localhost:8080/api/v1/ho-dan [409 Conflict, 884B, 15ms]
+  ✓  HTTP 409
+
+→ LG-10 Bắt đầu đúng ngày ngừng của HA -> 201
+  POST http://localhost:8080/api/v1/ho-dan [201 Created, 935B, 18ms]
+  ✓  HTTP 201
+
+→ Chuẩn bị: tạo căn S5C + hộ HC (dùng cho LG-12, LG-21, MH-10)
+  POST http://localhost:8080/api/v1/can-ho [201 Created, 693B, 14ms]
+  ✓  HTTP 201
+
+→ Chuẩn bị: hộ HC từ 01/01/2026
+  POST http://localhost:8080/api/v1/ho-dan [201 Created, 951B, 19ms]
+  ✓  HTTP 201
+
+→ LG-12 Ngừng hộ trước ngày bắt đầu -> 400, ngày ghi 01/01/2026
+  PUT http://localhost:8080/api/v1/ho-dan/26/ngung-hieu-luc [400 Bad Request, 669B, 11ms]
+  ✓  HTTP 400
+  ✓  Có 01/01/2026, không có 2026-01-01
+
+→ LG-12 Đổi diện tích trước ngày hiệu lực -> 409, ngày dd/MM/yyyy
+  POST http://localhost:8080/api/v1/can-ho/28/dien-tich [409 Conflict, 753B, 11ms]
+  ✓  HTTP 409
+  ✓  Ngày dd/MM/yyyy
+
+→ LG-18 Xem trước biểu phí thiếu loaiPhiId -> 400 THIEU_THAM_SO (không phải 500)
+  GET http://localhost:8080/api/v1/bieu-phi/xem-truoc [400 Bad Request, 598B, 12ms]
+  ✓  HTTP 400
+  ✓  ma_loi THIEU_THAM_SO
+  ✓  Nêu tên tham số thiếu
+
+→ LG-18 Thiếu tham số bắt buộc khác cũng 400 (xem trước biểu phí thiếu diện tích/tháng)
+  GET http://localhost:8080/api/v1/bieu-phi/xem-truoc?loaiPhiId=1 [400 Bad Request, 593B, 10ms]
+  ✓  4xx, không phải 500
+
+→ LG-19 Đợt kết thúc trong quá khứ (năm 2000) -> 400 ở denNgay
+  POST http://localhost:8080/api/v1/dot-dong-gop [400 Bad Request, 745B, 9ms]
+  ✓  HTTP 400
+  ✓  loi_truong.denNgay
+
+→ LG-19 Bắt đầu lùi 31 ngày -> 400 ở tuNgay
+  POST http://localhost:8080/api/v1/dot-dong-gop [400 Bad Request, 716B, 9ms]
+  ✓  HTTP 400
+  ✓  loi_truong.tuNgay
+
+→ LG-20 Tạo đợt Quỹ S5 mục tiêu 1.000.000 (hôm nay → +30) -> 201 Đang mở
+  POST http://localhost:8080/api/v1/dot-dong-gop [201 Created, 749B, 22ms]
+  ✓  HTTP 201
+  ✓  Đang mở, mục tiêu 1.000.000
+
+→ LG-20 Tạo lại đúng tên, cùng khoảng -> 409 DOT_DONG_GOP_TRUNG
+  POST http://localhost:8080/api/v1/dot-dong-gop [409 Conflict, 885B, 11ms]
+  ✓  HTTP 409
+  ✓  ma_loi DOT_DONG_GOP_TRUNG
+
+→ LG-20 Khác hoa thường/khoảng trắng, khoảng ngày giao -> 409
+  POST http://localhost:8080/api/v1/dot-dong-gop [409 Conflict, 885B, 10ms]
+  ✓  HTTP 409
+  ✓  ma_loi DOT_DONG_GOP_TRUNG
+
+→ LG-20 Cùng tên nhưng khoảng ngày KHÔNG giao (+31 → +60) -> 201
+  POST http://localhost:8080/api/v1/dot-dong-gop [201 Created, 752B, 17ms]
+  ✓  HTTP 201
+
+→ Thông báo mở đợt: thu01 có đúng 1 thông báo cho đợt vừa mở
+  GET http://localhost:8080/api/v1/thong-bao-ung-dung?loai=DOT_DONG_GOP_MOI&size=100 [200 OK, 2.75kB, 12ms]
+  ✓  HTTP 200
+  ✓  Đúng 1 thông báo, chưa đọc, liên kết MH-10
+
+→ Thông báo: đánh dấu đã đọc
+  POST http://localhost:8080/api/v1/thong-bao-ung-dung/23/da-doc [200 OK, 469B, 12ms]
+  ✓  HTTP 200
+
+→ Thông báo: số chưa đọc giảm 1, đánh dấu riêng từng người
+  GET http://localhost:8080/api/v1/thong-bao-ung-dung?size=1 [200 OK, 933B, 15ms]
+  ✓  HTTP 200
+  ✓  Giảm đúng 1
+
+→ Thông báo: phi01 vẫn thấy thông báo đợt mới là chưa đọc
+  GET http://localhost:8080/api/v1/thong-bao-ung-dung?loai=DOT_DONG_GOP_MOI&chiChuaDoc=true&size=100 [200 OK, 2.75kB, 13ms]
+  ✓  HTTP 200
+  ✓  Còn chưa đọc
+
+→ Thông báo quá hạn phí (kỳ 11/2026 hạn 30/11): có thông báo
+  GET http://localhost:8080/api/v1/thong-bao-ung-dung?loai=QUA_HAN_PHI&size=100 [200 OK, 7.54kB, 24ms]
+  ✓  HTTP 200
+  ✓  Có ít nhất 1
+  ✓  Không trùng: mỗi bảng kê 1 thông báo
+  ✓  Liên kết tới thống kê phí kỳ
+
+→ Thông báo quá hạn: xem lại lần 2 không sinh thêm (không trùng)
+  GET http://localhost:8080/api/v1/thong-bao-ung-dung?loai=QUA_HAN_PHI&size=100 [200 OK, 7.54kB, 23ms]
+  ✓  HTTP 200
+  ✓  Tổng số không đổi
+
+→ Thông báo: bqt01 (không có KHOAN_THU_XEM) không nhận thông báo tài chính
+  GET http://localhost:8080/api/v1/thong-bao-ung-dung [200 OK, 493B, 10ms]
+  ✓  HTTP 200
+  ✓  Rỗng
+
+→ Chuẩn bị: nhân khẩu trong hộ HC
+  POST http://localhost:8080/api/v1/nhan-khau [201 Created, 1.44kB, 22ms]
+  ✓  HTTP 201
+
+→ LG-21 Tạm vắng đúng 1 ngày (từ = đến = hôm nay+5) -> 201
+  POST http://localhost:8080/api/v1/tam-tru-tam-vang [201 Created, 695B, 17ms]
+  ✓  HTTP 201
+
+→ LG-21 Hiệu lực tại cong5: 1 bản ghi
+  GET http://localhost:8080/api/v1/tam-tru-tam-vang?nhanKhauId=42&hieuLucNgay=2026-12-28 [200 OK, 746B, 11ms]
+  ✓  HTTP 200
+  ✓  1 bản ghi
+
+→ LG-21 Hiệu lực tại cong4: 0 bản ghi
+  GET http://localhost:8080/api/v1/tam-tru-tam-vang?nhanKhauId=42&hieuLucNgay=2026-12-27 [200 OK, 479B, 10ms]
+  ✓  HTTP 200
+  ✓  0 bản ghi
+
+→ LG-21 Hiệu lực tại cong6: 0 bản ghi
+  GET http://localhost:8080/api/v1/tam-tru-tam-vang?nhanKhauId=42&hieuLucNgay=2026-12-29 [200 OK, 479B, 10ms]
+  ✓  HTTP 200
+  ✓  0 bản ghi
+
+→ LG-21 Ghi trùng đúng ngày đó -> 409
+  POST http://localhost:8080/api/v1/tam-tru-tam-vang [409 Conflict, 732B, 13ms]
+  ✓  HTTP 409
+
+→ LG-21 Ngày kết thúc trước ngày bắt đầu -> 400
+  POST http://localhost:8080/api/v1/tam-tru-tam-vang [400 Bad Request, 833B, 11ms]
+  ✓  HTTP 400
+
+→ LG-16 Tìm nhân khẩu với '%' không trả toàn bộ
+  GET http://localhost:8080/api/v1/nhan-khau?tuKhoa=%25 [200 OK, 479B, 10ms]
+  ✓  HTTP 200
+  ✓  Không có tên nào chứa ký tự này -> 0
+
+→ LG-25 Tra cứu khoản thu với '%' không trả toàn bộ
+  GET http://localhost:8080/api/v1/tra-cuu/khoan-thu?tuKhoa=%25 [200 OK, 785B, 10ms]
+  ✓  HTTP 200
+  ✓  0 kết quả
+
+→ LG-16 Tìm nhân khẩu với '_' không trả toàn bộ
+  GET http://localhost:8080/api/v1/nhan-khau?tuKhoa=_ [200 OK, 479B, 11ms]
+  ✓  HTTP 200
+  ✓  Không có tên nào chứa ký tự này -> 0
+
+→ LG-25 Tra cứu khoản thu với '_' không trả toàn bộ
+  GET http://localhost:8080/api/v1/tra-cuu/khoan-thu?tuKhoa=_ [200 OK, 785B, 9ms]
+  ✓  HTTP 200
+  ✓  0 kết quả
+
+→ LG-16 Tìm theo tên thật vẫn ra
+  GET http://localhost:8080/api/v1/nhan-khau?tuKhoa=Tạm Vắng S5 4687306 [200 OK, 900B, 13ms]
+  ✓  HTTP 200
+  ✓  1 kết quả
+
+→ LG-25 Tra cứu theo mã hộ seed vẫn ra (HD002)
+  GET http://localhost:8080/api/v1/tra-cuu/khoan-thu?tuKhoa=HD002&thang=2026-11 [200 OK, 1.12kB, 23ms]
+  ✓  HTTP 200
+  ✓  1 dòng
+
+→ LG-22 Kỳ 11/2026: không căn nào có 2 bảng kê
+  GET http://localhost:8080/api/v1/bang-ke?thang=2026-11&size=100 [200 OK, 7.63kB, 20ms]
+  ✓  HTTP 200
+  ✓  Mã căn không lặp
+
+→ Thu phí: chọn 1 bảng kê đã phát hành còn nợ
+  GET http://localhost:8080/api/v1/bang-ke?trangThai=DA_PHAT_HANH&size=1 [200 OK, 839B, 13ms]
+  ✓  HTTP 200
+
+→ Thu phí: thu01 thu đủ -> 201 có số phiếu (không phá luồng thu tiền)
+  POST http://localhost:8080/api/v1/thu-phi [201 Created, 1.16kB, 28ms]
+  ✓  HTTP 201
+  ✓  Số phiếu PT-
+
+→ Thu phí: gửi lặp cùng mã thao tác trả lại phiếu cũ
+  POST http://localhost:8080/api/v1/thu-phi [200 OK, 1.15kB, 18ms]
+  ✓  200/201
+  ✓  Cùng số phiếu
+
+→ Đóng góp: thu01 ghi 200.000 cho hộ HC vào Quỹ S5
+  POST http://localhost:8080/api/v1/dong-gop [201 Created, 1.08kB, 22ms]
+  ✓  HTTP 201
+
+→ MH-10 Phân quyền: bqt01 -> 403
+  GET http://localhost:8080/api/v1/thong-ke/dong-gop/mh10?dotId=6 [403 Forbidden, 576B, 6ms]
+  ✓  HTTP 403
+
+→ MH-10 Đợt Quỹ S5: mục tiêu, thực nhận, % hoàn thành
+  GET http://localhost:8080/api/v1/thong-ke/dong-gop/mh10?dotId=6 [200 OK, 5.45kB, 14ms]
+  ✓  HTTP 200
+  ✓  Mục tiêu 1.000.000, thực nhận 200.000, 20 %
+
+→ MH-10 Lọc tòa S5 tầng 99: hộ chưa đóng góp ghi 'Không phải nợ', biểu đồ theo ngày
+  GET http://localhost:8080/api/v1/thong-ke/dong-gop/mh10?dotId=6&toaNha=S5&tang=99 [200 OK, 1.72kB, 16ms]
+  ✓  HTTP 200
+  ✓  HC tham gia
+  ✓  Hộ chưa đóng góp ở tòa S5 có ghi chú Không phải nợ
+  ✓  Chỉ có hộ tòa S5 tầng 99
+  ✓  Biểu đồ theo ngày, có lũy kế
+
+→ MH-10 Lọc ngày trước khi đợt mở: trạng thái rỗng thân thiện
+  GET http://localhost:8080/api/v1/thong-ke/dong-gop/mh10?dotId=6&tuNgay=2026-01-01&denNgay=2026-01-31 [200 OK, 5.43kB, 15ms]
+  ✓  HTTP 200
+  ✓  rong = true + thông báo
+
+→ MH-10 Không chọn đợt: biểu đồ so sánh các đợt
+  GET http://localhost:8080/api/v1/thong-ke/dong-gop/mh10 [200 OK, 3.28kB, 10ms]
+  ✓  HTTP 200
+  ✓  SO_SANH_DOT, có đợt Quỹ S5
+
+→ MH-10 Bấm hộ HC: chi tiết giao dịch có số phiếu để in biên nhận
+  GET http://localhost:8080/api/v1/thong-ke/dong-gop/ho/26?dotId=6 [200 OK, 817B, 15ms]
+  ✓  HTTP 200
+  ✓  1 giao dịch đúng phiếu
+
+→ MH-10 Ngày lọc sai định dạng -> 400
+  GET http://localhost:8080/api/v1/thong-ke/dong-gop/mh10?tuNgay=18/12/2026 [400 Bad Request, 535B, 8ms]
+  ✓  HTTP 400
+
+→ Trang chủ admin: số liệu tài chính kỳ hiện tại khớp MH-09
+  GET http://localhost:8080/api/v1/trang-chu/tong-quan [200 OK, 1.22kB, 34ms]
+  ✓  HTTP 200
+  ✓  Có taiChinh
+  ✓  Còn thiếu = phải thu − đã thu
+  ✓  Đợt Quỹ S5 đang mở, đã nhận 200.000 (20 %)
+
+→ Trang chủ: đã thu / còn thiếu khớp thống kê phí bắt buộc (MH-09) cùng kỳ
+  GET http://localhost:8080/api/v1/thong-ke/phi-bat-buoc?thang=2026-12 [200 OK, 5.96kB, 24ms]
+  ✓  HTTP 200
+  ✓  Đã thu khớp
+
+→ Trang chủ: số hộ quá hạn (mọi kỳ) = hợp các hộ quá hạn của kỳ 11/2026 và kỳ hiện tại
+  GET http://localhost:8080/api/v1/thong-ke/phi-bat-buoc?thang=2026-11 [200 OK, 10.63kB, 22ms]
+  ✓  HTTP 200
+  ✓  Khớp số hộ quá hạn
+
+→ Trang chủ bqt01: không thấy số liệu tài chính
+  GET http://localhost:8080/api/v1/trang-chu/tong-quan [200 OK, 520B, 9ms]
+  ✓  HTTP 200
+  ✓  Không có taiChinh
+
+→ Quyền: xem01 tạo đợt -> 403
+  POST http://localhost:8080/api/v1/dot-dong-gop [403 Forbidden, 576B, 13ms]
+  ✓  HTTP 403
+
+→ Quyền: thu01 tạo hộ -> 403
+  POST http://localhost:8080/api/v1/ho-dan [403 Forbidden, 576B, 13ms]
+  ✓  HTTP 403
+
+→ Quyền: phi01 thu phí -> 403
+  POST http://localhost:8080/api/v1/thu-phi [403 Forbidden, 576B, 11ms]
+  ✓  HTTP 403
+
+→ Quyền: xem01 sửa hộ -> 403 (ghi TU_CHOI vào nhật ký)
+  PUT http://localhost:8080/api/v1/ho-dan/26 [403 Forbidden, 576B, 11ms]
+  ✓  HTTP 403
+  ✓  ma_loi KHONG_CO_QUYEN
+
+→ Quyền: chưa đăng nhập -> 401
+  GET http://localhost:8080/api/v1/thong-bao-ung-dung [401 Unauthorized, 575B, 3ms]
+  ✓  HTTP 401
+
+→ Kiểm toán: bqt01 sửa SĐT hộ HC
+  PUT http://localhost:8080/api/v1/ho-dan/26 [200 OK, 1.12kB, 28ms]
+  ✓  HTTP 200
+
+→ Kiểm toán: chỉ Quản trị xem (bqt01 -> 403)
+  GET http://localhost:8080/api/v1/nhat-ky-kiem-toan [403 Forbidden, 576B, 8ms]
+  ✓  HTTP 403
+
+→ Kiểm toán: SUA_HO_DAN ghi bqt01, mã hộ, thời điểm; không ghi số điện thoại
+  GET http://localhost:8080/api/v1/nhat-ky-kiem-toan?loai=SUA_HO_DAN&tenDangNhap=bqt01&size=5 [200 OK, 1.18kB, 11ms]
+  ✓  HTTP 200
+  ✓  Có bản ghi THANH_CONG của bqt01
+  ✓  Không lộ SĐT
+  ✓  Phản hồi không chứa JWT hoặc mật khẩu demo
+
+→ Kiểm toán: TAO_HO_DAN và NGUNG_HO_DAN được ghi
+  GET http://localhost:8080/api/v1/nhat-ky-kiem-toan?doiTuong=HO_DAN&size=100 [200 OK, 6.76kB, 8ms]
+  ✓  HTTP 200
+  ✓  Tạo HA
+  ✓  Ngừng HA
+  ✓  Lần tạo HB bị chặn ghi THAT_BAI kèm mã lỗi
+
+→ Kiểm toán: xem01 bị từ chối được ghi TU_CHOI
+  GET http://localhost:8080/api/v1/nhat-ky-kiem-toan?ketQua=TU_CHOI&tenDangNhap=xem01&size=5 [200 OK, 2.56kB, 8ms]
+  ✓  HTTP 200
+  ✓  Có bản ghi
+
+→ Kiểm toán: thu phí ghi thu01 + số phiếu
+  GET http://localhost:8080/api/v1/nhat-ky-kiem-toan?loai=GHI_NHAN_THU_PHI&size=20 [200 OK, 4.93kB, 8ms]
+  ✓  HTTP 200
+  ✓  Có phiếu vừa thu, người thu thu01
+  ✓  Phản hồi không chứa JWT hoặc mật khẩu demo
+
+→ Kiểm toán: đóng góp ghi thu01 + số phiếu
+  GET http://localhost:8080/api/v1/nhat-ky-kiem-toan?loai=GHI_NHAN_DONG_GOP&size=20 [200 OK, 3.78kB, 7ms]
+  ✓  HTTP 200
+  ✓  Có phiếu đóng góp
+
+→ Kiểm toán: không có API xóa (DELETE -> 4xx)
+  DELETE http://localhost:8080/api/v1/nhat-ky-kiem-toan/1 [404 Not Found, 566B, 7ms]
+  ✓  4xx
+
+→ Kiểm toán: không có API sửa (PUT -> 405)
+  PUT http://localhost:8080/api/v1/nhat-ky-kiem-toan [405 Method Not Allowed, 583B, 6ms]
+  ✓  HTTP 405
+
+┌─────────────────────────┬──────────────────┬──────────────────┐
+│                         │         executed │           failed │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              iterations │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│                requests │               78 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│            test-scripts │               78 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│      prerequest-scripts │                2 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              assertions │              138 │                0 │
+├─────────────────────────┴──────────────────┴──────────────────┤
+│ total run duration: 2.4s                                      │
+├───────────────────────────────────────────────────────────────┤
+│ total data received: 98.98kB (approx)                         │
+├───────────────────────────────────────────────────────────────┤
+│ average response time: 17ms [min: 3ms, max: 88ms, s.d.: 16ms] │
+└───────────────────────────────────────────────────────────────┘

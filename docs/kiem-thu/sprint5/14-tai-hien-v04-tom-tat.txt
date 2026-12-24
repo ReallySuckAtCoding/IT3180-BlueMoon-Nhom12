@@ -1,0 +1,31 @@
+KHÔNG ĐẠT 200 LG-01 Token tự ký bằng khóa mặc định cũ (công khai trong repo) bị từ chối 401
+đạt       200 LG-01 Token thật của admin vẫn dùng được
+đạt       409 LG-10 Căn đang có hộ chưa ngừng: tạo hộ thứ hai -> 409 CAN_HO_DA_CO_HO
+đạt       200 LG-10 Ngừng hộ HA từ ngày 1 của 6 tháng sau (ngày tương lai)
+KHÔNG ĐẠT 200 LG-10 Căn chưa trống trước ngày ngừng: vẫn hiện hộ HA, không nằm trong danh sách căn trống
+KHÔNG ĐẠT 201 LG-10 Tạo hộ HB bắt đầu trước ngày HA ngừng -> 409 HO_CHONG_LAN_THOI_GIAN
+đạt       409 LG-10 Ngày liền trước ngày ngừng vẫn chồng lấn -> 409
+KHÔNG ĐẠT 409 LG-10 Bắt đầu đúng ngày ngừng của HA -> 201
+KHÔNG ĐẠT 400 LG-12 Ngừng hộ trước ngày bắt đầu -> 400, ngày ghi 01/01/2026
+KHÔNG ĐẠT 409 LG-12 Đổi diện tích trước ngày hiệu lực -> 409, ngày dd/MM/yyyy
+KHÔNG ĐẠT 500 LG-18 Xem trước biểu phí thiếu loaiPhiId -> 400 THIEU_THAM_SO (không phải 500)
+đạt       400 LG-18 Thiếu tham số bắt buộc khác cũng 400 (xem trước biểu phí thiếu diện tích/tháng)
+KHÔNG ĐẠT 201 LG-19 Đợt kết thúc trong quá khứ (năm 2000) -> 400 ở denNgay
+KHÔNG ĐẠT 201 LG-19 Bắt đầu lùi 31 ngày -> 400 ở tuNgay
+KHÔNG ĐẠT 400 LG-20 Tạo đợt Quỹ S5 mục tiêu 1.000.000 (hôm nay → +30) -> 201 Đang mở
+KHÔNG ĐẠT 201 LG-20 Tạo lại đúng tên, cùng khoảng -> 409 DOT_DONG_GOP_TRUNG
+KHÔNG ĐẠT 201 LG-20 Khác hoa thường/khoảng trắng, khoảng ngày giao -> 409
+đạt       201 LG-20 Cùng tên nhưng khoảng ngày KHÔNG giao (+31 → +60) -> 201
+KHÔNG ĐẠT 400 LG-21 Tạm vắng đúng 1 ngày (từ = đến = hôm nay+5) -> 201
+KHÔNG ĐẠT 200 LG-21 Hiệu lực tại cong5: 1 bản ghi
+đạt       200 LG-21 Hiệu lực tại cong4: 0 bản ghi
+đạt       200 LG-21 Hiệu lực tại cong6: 0 bản ghi
+KHÔNG ĐẠT 400 LG-21 Ghi trùng đúng ngày đó -> 409
+đạt       400 LG-21 Ngày kết thúc trước ngày bắt đầu -> 400
+KHÔNG ĐẠT 200 LG-16 Tìm nhân khẩu với '%' không trả toàn bộ
+KHÔNG ĐẠT 200 LG-25 Tra cứu khoản thu với '%' không trả toàn bộ
+KHÔNG ĐẠT 200 LG-16 Tìm nhân khẩu với '_' không trả toàn bộ
+KHÔNG ĐẠT 200 LG-25 Tra cứu khoản thu với '_' không trả toàn bộ
+đạt       200 LG-16 Tìm theo tên thật vẫn ra
+đạt       200 LG-25 Tra cứu theo mã hộ seed vẫn ra (HD002)
+đạt       200 LG-22 Kỳ 11/2026: không căn nào có 2 bảng kê

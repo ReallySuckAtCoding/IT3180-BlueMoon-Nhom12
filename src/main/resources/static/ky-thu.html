@@ -5,12 +5,12 @@
 <title>Kỳ thu &amp; phát hành – BlueMoon</title><link rel="stylesheet" href="css/layout.css"></head>
 <body>
 <main class="noi-dung">
-  <div class="tieu-de-trang"><div><h1>Kỳ thu phí bắt buộc</h1><p>MH-03 Lập khoản phải thu · MH-04 Phát hành thông báo · BM-US-013, BM-US-014</p></div>
+  <div class="tieu-de-trang"><div><h1>Kỳ thu phí bắt buộc</h1><p>Lập khoản phải thu hằng tháng cho các hộ và phát hành thông báo phí.</p></div>
     <div class="nhom-nut">
       <button class="nut nut-phu an" type="button" id="nut-du-thao">Lập / cập nhật bảng kê dự thảo</button>
       <button class="nut nut-chinh an" type="button" id="nut-phat-hanh">Phát hành thông báo</button></div></div>
-  <div class="thong-bao thong-tin">Số tiền tính theo diện tích tính phí và đơn giá có hiệu lực tại <b>ngày đầu kỳ</b> (QD-08), làm tròn từng dòng về đồng (QD-09).
-    Bảng kê đã phát hành bị khóa số liệu; lập lại chỉ tính lại các hộ còn ở dự thảo (AC-013C).</div>
+  <div class="thong-bao thong-tin">Số tiền tính theo diện tích tính phí và đơn giá có hiệu lực tại <b>ngày đầu kỳ</b>, làm tròn từng dòng về đồng.
+    Bảng kê đã phát hành bị khóa số liệu; lập lại chỉ tính lại các hộ còn ở dự thảo.</div>
   <form class="thanh-loc" id="form-ky">
     <div><label class="nhan-truong" for="thang">Kỳ thu (tháng)</label><input class="o-nhap" type="month" id="thang" name="thang"></div>
     <button class="nut nut-chinh" type="submit">Xem kỳ</button>
@@ -109,13 +109,13 @@ if (AUTH.batDauTrang('ky-thu', 'KHOAN_THU_XEM', 'Thu phí / <b>Kỳ thu &amp; ph
 
   document.getElementById('nut-phat-hanh').addEventListener('click', () => {
     if (!ky) return;
-    const hop = moHopThoai('Phát hành thông báo kỳ ' + thangVN(ky.thang) + ' (MH-04)', `
+    const hop = moHopThoai('Phát hành thông báo kỳ ' + thangVN(ky.thang) + '', `
       <form id="form-ph" novalidate><div class="loi-chung thong-bao loi an" role="alert"></div>
       <p class="chu-thich">Phát hành <b>${ky.soDuThao}</b> bảng kê dự thảo hợp lệ, tổng <b>${tien(ky.tongDuThao)}</b>.
         ${ky.hoLoi.length ? `<br><b>${ky.hoLoi.length}</b> hộ lỗi dữ liệu không được phát hành.` : ''} Sau khi phát hành, số liệu bị khóa.</p>
       <div class="truong"><label for="hanNop">Hạn nộp tiền <span class="bat-buoc">*</span></label>
         <input class="o-nhap" type="date" id="hanNop" name="hanNop" min="${homNay()}"><div class="loi-truong" data-cho="hanNop"></div>
-        <div class="goi-y">Quá hạn được tính từ ngày sau hạn nộp (QD-14).</div></div>
+        <div class="goi-y">Quá hạn được tính từ ngày sau hạn nộp.</div></div>
       <div class="nhom-nut"><button type="button" class="nut nut-phu" data-dong>Hủy</button>
         <button type="submit" class="nut nut-chinh" id="nut-xn">Phát hành</button></div></form>`);
     const fp = hop.querySelector('#form-ph');

@@ -32,9 +32,13 @@ const AUTH = (() => {
       { khoa: 'thong-ke-thu-phi', href: 'thong-ke-thu-phi.html', ten: 'Thống kê phí bắt buộc', gui: 'MH-09', can: 'KHOAN_THU_XEM' },
       { khoa: 'thong-ke-dong-gop', href: 'thong-ke-dong-gop.html', ten: 'Thống kê đóng góp', gui: 'MH-10', can: 'KHOAN_THU_XEM' },
       { khoa: 'bao-cao-dan-cu', href: 'bao-cao-dan-cu.html', ten: 'Báo cáo dân cư', gui: 'GUI-14', can: 'HO_DAN_XEM' },
+      // Sprint 5: thông báo trong ứng dụng (quá hạn phí, đợt mới) – Phần 04
+      { khoa: 'thong-bao-ung-dung', href: 'thong-bao-ung-dung.html', ten: 'Thông báo', gui: 'S5-TB', can: 'KHOAN_THU_XEM' },
     ]},
     { nhom: 'Hệ thống', muc: [
       { khoa: 'phan-quyen', href: 'phan-quyen.html', ten: 'Tài khoản & phân quyền', gui: 'GUI-03/06', can: 'QUAN_TRI' },
+      // Sprint 5: nhật ký kiểm toán (audit log), chỉ đọc – Phần 01
+      { khoa: 'nhat-ky-kiem-toan', href: 'nhat-ky-kiem-toan.html', ten: 'Nhật ký kiểm toán', gui: 'S5-AL', can: 'QUAN_TRI' },
     ]},
     { nhom: 'Cá nhân', muc: [
       { khoa: 'ho-so', href: 'ho-so.html', ten: 'Thông tin cá nhân', gui: 'GUI-04', can: null },
@@ -74,8 +78,8 @@ const AUTH = (() => {
     const tren = document.createElement('header');
     tren.className = 'thanh-tren';
     tren.innerHTML = `
-      <div class="logo"><span class="bieu-tuong">🌙</span><span>BlueMoon<small>Quản lý chung cư</small></span>
-        <button class="nut-mo-menu" type="button" aria-label="Mở menu" onclick="document.querySelector('.menu-trai').classList.toggle('mo')">☰</button></div>
+      <div class="logo"><span class="bieu-tuong" aria-hidden="true">BM</span><span>BlueMoon<small>Quản lý chung cư</small></span>
+        <button class="nut-mo-menu" type="button" aria-label="Mở menu" onclick="document.querySelector('.menu-trai').classList.toggle('mo')"><svg class="bieu-tuong-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
       <div class="duong-dan">${duongDan}</div>
       <div class="tai-khoan">
         <div><div class="ten">${e(n.hoTen)}</div><div class="vai-tro">${e(tenVaiTro)} · ${e(n.tenDangNhap)}</div></div>
@@ -91,15 +95,20 @@ const AUTH = (() => {
       html += `<div class="nhom-menu"><div class="nhan">${e(nhom.nhom)}</div>` +
         muc.map(m => `<a class="muc-menu${m.khoa === khoaTrang ? ' dang-mo' : ''}" href="${m.href}"${m.khoa === khoaTrang ? ' aria-current="page"' : ''}>${e(m.ten)}</a>`).join('') + '</div>';
     });
-    html += `<div class="chan-menu"><button type="button" class="nut-dang-xuat" id="nut-dang-xuat">⎋ Đăng xuất</button></div>`;
+    html += `<div class="chan-menu"><button type="button" class="nut-dang-xuat" id="nut-dang-xuat"><svg class="bieu-tuong-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>Đăng xuất</button></div>`;
     menu.innerHTML = html;
     const chan = document.createElement('footer');
     chan.className = 'chan-trang';
-    chan.innerHTML = `<span>BlueMoon · Nhóm 12 · IT3180</span><span>v0.4-sprint4${window.bluemoonDesktop ? ' · desktop' : ''}</span>`;
+    chan.innerHTML = `<span>BlueMoon · Nhóm 12 · IT3180</span><span>Phiên bản 0.5</span>`;
     document.body.prepend(menu);
     document.body.prepend(tren);
     document.body.appendChild(chan);
     document.getElementById('nut-dang-xuat').addEventListener('click', dangXuat);
+    // Sprint 5: chuông thông báo (js/thong-bao.js, Phần 04) – trang nào nạp file đó mới có chuông
+    if (typeof THONG_BAO !== 'undefined') THONG_BAO.ganChuong();
+    else if (!/login|dang-ky|403/.test(location.pathname)) {
+      const sc = document.createElement('script'); sc.src = 'js/thong-bao.js'; sc.onload = () => THONG_BAO.ganChuong(); document.body.appendChild(sc);
+    }
   }
 
   /**

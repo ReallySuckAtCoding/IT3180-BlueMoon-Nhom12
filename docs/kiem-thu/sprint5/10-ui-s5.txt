@@ -1,0 +1,35 @@
+Đạt Trang chủ admin hiện "Đã thu kỳ hiện tại": 794.400 đ
+Đạt Trang chủ admin hiện "Còn thiếu kỳ hiện tại": 16.170.000 đ
+Đạt Trang chủ admin hiện "Số hộ quá hạn": 19 hộ
+Đạt Trang chủ admin hiện "Đợt đóng góp đang mở": 3
+Đạt Trang chủ khớp MH-09 kỳ 2026-12: đã thu 794400 = 794400, còn thiếu 16170000 = 16170000
+Đạt Trang chủ: số hộ quá hạn mọi kỳ 19 = hợp hộ quá hạn kỳ 11/2026 và 2026-12 (19)
+Đạt Thẻ "Đã thu" hiển thị đúng số tiền
+Đạt Chuông thông báo có số chưa đọc
+Đạt Menu admin có "Thông báo" và "Nhật ký kiểm toán"
+Đạt Tạo đợt có mục tiêu 500.000 đ: hiện trong danh sách kèm mục tiêu
+Đạt LG-20 Tạo lại cùng tên (khác hoa thường), ngày giao → báo trùng, không lưu
+Đạt LG-19 Ngày kết thúc trong quá khứ bị báo lỗi ngay trên form
+Đạt Ghi đóng góp 125.000 đ cho HD003 vào DOT-2026-06: PT-202612-00010
+Đạt Chuông của thu01 có thông báo đợt mới
+Đạt Trang Thông báo liệt kê "DOT-2026-06" và có thông báo quá hạn phí
+Đạt MH-10 Thẻ mục tiêu 500.000 đ, thực nhận 125.000 đ, hoàn thành 25 %
+Đạt MH-10 Biểu đồ theo ngày có cột và vạch mục tiêu
+Đạt MH-10 Hộ chưa đóng góp ghi "Không phải nợ"
+Đạt MH-10 Bấm hộ HD003 mở chi tiết giao dịch có số phiếu và nút in biên nhận
+Đạt MH-10 Lọc khoảng ngày không có giao dịch → trạng thái rỗng thân thiện
+Đạt MH-10 Không chọn đợt → biểu đồ so sánh các đợt
+Đạt MH-10 Bộ lọc tòa nhà có danh sách tòa: C, S5, Tòa A, Tòa B, Tòa C
+Đạt MH-10 Lọc tòa C: danh sách tầng chỉ gồm tầng của tòa đó (1)
+Đạt MH-10 Có nút In trang
+Đạt Nhật ký kiểm toán: thu01 mở bằng URL → trang 403
+Đạt LG-21 Ghi tạm vắng đúng 1 ngày (từ = đến) thành công, hộp thoại đóng
+Đạt LG-21 Lọc hiệu lực đúng ngày đó thấy bản ghi
+Đạt Trang chủ bqt01 không có thẻ tài chính
+Đạt bqt01 không có chuông thông báo tài chính
+Đạt Nhật ký: ghi nhận đóng góp của thu01 có số phiếu PT-202612-00010
+Đạt Nhật ký không hiển thị JWT/mật khẩu
+Đạt 20 trang không hiện emoji và mã yêu cầu nội bộ
+Đạt 20 trang không tràn ngang ở màn hình 390 px
+Đạt Không có lỗi console/JS mới trong toàn bộ luồng
+exit=0

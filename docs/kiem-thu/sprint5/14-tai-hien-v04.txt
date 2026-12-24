@@ -1,0 +1,357 @@
+newman
+
+BlueMoon – tái hiện 10 lỗi Sprint 5 trên bản v0.4 (kỳ vọng KHÔNG ĐẠT)
+
+→ S5-0 Đăng nhập admin
+  POST http://localhost:8081/api/v1/auth/dang-nhap [200 OK, 1.21kB, 95ms]
+  ✓  HTTP 200
+
+→ S5-0 Đăng nhập bqt01
+  POST http://localhost:8081/api/v1/auth/dang-nhap [200 OK, 1.13kB, 78ms]
+  ✓  HTTP 200
+
+→ S5-0 Đăng nhập xem01
+  POST http://localhost:8081/api/v1/auth/dang-nhap [200 OK, 1.13kB, 79ms]
+  ✓  HTTP 200
+
+→ S5-0 Đăng nhập phi01
+  POST http://localhost:8081/api/v1/auth/dang-nhap [200 OK, 1.14kB, 73ms]
+  ✓  HTTP 200
+
+→ S5-0 Đăng nhập thu01
+  POST http://localhost:8081/api/v1/auth/dang-nhap [200 OK, 1.11kB, 75ms]
+  ✓  HTTP 200
+
+→ LG-01 Token tự ký bằng khóa mặc định cũ (công khai trong repo) bị từ chối 401
+  ┌
+  │ `Using "CryptoJS" is deprecated. Use "require('crypto-
+  │ js')" instead.`
+  └
+  GET http://localhost:8081/api/v1/tai-khoan [200 OK, 3.37kB, 21ms]
+  1. HTTP 401
+
+→ LG-01 Token thật của admin vẫn dùng được
+  GET http://localhost:8081/api/v1/tai-khoan [200 OK, 3.37kB, 20ms]
+  ✓  HTTP 200
+
+→ Chuẩn bị: tạo căn S5A (tòa S5, tầng 99)
+  POST http://localhost:8081/api/v1/can-ho [201 Created, 693B, 36ms]
+  ✓  HTTP 201
+
+→ Chuẩn bị: tạo hộ HA ở căn S5A từ 01/01/2026
+  POST http://localhost:8081/api/v1/ho-dan [201 Created, 951B, 35ms]
+  ✓  HTTP 201
+
+→ LG-10 Căn đang có hộ chưa ngừng: tạo hộ thứ hai -> 409 CAN_HO_DA_CO_HO
+  POST http://localhost:8081/api/v1/ho-dan [409 Conflict, 688B, 18ms]
+  ✓  HTTP 409
+  ✓  ma_loi CAN_HO_DA_CO_HO
+
+→ LG-10 Ngừng hộ HA từ ngày 1 của 6 tháng sau (ngày tương lai)
+  PUT http://localhost:8081/api/v1/ho-dan/28/ngung-hieu-luc [200 OK, 1.13kB, 25ms]
+  ✓  HTTP 200
+
+→ LG-10 Căn chưa trống trước ngày ngừng: vẫn hiện hộ HA, không nằm trong danh sách căn trống
+  GET http://localhost:8081/api/v1/can-ho?conTrong=true&tuKhoa=S5A-4405139 [200 OK, 689B, 19ms]
+  ✓  HTTP 200
+  2. Không có trong danh sách căn trống
+
+→ LG-10 Tạo hộ HB bắt đầu trước ngày HA ngừng -> 409 HO_CHONG_LAN_THOI_GIAN
+  POST http://localhost:8081/api/v1/ho-dan [201 Created, 935B, 30ms]
+  3. HTTP 409
+  4. ma_loi HO_CHONG_LAN_THOI_GIAN
+  5. LG-12 Thông báo nêu ngày ngừng dạng dd/MM/yyyy
+  ✓  LG-12 Không in ngày ISO
+
+→ LG-10 Ngày liền trước ngày ngừng vẫn chồng lấn -> 409
+  POST http://localhost:8081/api/v1/ho-dan [409 Conflict, 622B, 13ms]
+  ✓  HTTP 409
+
+→ LG-10 Bắt đầu đúng ngày ngừng của HA -> 201
+  POST http://localhost:8081/api/v1/ho-dan [409 Conflict, 622B, 19ms]
+  6. HTTP 201
+
+→ Chuẩn bị: tạo căn S5C + hộ HC (dùng cho LG-12, LG-21, MH-10)
+  POST http://localhost:8081/api/v1/can-ho [201 Created, 693B, 22ms]
+  ✓  HTTP 201
+
+→ Chuẩn bị: hộ HC từ 01/01/2026
+  POST http://localhost:8081/api/v1/ho-dan [201 Created, 951B, 25ms]
+  ✓  HTTP 201
+
+→ LG-12 Ngừng hộ trước ngày bắt đầu -> 400, ngày ghi 01/01/2026
+  PUT http://localhost:8081/api/v1/ho-dan/30/ngung-hieu-luc [400 Bad Request, 669B, 15ms]
+  ✓  HTTP 400
+  7. Có 01/01/2026, không có 2026-01-01
+
+→ LG-12 Đổi diện tích trước ngày hiệu lực -> 409, ngày dd/MM/yyyy
+  POST http://localhost:8081/api/v1/can-ho/31/dien-tich [409 Conflict, 753B, 17ms]
+  ✓  HTTP 409
+  8. Ngày dd/MM/yyyy
+
+→ LG-18 Xem trước biểu phí thiếu loaiPhiId -> 400 THIEU_THAM_SO (không phải 500)
+  GET http://localhost:8081/api/v1/bieu-phi/xem-truoc [500 Internal Server Error, 558B, 12ms]
+  9. HTTP 400
+ 10. ma_loi THIEU_THAM_SO
+ 11. Nêu tên tham số thiếu
+
+→ LG-18 Thiếu tham số bắt buộc khác cũng 400 (xem trước biểu phí thiếu diện tích/tháng)
+  GET http://localhost:8081/api/v1/bieu-phi/xem-truoc?loaiPhiId=1 [400 Bad Request, 596B, 17ms]
+  ✓  4xx, không phải 500
+
+→ LG-19 Đợt kết thúc trong quá khứ (năm 2000) -> 400 ở denNgay
+  POST http://localhost:8081/api/v1/dot-dong-gop [201 Created, 741B, 25ms]
+ 12. HTTP 400
+ 13. loi_truong.denNgay
+
+→ LG-19 Bắt đầu lùi 31 ngày -> 400 ở tuNgay
+  POST http://localhost:8081/api/v1/dot-dong-gop [201 Created, 738B, 22ms]
+ 14. HTTP 400
+ 15. loi_truong.tuNgay
+
+→ LG-20 Tạo đợt Quỹ S5 mục tiêu 1.000.000 (hôm nay → +30) -> 201 Đang mở
+  POST http://localhost:8081/api/v1/dot-dong-gop [400 Bad Request, 662B, 8ms]
+ 16. HTTP 201
+ 17. Đang mở, mục tiêu 1.000.000
+
+→ LG-20 Tạo lại đúng tên, cùng khoảng -> 409 DOT_DONG_GOP_TRUNG
+  POST http://localhost:8081/api/v1/dot-dong-gop [201 Created, 732B, 26ms]
+ 18. HTTP 409
+ 19. ma_loi DOT_DONG_GOP_TRUNG
+
+→ LG-20 Khác hoa thường/khoảng trắng, khoảng ngày giao -> 409
+  POST http://localhost:8081/api/v1/dot-dong-gop [201 Created, 740B, 20ms]
+ 20. HTTP 409
+ 21. ma_loi DOT_DONG_GOP_TRUNG
+
+→ LG-20 Cùng tên nhưng khoảng ngày KHÔNG giao (+31 → +60) -> 201
+  POST http://localhost:8081/api/v1/dot-dong-gop [201 Created, 738B, 21ms]
+  ✓  HTTP 201
+
+→ Chuẩn bị: nhân khẩu trong hộ HC
+  POST http://localhost:8081/api/v1/nhan-khau [201 Created, 1.44kB, 25ms]
+  ✓  HTTP 201
+
+→ LG-21 Tạm vắng đúng 1 ngày (từ = đến = hôm nay+5) -> 201
+  POST http://localhost:8081/api/v1/tam-tru-tam-vang [400 Bad Request, 656B, 12ms]
+ 22. HTTP 201
+
+→ LG-21 Hiệu lực tại cong5: 1 bản ghi
+  GET http://localhost:8081/api/v1/tam-tru-tam-vang?nhanKhauId=41&hieuLucNgay=2026-12-23 [200 OK, 479B, 12ms]
+  ✓  HTTP 200
+ 23. 1 bản ghi
+
+→ LG-21 Hiệu lực tại cong4: 0 bản ghi
+  GET http://localhost:8081/api/v1/tam-tru-tam-vang?nhanKhauId=41&hieuLucNgay=2026-12-22 [200 OK, 479B, 11ms]
+  ✓  HTTP 200
+  ✓  0 bản ghi
+
+→ LG-21 Hiệu lực tại cong6: 0 bản ghi
+  GET http://localhost:8081/api/v1/tam-tru-tam-vang?nhanKhauId=41&hieuLucNgay=2026-12-24 [200 OK, 479B, 13ms]
+  ✓  HTTP 200
+  ✓  0 bản ghi
+
+→ LG-21 Ghi trùng đúng ngày đó -> 409
+  POST http://localhost:8081/api/v1/tam-tru-tam-vang [400 Bad Request, 656B, 11ms]
+ 24. HTTP 409
+
+→ LG-21 Ngày kết thúc trước ngày bắt đầu -> 400
+  POST http://localhost:8081/api/v1/tam-tru-tam-vang [400 Bad Request, 657B, 11ms]
+  ✓  HTTP 400
+
+→ LG-16 Tìm nhân khẩu với '%' không trả toàn bộ
+  GET http://localhost:8081/api/v1/nhan-khau?tuKhoa=%25 [200 OK, 8.69kB, 49ms]
+  ✓  HTTP 200
+ 25. Không có tên nào chứa ký tự này -> 0
+
+→ LG-25 Tra cứu khoản thu với '%' không trả toàn bộ
+  GET http://localhost:8081/api/v1/tra-cuu/khoan-thu?tuKhoa=%25 [200 OK, 8.62kB, 57ms]
+  ✓  HTTP 200
+ 26. 0 kết quả
+
+→ LG-16 Tìm nhân khẩu với '_' không trả toàn bộ
+  GET http://localhost:8081/api/v1/nhan-khau?tuKhoa=_ [200 OK, 8.69kB, 53ms]
+  ✓  HTTP 200
+ 27. Không có tên nào chứa ký tự này -> 0
+
+→ LG-25 Tra cứu khoản thu với '_' không trả toàn bộ
+  GET http://localhost:8081/api/v1/tra-cuu/khoan-thu?tuKhoa=_ [200 OK, 8.62kB, 63ms]
+  ✓  HTTP 200
+ 28. 0 kết quả
+
+→ LG-16 Tìm theo tên thật vẫn ra
+  GET http://localhost:8081/api/v1/nhan-khau?tuKhoa=Tạm Vắng S5 4405139 [200 OK, 900B, 14ms]
+  ✓  HTTP 200
+  ✓  1 kết quả
+
+→ LG-25 Tra cứu theo mã hộ seed vẫn ra (HD002)
+  GET http://localhost:8081/api/v1/tra-cuu/khoan-thu?tuKhoa=HD002&thang=2026-11 [200 OK, 1.12kB, 25ms]
+  ✓  HTTP 200
+  ✓  1 dòng
+
+→ LG-22 Kỳ 11/2026: không căn nào có 2 bảng kê
+  GET http://localhost:8081/api/v1/bang-ke?thang=2026-11&size=100 [200 OK, 7.63kB, 21ms]
+  ✓  HTTP 200
+  ✓  Mã căn không lặp
+
+┌─────────────────────────┬──────────────────┬──────────────────┐
+│                         │         executed │           failed │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              iterations │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│                requests │               41 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│            test-scripts │               41 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│      prerequest-scripts │                2 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              assertions │               65 │               28 │
+├─────────────────────────┴──────────────────┴──────────────────┤
+│ total run duration: 1872ms                                    │
+├───────────────────────────────────────────────────────────────┤
+│ total data received: 59.19kB (approx)                         │
+├───────────────────────────────────────────────────────────────┤
+│ average response time: 30ms [min: 8ms, max: 95ms, s.d.: 22ms] │
+└───────────────────────────────────────────────────────────────┘
+
+[31m   # [39m[31m failure        [39m[31m detail                                                                                              [39m
+[90m     [39m[90m                [39m[90m                                                                                                     [39m
+ 01.  AssertionError  HTTP 401                                                                                            
+                      expected response to have status code 401 but got 200                                               
+                      at assertion:0 in test-script                                                                       
+                      inside "LG-01 Token tự ký bằng khóa mặc định cũ (công khai trong repo) bị từ chối 401"              
+[90m     [39m[90m                [39m[90m                                                                                                     [39m
+ 02.  AssertionError  Không có trong danh sách căn trống                                                                  
+                      expected false to be true                                                                           
+                      at assertion:1 in test-script                                                                       
+                      inside "LG-10 Căn chưa trống trước ngày ngừng: vẫn hiện hộ HA, không nằm trong danh sách căn trống" 
+[90m     [39m[90m                [39m[90m                                                                                                     [39m
+ 03.  AssertionError  HTTP 409                                                                                            
+                      expected response to have status code 409 but got 201                                               
+                      at assertion:0 in test-script                                                                       
+                      inside "LG-10 Tạo hộ HB bắt đầu trước ngày HA ngừng -> 409 HO_CHONG_LAN_THOI_GIAN"                  
+[90m     [39m[90m                [39m[90m                                                                                                     [39m
+ 04.  AssertionError  ma_loi HO_CHONG_LAN_THOI_GIAN                                                                       
+                      expected undefined to deeply equal 'HO_CHONG_LAN_THOI_GIAN'                                         
+                      at assertion:1 in test-script                                                                       
+                      inside "LG-10 Tạo hộ HB bắt đầu trước ngày HA ngừng -> 409 HO_CHONG_LAN_THOI_GIAN"                  
+[90m     [39m[90m                [39m[90m                                                                                                     [39m
+ 05.  TypeError       LG-12 Thông báo nêu ngày ngừng dạng dd/MM/yyyy                                                      
+                      Cannot read properties of undefined (reading 'includes')                                            
+                      at assertion:2 in test-script                                                                       
+                      inside "LG-10 Tạo hộ HB bắt đầu trước ngày HA ngừng -> 409 HO_CHONG_LAN_THOI_GIAN"                  
+[90m     [39m[90m                [39m[90m                                                                                                     [39m
+ 06.  AssertionError  HTTP 201                                                                                            
+                      expected response to have status code 201 but got 409                                               
+                      at assertion:0 in test-script                                                                       
+                      inside "LG-10 Bắt đầu đúng ngày ngừng của HA -> 201"                                                
+[90m     [39m[90m                [39m[90m                                                                                                     [39m
+ 07.  AssertionError  Có 01/01/2026, không có 2026-01-01                                                                  
+                      expected false to be true                                                                           
+                      at assertion:1 in test-script                                                                       
+                      inside "LG-12 Ngừng hộ trước ngày bắt đầu -> 400, ngày ghi 01/01/2026"                              
+[90m     [39m[90m                [39m[90m                                                                                                     [39m
+ 08.  AssertionError  Ngày dd/MM/yyyy                                                                                     
+                      expected false to be true                                                                           
+                      at assertion:1 in test-script                                                                       
+                      inside "LG-12 Đổi diện tích trước ngày hiệu lực -> 409, ngày dd/MM/yyyy"                            
+[90m     [39m[90m                [39m[90m                                                                                                     [39m
+ 09.  AssertionError  HTTP 400                                                                                            
+                      expected response to have status code 400 but got 500                                               
+                      at assertion:0 in test-script                                                                       
+                      inside "LG-18 Xem trước biểu phí thiếu loaiPhiId -> 400 THIEU_THAM_SO (không phải 500)"             
+[90m     [39m[90m                [39m[90m                                                                                                     [39m
+ 10.  AssertionError  ma_loi THIEU_THAM_SO                                                                                
+                      expected 'LOI_HE_THONG' to deeply equal 'THIEU_THAM_SO'                                             
+                      at assertion:1 in test-script                                                                       
+                      inside "LG-18 Xem trước biểu phí thiếu loaiPhiId -> 400 THIEU_THAM_SO (không phải 500)"             
+[90m     [39m[90m                [39m[90m                                                                                                     [39m
+ 11.  TypeError       Nêu tên tham số thiếu                                                                               
+                      Cannot read properties of undefined (reading 'loaiPhiId')                                           
+                      at assertion:2 in test-script                                                                       
+                      inside "LG-18 Xem trước biểu phí thiếu loaiPhiId -> 400 THIEU_THAM_SO (không phải 500)"             
+[90m     [39m[90m                [39m[90m                                                                                                     [39m
+ 12.  AssertionError  HTTP 400                                                                                            
+                      expected response to have status code 400 but got 201                                               
+                      at assertion:0 in test-script                                                                       
+                      inside "LG-19 Đợt kết thúc trong quá khứ (năm 2000) -> 400 ở denNgay"                               
+[90m     [39m[90m                [39m[90m                                                                                                     [39m
+ 13.  TypeError       loi_truong.denNgay                                                                                  
+                      Cannot read properties of undefined (reading 'denNgay')                                             
+                      at assertion:1 in test-script                                                                       
+                      inside "LG-19 Đợt kết thúc trong quá khứ (năm 2000) -> 400 ở denNgay"                               
+[90m     [39m[90m                [39m[90m                                                                                                     [39m
+ 14.  AssertionError  HTTP 400                                                                                            
+                      expected response to have status code 400 but got 201                                               
+                      at assertion:0 in test-script                                                                       
+                      inside "LG-19 Bắt đầu lùi 31 ngày -> 400 ở tuNgay"                                                  
+[90m     [39m[90m                [39m[90m                                                                                                     [39m
+ 15.  TypeError       loi_truong.tuNgay                                                                                   
+                      Cannot read properties of undefined (reading 'tuNgay')                                              
+                      at assertion:1 in test-script                                                                       
+                      inside "LG-19 Bắt đầu lùi 31 ngày -> 400 ở tuNgay"                                                  
+[90m     [39m[90m                [39m[90m                                                                                                     [39m
+ 16.  AssertionError  HTTP 201                                                                                            
+                      expected response to have status code 201 but got 400                                               
+                      at assertion:0 in test-script                                                                       
+                      inside "LG-20 Tạo đợt Quỹ S5 mục tiêu 1.000.000 (hôm nay → +30) -> 201 Đang mở"                     
+[90m     [39m[90m                [39m[90m                                                                                                     [39m
+ 17.  AssertionError  Đang mở, mục tiêu 1.000.000                                                                         
+                      expected false to be true                                                                           
+                      at assertion:1 in test-script                                                                       
+                      inside "LG-20 Tạo đợt Quỹ S5 mục tiêu 1.000.000 (hôm nay → +30) -> 201 Đang mở"                     
+[90m     [39m[90m                [39m[90m                                                                                                     [39m
+ 18.  AssertionError  HTTP 409                                                                                            
+                      expected response to have status code 409 but got 201                                               
+                      at assertion:0 in test-script                                                                       
+                      inside "LG-20 Tạo lại đúng tên, cùng khoảng -> 409 DOT_DONG_GOP_TRUNG"                              
+[90m     [39m[90m                [39m[90m                                                                                                     [39m
+ 19.  AssertionError  ma_loi DOT_DONG_GOP_TRUNG                                                                           
+                      expected undefined to deeply equal 'DOT_DONG_GOP_TRUNG'                                             
+                      at assertion:1 in test-script                                                                       
+                      inside "LG-20 Tạo lại đúng tên, cùng khoảng -> 409 DOT_DONG_GOP_TRUNG"                              
+[90m     [39m[90m                [39m[90m                                                                                                     [39m
+ 20.  AssertionError  HTTP 409                                                                                            
+                      expected response to have status code 409 but got 201                                               
+                      at assertion:0 in test-script                                                                       
+                      inside "LG-20 Khác hoa thường/khoảng trắng, khoảng ngày giao -> 409"                                
+[90m     [39m[90m                [39m[90m                                                                                                     [39m
+ 21.  AssertionError  ma_loi DOT_DONG_GOP_TRUNG                                                                           
+                      expected undefined to deeply equal 'DOT_DONG_GOP_TRUNG'                                             
+                      at assertion:1 in test-script                                                                       
+                      inside "LG-20 Khác hoa thường/khoảng trắng, khoảng ngày giao -> 409"                                
+[90m     [39m[90m                [39m[90m                                                                                                     [39m
+ 22.  AssertionError  HTTP 201                                                                                            
+                      expected response to have status code 201 but got 400                                               
+                      at assertion:0 in test-script                                                                       
+                      inside "LG-21 Tạm vắng đúng 1 ngày (từ = đến = hôm nay+5) -> 201"                                   
+[90m     [39m[90m                [39m[90m                                                                                                     [39m
+ 23.  AssertionError  1 bản ghi                                                                                           
+                      expected false to be true                                                                           
+                      at assertion:1 in test-script                                                                       
+                      inside "LG-21 Hiệu lực tại cong5: 1 bản ghi"                                                        
+[90m     [39m[90m                [39m[90m                                                                                                     [39m
+ 24.  AssertionError  HTTP 409                                                                                            
+                      expected response to have status code 409 but got 400                                               
+                      at assertion:0 in test-script                                                                       
+                      inside "LG-21 Ghi trùng đúng ngày đó -> 409"                                                        
+[90m     [39m[90m                [39m[90m                                                                                                     [39m
+ 25.  AssertionError  Không có tên nào chứa ký tự này -> 0                                                                
+                      expected false to be true                                                                           
+                      at assertion:1 in test-script                                                                       
+                      inside "LG-16 Tìm nhân khẩu với '%' không trả toàn bộ"                                              
+[90m     [39m[90m                [39m[90m                                                                                                     [39m
+ 26.  AssertionError  0 kết quả                                                                                           
+                      expected false to be true                                                                           
+                      at assertion:1 in test-script                                                                       
+                      inside "LG-25 Tra cứu khoản thu với '%' không trả toàn bộ"                                          
+[90m     [39m[90m                [39m[90m                                                                                                     [39m
+ 27.  AssertionError  Không có tên nào chứa ký tự này -> 0                                                                
+                      expected false to be true                                                                           
+                      at assertion:1 in test-script                                                                       
+                      inside "LG-16 Tìm nhân khẩu với '_' không trả toàn bộ"                                              
+[90m     [39m[90m                [39m[90m                                                                                                     [39m
+ 28.  AssertionError  0 kết quả                                                                                           
+                      expected false to be true                                                                           
+                      at assertion:1 in test-script                                                                       
+                      inside "LG-25 Tra cứu khoản thu với '_' không trả toàn bộ"                                          
