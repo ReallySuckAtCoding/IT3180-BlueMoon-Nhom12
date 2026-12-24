@@ -1,4 +1,4 @@
-# Biên bản kiểm thử Sprint 3 (S3-11, S3-14, S3-17, S3-20, S3-22 – kết quả máy, DỰ THẢO)
+# Biên bản kiểm thử Sprint 3 (S3-11, S3-14, S3-17, S3-20, S3-22 – kết quả chạy tự động)
 
 > Người phụ trách tổng hợp theo bảng: Lường Nguyễn Anh Minh (S3-22). Chạy toàn bộ trên máy Linux ngày 12/12/2026 (giờ Việt Nam): JDK 21 chạy mã đích Java 17, MySQL 8.0.46, Chrome + playwright-core, newman 6. Nhóm cần chạy lại trên máy mình trước khi ký. Chưa thành viên nào xác nhận.
 

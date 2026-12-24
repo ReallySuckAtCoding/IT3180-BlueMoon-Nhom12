@@ -17,6 +17,7 @@ import com.bluemoon.repository.PhieuThuRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -46,7 +47,9 @@ public class ThuPhiService {
     public record KetQua(PhieuThuDTO phieu, boolean moiTao) {
     }
 
-    @Transactional
+    // READ_COMMITTED: sau khi chờ khóa phải đọc được giao dịch vừa ghi của yêu cầu trùng mã thao tác
+    // (mức REPEATABLE READ mặc định của MySQL đọc theo ảnh chụp cũ nên không thấy).
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public KetQua thu(ThuPhiRequest req, Long nguoiThuId) {
         Optional<KetQua> cu = ketQuaCu(req);
         if (cu.isPresent()) return cu.get();

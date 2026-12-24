@@ -14,8 +14,7 @@
 | Sprint Review / Retrospective Sprint 4 | Skipped – không tổ chức họp theo yêu cầu | Asynchronous Review + After-action Notes | tài liệu này |
 
 ## Asynchronous Review (mỗi thành viên tự điền, không cần họp)
-Cách làm: mỗi người mở `outputs/Sprint4/CodeParts/Part-0N-<tên>/README.md`, chạy lệnh kiểm thử trong đó, rồi ghi vào cột
-"Ý kiến rà soát" của file `Ke_hoach_Phan_cong_Sprint_4.xlsx`. Chưa ai điền tới ngày 12/12/2026.
+Cách làm: mỗi người chạy lại kiểm thử của phần mình phụ trách, rồi ghi vào cột "Ý kiến" của bảng dưới. Chưa ai điền tới ngày 12/12/2026.
 
 | Phần | Người rà soát chính | Người rà soát chéo (đề xuất) | Ý kiến | Trạng thái |
 |---|---|---|---|---|

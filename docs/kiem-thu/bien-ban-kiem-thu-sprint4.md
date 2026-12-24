@@ -2,9 +2,9 @@
 
 > Người phụ trách tổng hợp theo phân công Sprint 4: Lường Nguyễn Anh Minh (S4-KT-01…03). Chạy toàn bộ trên máy Linux
 > ngày 12/12/2026 (giờ Việt Nam): JDK 21 chạy mã đích Java 17, MySQL 8.0.46, Chrome + playwright-core, newman 6, Xvfb.
-> **Chưa thành viên nào chạy lại hoặc xác nhận.** Đây là kết quả máy, không phải biên bản họp; không có chữ ký.
+> **Chưa thành viên nào chạy lại hoặc xác nhận.** Đây là kết quả chạy tự động, không phải biên bản họp; không có chữ ký.
 
-## 1. Kiểm tra lại số liệu Sprint 3 (yêu cầu "59/59 JUnit, 91/91 Postman")
+## 1. Kiểm tra lại số liệu Sprint 3
 | Hạng mục | Sprint 3 đã báo cáo | Chạy lại trên bản 0.3.0 (trước khi sửa) | Chạy lại trên bản 0.4.0 |
 |---|---|---|---|
 | JUnit Sprint 1–3 | 59/59 | 59/59 đạt (`mvn test`, commit e494a3b) | 59/59 đạt (nằm trong 78/78) |

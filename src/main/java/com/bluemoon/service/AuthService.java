@@ -28,16 +28,20 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtUtils jwtUtils;
     private final NhatKyService nhatKyService;
+    private final GioiHanDangNhap gioiHanDangNhap;
 
     @Transactional(readOnly = true)
     public DangNhapResponse dangNhap(DangNhapRequest req) {
         String ten = req.tenDangNhap().trim().toLowerCase(Locale.ROOT);
+        gioiHanDangNhap.kiemTra(ten);
         NguoiDung nd = nguoiDungRepository.findByTenDangNhap(ten).orElse(null);
         boolean dungMatKhau = passwordEncoder.matches(req.matKhau(), nd == null ? BAM_GIA : nd.getMatKhau());
         if (nd == null || !dungMatKhau) {
+            gioiHanDangNhap.ghiSai(ten);
             throw new LoiNghiepVu(HttpStatus.UNAUTHORIZED, "SAI_THONG_TIN_DANG_NHAP",
                     "Tên đăng nhập hoặc mật khẩu không đúng.");
         }
+        gioiHanDangNhap.xoa(ten);
         switch (nd.getTrangThai()) {
             case CHO_DUYET -> throw new LoiNghiepVu(HttpStatus.FORBIDDEN, "TAI_KHOAN_CHO_DUYET",
                     "Tài khoản đang chờ quản trị duyệt. Bạn chưa thể vào khu vực nghiệp vụ.");

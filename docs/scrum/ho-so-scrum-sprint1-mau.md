@@ -17,7 +17,7 @@
 Tổng Sprint 1 theo bảng phân công: 23 SP (sơ bộ).
 
 ## Sprint Backlog
-Dùng `outputs/sprint-1/task-tracker.xlsx` (36 nhiệm vụ, giữ nguyên người phụ trách theo bảng).
+Xem tab "Phân công sprint 1" trong Google Sheets của nhóm (36 nhiệm vụ).
 
 ## Sprint Review – ngày TBD
 | Mục | Ghi chép |

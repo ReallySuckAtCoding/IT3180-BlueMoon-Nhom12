@@ -120,7 +120,7 @@ if (AUTH.batDauTrang('thong-ke-dong-gop', 'KHOAN_THU_XEM', 'Tra cứu & báo cá
       const dotId = form.dotId.value;
       const k = await goiApi('/thong-ke/dong-gop/ho/' + hoDanId + (dotId ? '?dotId=' + dotId : ''));
       const dong = k.giaoDich.map(g => `<tr><td>${ngayGio(g.thoiDiemNop)}</td><td>${e(g.maDot)}</td><td class="so">${tien(g.soTien)}</td><td>${e(g.hinhThuc)}</td>
-          <td>${g.soPhieu ? `<a href="phieu-thu.html?soPhieu=${encodeURIComponent(g.soPhieu)}" target="_blank" class="nut nut-phu nut-nho">In biên nhận ${e(g.soPhieu)}</a>` : '—'}</td></tr>`).join('');
+          <td>${g.soPhieu ? `<a href="phieu-thu.html?so=${encodeURIComponent(g.soPhieu)}" target="_blank" class="nut nut-phu nut-nho">In biên nhận ${e(g.soPhieu)}</a>` : '—'}</td></tr>`).join('');
       const hop = moHopThoai(`Giao dịch đóng góp – ${k.maHo}`, `
         <div id="vung-in-ho"><p><b>${e(k.maHo)}</b> · căn ${e(k.maCanHo)} · ${e(k.tenChuHo)} · ${e(k.tenDot)}</p>
         ${k.giaoDich.length ? `<div class="vung-bang"><table class="bang"><thead><tr><th>Thời điểm</th><th>Đợt</th><th class="so">Số tiền</th><th>Hình thức</th><th>Biên nhận</th></tr></thead>

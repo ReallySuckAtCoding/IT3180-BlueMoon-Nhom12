@@ -1,17 +1,17 @@
 # Đối chiếu task Sprint 3 (12/12/2026)
 
 > Done = hoàn tất có bằng chứng; Pending Review = đã có sản phẩm, chờ người phụ trách rà soát; Blocked = chờ bên ngoài;
-> Skipped = không làm theo yêu cầu ("Skipped – không tổ chức họp theo yêu cầu"). Sinh từ `outputs/Sprint4/cong-cu/tao_ke_hoach_s4.py`.
+> Skipped = không làm theo yêu cầu ("Skipped – không tổ chức họp theo yêu cầu").
 
 | Mã | User Story | Người phụ trách | Trạng thái gốc | Đối chiếu | Bằng chứng | Chuyển Sprint 4 |
 |---|---|---|---|---|---|---|
 | S3-01 | Chung | Lường Nguyễn Anh Minh | Chưa bắt đầu | Skipped | Không có buổi họp. Thay bằng Decision Log: docs/thiet-ke/decision-log-sprint4.md (D1–D25, Proposed/Needs Lecturer Confirmation) | Có (S4-QD-01) |
 | S3-02 | Chung | Hoàng Phúc Bảo | Chờ rà soát | Pending Review | database/schema_sprint3.sql, seed_sprint3.sql; nạp 7 script OK 12/12 (docs/kiem-thu/nap-csdl-7-script.txt) | Không |
 | S3-03 | Chung | Hoàng Phúc Bảo | Chờ rà soát | Pending Review | docs/thiet-ke-csdl-sprint3.md (dự thảo) | Có (S4-TL-03) |
-| S3-04 | Chung | Đoàn Trung Nghĩa | Chưa bắt đầu | Pending Review | Bản cập nhật: docs/api-sprint3.md, docs/api-sprint4.md, outputs/Sprint4/Tai_lieu_API_BlueMoon_v0.4.md | Có (S4-TL-01) |
+| S3-04 | Chung | Đoàn Trung Nghĩa | Chưa bắt đầu | Pending Review | Bản cập nhật: docs/api-sprint3.md, docs/api-sprint4.md | Có (S4-TL-01) |
 | S3-05 | US-005 | Hoàng Việt Anh | Chờ rà soát | Pending Review | docs/ma-tran-quyen.md mục Sprint 3, 4 | Có (S4-TL-04) |
 | S3-06 | US-015 | Lường Nguyễn Anh Minh | Chờ rà soát | Pending Review | docs/so-do-tuan-tu-thu-phi.md (mermaid) | Không |
-| S3-07 | US-013, US-014, US-015, US-016 | Nguyễn Gia Bảo | Chưa bắt đầu | Pending Review | Bản cập nhật: outputs/Sprint4/GUI_BlueMoon_cap_nhat_Sprint4.pdf (MH-03…10, GUI-14, ảnh thật) | Có (S4-TL-02) |
+| S3-07 | US-013, US-014, US-015, US-016 | Nguyễn Gia Bảo | Chưa bắt đầu | Pending Review | Bản cập nhật: GUI_BlueMoon_cap_nhat_Sprint4.pdf (MH-03…10, GUI-14, ảnh thật) | Có (S4-TL-02) |
 | S3-08 | US-005 | Hoàng Việt Anh | Chờ rà soát | Pending Review | US005PhanQuyenSprint3Test đạt (78/78) | Không |
 | S3-08B | US-005 | Đoàn Trung Nghĩa | Chờ rà soát | Pending Review | Postman S3 91/91 (ca 403) trên 0.4.0 | Không |
 | S3-09 | US-013 | Hoàng Tùng Lâm | Chờ rà soát | Pending Review | JUnit US013 4/4 | Không |

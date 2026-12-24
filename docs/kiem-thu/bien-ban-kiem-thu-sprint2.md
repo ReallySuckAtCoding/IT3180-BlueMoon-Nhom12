@@ -1,4 +1,4 @@
-# Biên bản kiểm thử Sprint 2 (S2-06, S2-10, S2-14, S2-18, S2-22, S2-24 – kết quả máy, DỰ THẢO)
+# Biên bản kiểm thử Sprint 2 (S2-06, S2-10, S2-14, S2-18, S2-22, S2-24 – kết quả chạy tự động)
 
 > Người phụ trách tổng hợp theo bảng: Đoàn Trung Nghĩa (S2-24); phối hợp: Hoàng Phúc Bảo. Chạy toàn bộ trên máy Linux ngày 11/12/2026 (JDK 21 chạy mã đích Java 17, MySQL 8.0, Chrome). Nhóm cần chạy lại trên máy mình trước khi ký.
 
