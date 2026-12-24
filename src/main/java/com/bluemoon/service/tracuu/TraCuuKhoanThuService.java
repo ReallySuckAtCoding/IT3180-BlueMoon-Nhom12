@@ -17,9 +17,10 @@ import com.bluemoon.repository.HoDanRepository;
 import com.bluemoon.repository.LoaiPhiRepository;
 import com.bluemoon.repository.PhanBoThuPhiRepository;
 import com.bluemoon.repository.PhieuThuRepository;
+import com.bluemoon.repository.TimHoTheoTuKhoaRepository;
+import com.bluemoon.repository.TimKiemLike;
 import com.bluemoon.service.thongke.MocChot;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -57,6 +58,7 @@ public class TraCuuKhoanThuService {
     private final PhieuThuRepository phieuThuRepository;
     private final DotDongGopRepository dotRepository;
     private final LoaiPhiRepository loaiPhiRepository;
+    private final TimHoTheoTuKhoaRepository timHoRepository;
 
     public record DongTraCuu(String loai, String tenLoai, Long hoDanId, String maHo, String maCanHo, String tenChuHo,
                              String ky, String maDot, String noiDung, String maChungTu, Long bangKeId,
@@ -121,7 +123,8 @@ public class TraCuuKhoanThuService {
             return Set.of(loc.hoDanId());
         }
         if (loc.tuKhoa() == null || loc.tuKhoa().isBlank()) return null;
-        return hoDanRepository.timKiem(null, loc.tuKhoa().trim(), Pageable.unpaged()).stream().map(HoDan::getId).collect(Collectors.toSet());
+        // LG-25 (Sprint 5): thoát % và _ để "%" không khớp toàn bộ hộ
+        return timHoRepository.tim(TimKiemLike.thoat(loc.tuKhoa())).stream().map(HoDan::getId).collect(Collectors.toSet());
     }
 
     private List<DongTraCuu> batBuoc(Set<Long> hoIds, YearMonth thang, Long loaiPhiId) {

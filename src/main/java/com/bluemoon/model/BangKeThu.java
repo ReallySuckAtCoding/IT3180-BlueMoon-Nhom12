@@ -27,7 +27,10 @@ import java.util.List;
  * Mã bảng kê BK-yyyyMM-&lt;mã hộ&gt; chỉ sinh khi phát hành (AC-014A). Bảng kê đã phát hành không bị tính lại (QD-08).
  */
 @Entity
-@Table(name = "bang_ke_thu", uniqueConstraints = @UniqueConstraint(name = "uq_bang_ke_thu_ho_ky", columnNames = {"ho_dan_id", "ky"}))
+@Table(name = "bang_ke_thu", uniqueConstraints = {
+        @UniqueConstraint(name = "uq_bang_ke_thu_ho_ky", columnNames = {"ho_dan_id", "ky"}),
+        // LG-22 (Sprint 5): một căn chỉ có một thông báo phí mỗi kỳ, kể cả khi dữ liệu cư trú cũ bị chồng lấn
+        @UniqueConstraint(name = "uq_bang_ke_thu_can_ky", columnNames = {"can_ho_id", "ky"})})
 @Getter
 @Setter
 @NoArgsConstructor
@@ -38,6 +41,11 @@ public class BangKeThu extends BaseEntity {
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "ho_dan_id", nullable = false)
     private HoDan hoDan;
+
+    /** LG-22 (Sprint 5): căn hộ của bảng kê, chụp lại lúc lập để CSDL chặn hai bảng kê cùng căn cùng kỳ. */
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "can_ho_id", nullable = false)
+    private CanHo canHo;
 
     /** Ngày 1 của tháng tính phí. */
     @Column(name = "ky", nullable = false)

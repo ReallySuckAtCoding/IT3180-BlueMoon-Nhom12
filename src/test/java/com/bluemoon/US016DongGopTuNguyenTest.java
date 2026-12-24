@@ -122,7 +122,7 @@ class US016DongGopTuNguyenTest extends KiemThuCoSo {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.ma_loi").value("DOT_DA_KET_THUC"))
                 .andExpect(jsonPath("$.thong_bao").value("Đợt vận động này đã kết thúc, hệ thống ngừng tiếp nhận đóng góp bổ sung."));
-        long qua = taoDot(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31));
+        long qua = taoDotCu("Quỹ khuyến học 2025", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31)); // Sprint 5 (LG-19)
         goi(POST("/api/v1/dong-gop"), t, gop(qua, h.getId(), 100000, ma()))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.ma_loi").value("DOT_DA_KET_THUC"));
