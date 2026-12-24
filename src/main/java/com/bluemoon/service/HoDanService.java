@@ -47,15 +47,11 @@ public class HoDanService {
         if (hoDanRepository.existsByMaHo(ma)) {
             throw LoiNghiepVu.xungDotTruong("MA_HO_DA_TON_TAI", "maHo", "Mã hộ " + ma + " đã tồn tại.");
         }
-        CanHo c = canHoService.tim(req.canHoId());
+        CanHo c = canHoService.khoa(req.canHoId());
         if (c.getTrangThai() != TrangThaiHieuLuc.HIEU_LUC) {
             throw LoiNghiepVu.xungDotTruong("CAN_HO_DA_NGUNG", "canHoId", "Căn hộ đã ngừng hiệu lực.");
         }
-        Optional<HoDan> hienHanh = hoDanRepository.findFirstByCanHoIdAndTrangThai(c.getId(), TrangThaiHieuLuc.HIEU_LUC);
-        if (hienHanh.isPresent()) {
-            throw LoiNghiepVu.xungDotTruong("CAN_HO_DA_CO_HO", "canHoId",
-                    "Căn hộ " + c.getMaCanHo() + " đang có hộ hiện hành " + hienHanh.get().getMaHo() + " (QD-05).");
-        }
+        kiemTraChongLan(c, req.ngayBatDau());
         if (canHoService.dienTichTai(c.getId(), req.ngayBatDau()).isEmpty()) {
             throw LoiNghiepVu.duLieuSai("ngayBatDau",
                     "Căn hộ chưa có diện tích tính phí hiệu lực tại ngày bắt đầu. Kiểm tra lịch sử diện tích căn hộ.");
@@ -86,21 +82,40 @@ public class HoDanService {
         return sangDTO(h, true);
     }
 
+    /**
+     * LG-10 (Sprint 5): một căn chỉ có một hộ cư trú tại mỗi ngày. Hộ mới ở khoảng [ngayBatDau, vô hạn) nên chồng với
+     * mọi hộ cũ [bắt đầu, ngừng) có ngày ngừng trống hoặc sau ngày bắt đầu mới – kể cả hộ đã bấm "ngừng" với ngày tương lai.
+     */
+    private void kiemTraChongLan(CanHo c, LocalDate ngayBatDau) {
+        for (HoDan k : hoDanRepository.findByCanHoIdOrderByNgayBatDauDesc(c.getId())) {
+            if (k.getNgayNgung() == null) {
+                throw LoiNghiepVu.xungDotTruong("CAN_HO_DA_CO_HO", "canHoId",
+                        "Căn hộ " + c.getMaCanHo() + " đang có hộ hiện hành " + k.getMaHo() + ".");
+            }
+            if (ngayBatDau.isBefore(k.getNgayNgung())) {
+                throw LoiNghiepVu.xungDotTruong("HO_CHONG_LAN_THOI_GIAN", "ngayBatDau",
+                        "Căn hộ " + c.getMaCanHo() + " còn hộ " + k.getMaHo() + " cư trú từ " + DinhDang.ngay(k.getNgayBatDau())
+                                + " đến hết " + DinhDang.ngay(k.getNgayNgung().minusDays(1))
+                                + ". Ngày bắt đầu của hộ mới phải từ " + DinhDang.ngay(k.getNgayNgung()) + " trở đi.");
+            }
+        }
+    }
+
     /** Ngừng hiệu lực thay cho xóa; giữ toàn bộ bản ghi và nhật ký (AC-006D). */
     @Transactional
     public HoDanDTO ngungHieuLuc(Long id, NgungHieuLucRequest req, Long nguoiThucHienId) {
         HoDan h = tim(id);
         if (h.getTrangThai() == TrangThaiHieuLuc.NGUNG) {
-            throw LoiNghiepVu.xungDot("HO_DAN_DA_NGUNG", "Hộ đã ngừng hiệu lực từ " + h.getNgayNgung() + ".");
+            throw LoiNghiepVu.xungDot("HO_DAN_DA_NGUNG", "Hộ đã ngừng hiệu lực từ " + DinhDang.ngay(h.getNgayNgung()) + ".");
         }
         if (req.ngayNgung().isBefore(h.getNgayBatDau())) {
-            throw LoiNghiepVu.duLieuSai("ngayNgung", "Ngày ngừng không được trước ngày bắt đầu " + h.getNgayBatDau() + ".");
+            throw LoiNghiepVu.duLieuSai("ngayNgung", "Ngày ngừng không được trước ngày bắt đầu " + DinhDang.ngay(h.getNgayBatDau()) + ".");
         }
         h.setTrangThai(TrangThaiHieuLuc.NGUNG);
         h.setNgayNgung(req.ngayNgung());
         h.setLyDoNgung(req.lyDo().trim());
         nhatKyService.ghi(nguoiThucHienId, "NGUNG_HO_DAN", "HO_DAN", h.getId(),
-                "Ngừng hiệu lực hộ " + h.getMaHo() + " từ " + req.ngayNgung() + ". Lý do: " + h.getLyDoNgung());
+                "Ngừng hiệu lực hộ " + h.getMaHo() + " từ " + DinhDang.ngay(req.ngayNgung()) + ". Lý do: " + h.getLyDoNgung());
         return sangDTO(h, true);
     }
 

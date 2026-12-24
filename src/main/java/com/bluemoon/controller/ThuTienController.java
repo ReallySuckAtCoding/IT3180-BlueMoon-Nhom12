@@ -32,13 +32,23 @@ public class ThuTienController {
     private final ThuPhiService thuPhiService;
     private final DongGopService dongGopService;
     private final PhieuThuService phieuThuService;
+    private final com.bluemoon.service.kiemtoan.KiemToanService kiemToan; // Sprint 5: audit log
+
+    private static com.bluemoon.service.kiemtoan.KiemToanService.DoiTuong phieu(ThuPhiService.KetQua kq, String viec) {
+        PhieuThuDTO p = kq.phieu();
+        return com.bluemoon.service.kiemtoan.KiemToanService.DoiTuong.cua(p.id(), p.soPhieu(),
+                (kq.moiTao() ? viec : "Gửi lặp cùng mã thao tác, trả lại phiếu cũ – " + viec) + ": phiếu " + p.soPhieu()
+                        + ", hộ " + p.maHo() + ", " + p.tongTien().toPlainString() + " đ, " + p.tenHinhThuc());
+    }
 
     @Operation(summary = "Thu đủ một bảng kê (QD-10). 201 = ghi mới; 200 = gửi lặp cùng mã thao tác, trả phiếu cũ (AC-015C); "
             + "409 BANG_KE_DA_NOP khi đã nộp; 400 SO_TIEN_KHONG_KHOP khi số tiền khác tổng")
     @PreAuthorize("hasAuthority('THU_TIEN')")
     @PostMapping("/thu-phi")
     public ResponseEntity<PhieuThuDTO> thuPhi(@Valid @RequestBody ThuPhiRequest req) {
-        ThuPhiService.KetQua kq = thuPhiService.thu(req, BaoMat.idHienTai());
+        ThuPhiService.KetQua kq = kiemToan.thucHien("GHI_NHAN_THU_PHI", "PHIEU_THU",
+                com.bluemoon.service.kiemtoan.KiemToanService.DoiTuong.cua(req.bangKeId(), null, "Ghi nhận thu phí bảng kê #" + req.bangKeId()),
+                () -> thuPhiService.thu(req, BaoMat.idHienTai()), k -> phieu(k, "Ghi nhận thu phí bắt buộc"));
         return ResponseEntity.status(kq.moiTao() ? HttpStatus.CREATED : HttpStatus.OK).body(kq.phieu());
     }
 
@@ -46,7 +56,10 @@ public class ThuTienController {
     @PreAuthorize("hasAuthority('THU_TIEN')")
     @PostMapping("/dong-gop")
     public ResponseEntity<PhieuThuDTO> dongGop(@Valid @RequestBody DongGopRequest req) {
-        ThuPhiService.KetQua kq = dongGopService.ghiNhan(req, BaoMat.idHienTai());
+        ThuPhiService.KetQua kq = kiemToan.thucHien("GHI_NHAN_DONG_GOP", "PHIEU_THU",
+                com.bluemoon.service.kiemtoan.KiemToanService.DoiTuong.cua(req.dotDongGopId(), null,
+                        "Ghi nhận đóng góp đợt #" + req.dotDongGopId() + " cho hộ #" + req.hoDanId()),
+                () -> dongGopService.ghiNhan(req, BaoMat.idHienTai()), k -> phieu(k, "Ghi nhận đóng góp tự nguyện"));
         return ResponseEntity.status(kq.moiTao() ? HttpStatus.CREATED : HttpStatus.OK).body(kq.phieu());
     }
 

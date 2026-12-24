@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8">
+  <link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nhật ký kiểm toán – BlueMoon</title><link rel="stylesheet" href="css/layout.css"></head>
+<body>
+<main class="noi-dung">
+  <div class="tieu-de-trang"><div><h1>Nhật ký kiểm toán</h1><p>Ai đã làm gì, lúc nào, trên dữ liệu nào và kết quả ra sao. Nhật ký chỉ để xem, không sửa hay xóa được.</p></div></div>
+  <div class="thong-bao thong-tin">Ghi: tạo/sửa/ngừng/xóa hộ, ghi nhận thu phí, ghi nhận đóng góp, yêu cầu ghi bị từ chối quyền. Không lưu mật khẩu, token, CCCD hay số điện thoại.
+    Hệ thống chưa có chức năng hủy/hoàn tác khoản thu (mỗi bảng kê thu đủ một lần), nên chưa có bản ghi loại này.</div>
+  <form class="thanh-loc" id="form-loc">
+    <div><label class="nhan-truong" for="loai">Loại thao tác</label><select class="o-nhap" id="loai" name="loai"><option value="">Tất cả</option>
+      <option value="TAO_HO_DAN">Tạo hộ</option><option value="SUA_HO_DAN">Sửa hộ</option><option value="NGUNG_HO_DAN">Ngừng hộ</option><option value="XOA_HO_DAN">Xóa hộ</option>
+      <option value="GHI_NHAN_THU_PHI">Thu phí</option><option value="GHI_NHAN_DONG_GOP">Ghi nhận đóng góp</option><option value="TRUY_CAP_BI_TU_CHOI">Truy cập bị từ chối</option></select></div>
+    <div><label class="nhan-truong" for="ketQua">Kết quả</label><select class="o-nhap" id="ketQua" name="ketQua"><option value="">Tất cả</option>
+      <option value="THANH_CONG">Thành công</option><option value="THAT_BAI">Thất bại</option><option value="TU_CHOI">Bị từ chối</option></select></div>
+    <div><label class="nhan-truong" for="tenDangNhap">Người thực hiện</label><input class="o-nhap" id="tenDangNhap" name="tenDangNhap" placeholder="vd. thu01"></div>
+    <div><label class="nhan-truong" for="tuNgay">Từ ngày</label><input class="o-nhap" type="date" id="tuNgay" name="tuNgay"></div>
+    <div><label class="nhan-truong" for="denNgay">Đến ngày</label><input class="o-nhap" type="date" id="denNgay" name="denNgay"></div>
+    <button class="nut nut-chinh" type="submit">Lọc</button>
+  </form>
+  <div id="loi" class="thong-bao loi an" role="alert"></div>
+  <div class="vung-bang"><table class="bang"><thead><tr><th>Thời điểm</th><th>Người thực hiện</th><th>Loại thao tác</th><th>Đối tượng</th><th>Kết quả</th><th>Mô tả</th></tr></thead>
+    <tbody id="than-bang"><tr><td colspan="6" class="trang-thai-bang">Đang tải…</td></tr></tbody></table></div>
+  <div id="phan-trang"></div>
+</main>
+<script src="js/common.js"></script>
+<script src="js/auth.js"></script>
+<script>
+if (AUTH.batDauTrang('nhat-ky-kiem-toan', 'QUAN_TRI', 'Hệ thống / <b>Nhật ký kiểm toán</b>')) {
+  const form = document.getElementById('form-loc'), loi = document.getElementById('loi');
+  const MAU = { THANH_CONG: 'tt-xanh', THAT_BAI: 'tt-vang', TU_CHOI: 'tt-do' };
+  // Nhãn thao tác lấy từ chính ô lọc; mã gốc xem ở tooltip
+  const tenThaoTac = ma => [...form.loai.options].find(o => o.value === ma)?.text || ma;
+  const VAI_TRO = { QUAN_TRI: 'Quản trị', THANH_VIEN_BQT: 'Thành viên BQT' };
+  const DOI_TUONG = { HO_DAN: 'Hộ', PHIEU_THU: 'Phiếu thu' };
+  async function tai(p = 0) {
+    loi.classList.add('an');
+    try {
+      const k = await goiApi(`/nhat-ky-kiem-toan?page=${p}&size=20&` + truyVan(duLieuForm(form)));
+      document.getElementById('than-bang').innerHTML = k.items.length ? k.items.map(n => `<tr>
+          <td>${ngayGio(n.thoiDiem)}</td><td>${e(n.tenDangNhap || '—')}<div class="goi-y">${e(VAI_TRO[n.vaiTro] || n.vaiTro || '')}</div></td>
+          <td title="${e(n.loaiThaoTac)}">${e(tenThaoTac(n.loaiThaoTac))}</td><td>${e(DOI_TUONG[n.doiTuong] || n.doiTuong)} ${e(n.maDoiTuong || (n.doiTuongId ? '#' + n.doiTuongId : ''))}</td>
+          <td><span class="nhan-tt ${MAU[n.ketQua] || 'tt-xam'}">${e(n.tenKetQua)}</span>${n.maLoi ? '<div class="goi-y">' + e(n.maLoi) + '</div>' : ''}</td>
+          <td class="cho-xuong-dong">${e(n.moTa)}</td></tr>`).join('')
+        : '<tr><td colspan="6" class="trang-thai-bang">Chưa có bản ghi theo bộ lọc.</td></tr>';
+      document.getElementById('phan-trang').innerHTML = phanTrangHtml(k, 'taiTrang');
+    } catch (err) { loi.textContent = err.message; loi.classList.remove('an'); }
+  }
+  window.taiTrang = tai;
+  form.addEventListener('submit', ev => { ev.preventDefault(); tai(0); });
+  tai(0);
+}
+</script>
+</body></html>

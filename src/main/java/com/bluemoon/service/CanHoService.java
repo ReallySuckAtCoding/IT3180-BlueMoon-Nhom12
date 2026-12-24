@@ -65,7 +65,7 @@ public class CanHoService {
         dt.setNguoiGhiId(nguoiThucHienId);
         dienTichRepository.save(dt);
         nhatKyService.ghi(nguoiThucHienId, "TAO_CAN_HO", "CAN_HO", c.getId(),
-                "Tạo căn hộ " + ma + ", diện tích " + req.dienTich() + " m² từ " + req.ngayHieuLuc());
+                "Tạo căn hộ " + ma + ", diện tích " + req.dienTich() + " m² từ " + DinhDang.ngay(req.ngayHieuLuc()));
         return sangDTO(c, true);
     }
 
@@ -94,7 +94,7 @@ public class CanHoService {
             DienTichCanHo cu = dangMo.get();
             if (!req.ngayHieuLuc().isAfter(cu.getTuNgay())) {
                 throw LoiNghiepVu.xungDotTruong("NGAY_HIEU_LUC_KHONG_HOP_LE", "ngayHieuLuc",
-                        "Ngày hiệu lực phải sau " + cu.getTuNgay() + " (ngày bắt đầu của diện tích hiện hành).");
+                        "Ngày hiệu lực phải sau " + DinhDang.ngay(cu.getTuNgay()) + " (ngày bắt đầu của diện tích hiện hành).");
             }
             cu.setDenNgay(req.ngayHieuLuc());
         }
@@ -105,7 +105,7 @@ public class CanHoService {
         moi.setNguoiGhiId(nguoiThucHienId);
         dienTichRepository.save(moi);
         nhatKyService.ghi(nguoiThucHienId, "DOI_DIEN_TICH", "CAN_HO", c.getId(),
-                "Diện tích căn " + c.getMaCanHo() + " đổi thành " + req.dienTich() + " m² từ " + req.ngayHieuLuc());
+                "Diện tích căn " + c.getMaCanHo() + " đổi thành " + req.dienTich() + " m² từ " + DinhDang.ngay(req.ngayHieuLuc()));
         return sangDTO(c, true);
     }
 
@@ -115,7 +115,8 @@ public class CanHoService {
         if (c.getTrangThai() == TrangThaiHieuLuc.NGUNG) {
             throw LoiNghiepVu.xungDot("CAN_HO_DA_NGUNG", "Căn hộ đã ngừng hiệu lực.");
         }
-        if (hoDanRepository.findFirstByCanHoIdAndTrangThai(id, TrangThaiHieuLuc.HIEU_LUC).isPresent()) {
+        if (hoDanRepository.findByCanHoIdOrderByNgayBatDauDesc(id).stream()
+                .anyMatch(h -> h.getNgayNgung() == null || h.getNgayNgung().isAfter(LocalDate.now()))) {
             throw LoiNghiepVu.xungDot("CAN_HO_CON_HO_HIEN_HANH",
                     "Căn hộ đang có hộ hiện hành. Ngừng hiệu lực hộ trước khi ngừng căn hộ.");
         }
@@ -125,6 +126,11 @@ public class CanHoService {
     }
 
     // ---- hỗ trợ dùng chung với HoDanService ----
+    /** Khóa dòng căn hộ trong giao dịch tạo hộ (LG-10). */
+    CanHo khoa(Long id) {
+        return canHoRepository.khoa(id).orElseThrow(() -> LoiNghiepVu.khongTimThay("căn hộ"));
+    }
+
     CanHo tim(Long id) {
         return canHoRepository.findById(id).orElseThrow(() -> LoiNghiepVu.khongTimThay("căn hộ"));
     }
@@ -143,7 +149,8 @@ public class CanHoService {
 
     private CanHoDTO sangDTO(CanHo c, boolean coLichSu) {
         Optional<DienTichCanHo> dt = dienTichTai(c.getId(), LocalDate.now());
-        Optional<HoDan> ho = hoDanRepository.findFirstByCanHoIdAndTrangThai(c.getId(), TrangThaiHieuLuc.HIEU_LUC);
+        // LG-10: hộ hiện hành = hộ đang cư trú hôm nay (hộ ngừng với ngày tương lai vẫn hiện tới hết ngày trước ngày ngừng)
+        Optional<HoDan> ho = hoDanRepository.cuTruTai(c.getId(), LocalDate.now()).stream().findFirst();
         return new CanHoDTO(c.getId(), c.getMaCanHo(), c.getToaNha(), c.getTang(), c.getTrangThai(), c.getGhiChu(),
                 dt.map(DienTichCanHo::getDienTich).orElse(null), dt.map(DienTichCanHo::getTuNgay).orElse(null),
                 ho.map(HoDan::getMaHo).orElse(null), ho.map(HoDan::getId).orElse(null),
