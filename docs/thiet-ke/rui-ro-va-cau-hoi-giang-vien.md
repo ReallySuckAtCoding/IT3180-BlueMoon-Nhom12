@@ -12,6 +12,9 @@
 | GV-04 | Thu phí bắt buộc chỉ thu đủ một lần (không thu một phần) có phù hợp đề bài không? | Tài liệu API của nhóm có PARTIAL, bài mẫu Nhóm 13 cho thu nhiều lần | Thu đủ một lần (D17, QD-10) | Needs Lecturer Confirmation |
 | GV-05 | Có quy định số Sprint, Definition of Done, mẫu bảng phân công/biên bản bắt buộc không? | Thư mục GV "Nhóm 12" trên Drive chỉ có thư mục con rỗng | Theo mẫu sheet Sprint 0 của nhóm | Needs Lecturer Confirmation |
 | GV-06 | Nhóm không tổ chức Planning Poker, Sprint Review, Retrospective dạng họp; thay bằng Decision Log và After-action Notes có bằng chứng. Cách này có được chấp nhận khi chấm quy trình Scrum không? | Theo yêu cầu của nhóm; tránh hồ sơ họp không có thật | Skipped – không tổ chức họp theo yêu cầu | Needs Lecturer Confirmation |
+| GV-08 | Hệ thống có bắt buộc chức năng hủy/hoàn tác khoản thu (kèm lý do, người duyệt) không? Hiện phiếu thu không sửa/xóa (QD-10). | Yêu cầu Sprint 5 có "ai hủy/hoàn tác khoản thu" trong nhật ký | Chưa có chức năng; nhật ký sẵn sàng (D34) | Needs Lecturer Confirmation |
+| GV-09 | Có cần vai trò "kế toán" riêng và tài khoản cho cư dân không? | Kiểm thử Sprint 5 yêu cầu quyền admin, BQT, kế toán, cư dân | Kế toán ≈ thu01; cư dân chưa có tài khoản (D37) | Needs Lecturer Confirmation |
+| GV-10 | Thông báo trong ứng dụng (chưa email/SMS) có đủ cho yêu cầu nhắc phí quá hạn không? | Yêu cầu Sprint 5 | Thông báo trong ứng dụng (D32) | Needs Lecturer Confirmation |
 
 ## Rủi ro
 | Mã | Rủi ro | Mức | Ảnh hưởng | Cách giảm | Người theo dõi | Trạng thái |
@@ -25,3 +28,5 @@
 | R-08 | Người dùng cuối không có MySQL | Trung bình | App desktop báo lỗi cấu hình | Hướng dẫn cài MySQL + nạp 7 script trong README; thông báo lỗi rõ ràng | Hoàng Tùng Lâm | Mở |
 | R-09 | AC-010D mới làm một phần (chưa mở được trang thành viên/lịch sử từ báo cáo) | Thấp | Thiếu một ý AC | Thêm liên kết sang ho-dan/nhan-khau ở Sprint sau | Đoàn Trung Nghĩa | Mở |
 | R-10 | Chưa có buổi demo thật Sprint 3, 4 | Trung bình | Chưa ai luyện demo | Dùng kịch bản demo Sprint 4, mỗi người tự chạy | Nguyễn Gia Bảo | Mở |
+| R-11 | Khóa JWT không đặt sẵn → mỗi lần khởi động lại backend mọi người phải đăng nhập lại | Thấp | Phiền khi demo | Đặt `BLUEMOON_JWT_SECRET` ≥ 32 ký tự (bản desktop tự lưu khóa) | Hoàng Việt Anh | Mở |
+| R-12 | Migration Sprint 5 trừ 1 ngày ở `den_ngay` tạm trú/tạm vắng và thêm UNIQUE (căn, kỳ) | Trung bình | CSDL có dữ liệu trùng thì script dừng | Chạy câu SELECT kiểm tra trong `schema_sprint5_03_ky_thu.sql` trước, sửa dữ liệu trùng rồi chạy tiếp | Lường Nguyễn Anh Minh | Mở |

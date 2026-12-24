@@ -8,9 +8,9 @@
 </head>
 <body class="trang-don">
 <main class="hop-don rong" aria-labelledby="tieu-de">
-  <div class="logo-don"><span class="bieu-tuong">🌙</span>BlueMoon</div>
+  <div class="logo-don"><span class="bieu-tuong" aria-hidden="true">BM</span><span>BlueMoon<small>Quản lý cư dân và thu phí chung cư</small></span></div>
   <h1 id="tieu-de">Đăng ký tài khoản</h1>
-  <p class="mo-ta">Dành cho người được đề nghị tham gia Ban quản trị (GUI-02). Yêu cầu cần quản trị duyệt trước khi sử dụng.</p>
+  <p class="mo-ta">Dành cho người được đề nghị tham gia Ban quản trị. Yêu cầu cần quản trị duyệt trước khi sử dụng.</p>
   <div id="ket-qua" class="thong-bao thanh-cong an" role="status"></div>
   <form id="form-dang-ky" novalidate>
     <div class="loi-chung thong-bao loi an" role="alert"></div>
@@ -40,7 +40,7 @@
       <div class="truong">
         <label for="matKhau">Mật khẩu <span class="bat-buoc">*</span></label>
         <div class="o-mat-khau"><input class="o-nhap" id="matKhau" name="matKhau" type="password" autocomplete="new-password"><button type="button" aria-label="Hiện mật khẩu">Hiện</button></div>
-        <div class="goi-y">Ít nhất 12 ký tự (QD-03), có thể dùng khoảng trắng.</div>
+        <div class="goi-y">Ít nhất 12 ký tự, có thể dùng khoảng trắng.</div>
         <div class="loi-truong" data-cho="matKhau"></div>
       </div>
       <div class="truong">

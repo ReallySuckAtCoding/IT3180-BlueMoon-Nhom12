@@ -103,3 +103,13 @@ Không thêm quyền mới. Báo cáo và thống kê dùng lại quyền xem c�
 | GUI-14 Báo cáo dân cư (US-010) | bao-cao-dan-cu.html | GET /bao-cao/dan-cu, /bao-cao/dan-cu/xuat | HO_DAN_XEM | bqt01, xem01, admin |
 | – | – | GET /he-thong/suc-khoe | Không cần đăng nhập | Chỉ trả trạng thái, không trả dữ liệu |
 Tài liệu API gốc có `REPORT_VIEW`; nếu nhóm/GV muốn tách quyền báo cáo thì thêm quyền mới và sửa 4 controller (Part-04 phối hợp).
+
+## Bổ sung Sprint 5 (DỰ THẢO, D32–D37)
+Không thêm quyền mới.
+| Màn hình / API | Trang | Quyền | admin | phi01 | thu01 | xem01 | bqt01 |
+|---|---|---|---|---|---|---|---|
+| Thông báo trong ứng dụng, chuông trên thanh trên | thong-bao-ung-dung.html, GET/POST `/thong-bao-ung-dung…` | KHOAN_THU_XEM (Quản trị thấy tất cả) | ✔ | ✔ | ✔ | ✔ | không có thông báo |
+| Thẻ tài chính Trang chủ | trang-chu.html, GET `/trang-chu/tong-quan` (trường `taiChinh`) | KHOAN_THU_XEM hoặc Quản trị | ✔ | ✔ | ✔ | ✔ | ✖ (không có trường) |
+| MH-10 mở rộng | thong-ke-dong-gop.html, GET `/thong-ke/dong-gop/mh10`, `/thong-ke/dong-gop/ho/{id}` | KHOAN_THU_XEM | ✔ | ✔ | ✔ | ✔ | ✖ 403 |
+| Nhật ký kiểm toán | nhat-ky-kiem-toan.html, GET `/nhat-ky-kiem-toan` | QUAN_TRI | ✔ | ✖ | ✖ | ✖ | ✖ 403 |
+Vai trò "kế toán" được kiểm thử bằng thu01; cư dân chưa có tài khoản ở v1.0 (D37, GV-09).

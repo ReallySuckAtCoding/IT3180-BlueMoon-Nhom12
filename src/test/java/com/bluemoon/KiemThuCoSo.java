@@ -51,8 +51,31 @@ public abstract class KiemThuCoSo {
     @Autowired protected PhanBoThuPhiRepository phanBoRepo;
     @Autowired protected PhieuThuRepository phieuThuRepo;
 
+    /**
+     * Sprint 5 (LG-19): API không còn cho tạo đợt đã qua; ca kiểm thử cần đợt cũ thì ghi thẳng vào CSDL,
+     * giống dữ liệu đợt được tạo từ trước.
+     */
+    protected long taoDotCu(String ten, java.time.LocalDate tu, java.time.LocalDate den) {
+        com.bluemoon.model.DotDongGop d = new com.bluemoon.model.DotDongGop();
+        d.setTen(ten);
+        d.setMucDich("Đợt cũ dùng cho kiểm thử");
+        d.setTuNgay(tu);
+        d.setDenNgay(den);
+        d.setMaDot("DOT-" + tu.getYear() + "-" + (90 + dotRepo.count()));
+        return dotRepo.save(d).getId();
+    }
+
+    @Autowired protected com.bluemoon.repository.ThongBaoUngDungRepository thongBaoRepo;   // Sprint 5
+    @Autowired protected com.bluemoon.repository.ThongBaoDaDocRepository thongBaoDaDocRepo; // Sprint 5
+    @Autowired protected com.bluemoon.repository.NhatKyKiemToanRepository kiemToanRepo;     // Sprint 5
+    @Autowired protected org.springframework.jdbc.core.JdbcTemplate jdbc;
+
     @BeforeEach
     void datLai() {
+        // Sprint 5: audit log không có hàm xóa trong mã; CSDL thử H2 được dọn bằng SQL trực tiếp
+        jdbc.update("delete from nhat_ky_kiem_toan");
+        thongBaoDaDocRepo.deleteAll();
+        thongBaoRepo.deleteAll();
         phieuThuRepo.deleteAll();
         phanBoRepo.deleteAll();
         giaoDichThuPhiRepo.deleteAll();

@@ -5,7 +5,7 @@
 <title>Hộ dân – BlueMoon</title><link rel="stylesheet" href="css/layout.css"></head>
 <body>
 <main class="noi-dung">
-  <div class="tieu-de-trang"><div><h1>Hộ dân</h1><p>GUI-07 Danh sách · GUI-08 Chi tiết · GUI-09 Tạo/sửa · BM-US-006</p></div>
+  <div class="tieu-de-trang"><div><h1>Hộ dân</h1><p>Tra cứu hộ, xem chi tiết và lịch sử thay đổi của từng hộ.</p></div>
     <button class="nut nut-chinh an" type="button" id="nut-tao">+ Tạo hồ sơ hộ</button></div>
   <div class="luoi-tach">
     <section>
@@ -96,9 +96,9 @@ if (AUTH.batDauTrang('ho-dan', 'HO_DAN_XEM', 'Dân cư / <b>Hộ dân</b>')) {
   async function moTao() {
     let canTrong = [];
     try { canTrong = (await goiApi('/can-ho?conTrong=true&trangThai=HIEU_LUC&size=100')).items; } catch (err) { toast(err.message, 'loi'); return; }
-    const hop = moHopThoai('Tạo hồ sơ hộ (GUI-09)', `
+    const hop = moHopThoai('Tạo hồ sơ hộ', `
       <form id="form-tao" novalidate><div class="loi-chung thong-bao loi an" role="alert"></div>
-      <p class="chu-thich">Mã hộ và mã căn hộ là hai định danh riêng (QD-05). Mỗi căn chỉ có một hộ hiện hành.</p>
+      <p class="chu-thich">Mã hộ và mã căn hộ là hai định danh riêng. Mỗi căn chỉ có một hộ hiện hành.</p>
       <div class="luoi-2">
         <div class="truong"><label for="maHo">Mã hộ <span class="bat-buoc">*</span></label>
           <input class="o-nhap" id="maHo" name="maHo" maxlength="20" placeholder="vd. HD021"><div class="loi-truong" data-cho="maHo"></div></div>
