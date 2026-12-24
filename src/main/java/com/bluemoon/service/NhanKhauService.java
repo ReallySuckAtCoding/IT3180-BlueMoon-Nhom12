@@ -36,7 +36,7 @@ public class NhanKhauService {
     public TrangKetQua<NhanKhauDTO> timKiem(String tuKhoa, Long hoDanId, Boolean dangCuTru, LocalDate ngay,
                                             int page, int size) {
         NguoiDungService.kiemTraPhanTrang(page, size);
-        String tk = tuKhoa == null || tuKhoa.isBlank() ? null : tuKhoa.trim();
+        String tk = com.bluemoon.repository.TimKiemLike.thoat(tuKhoa); // LG-16: % và _ tìm đúng nghĩa đen
         LocalDate d = ngay == null ? LocalDate.now() : ngay;
         return TrangKetQua.tu(nhanKhauRepository.timKiem(tk, hoDanId, dangCuTru, d,
                 PageRequest.of(page, size, Sort.by("hoTen").and(Sort.by("id")))), n -> sangDTO(n, false));
@@ -57,7 +57,7 @@ public class NhanKhauService {
         kiemTraNgay(req.ngaySinh(), req.ngayGhiNhan());
         if (req.ngayGhiNhan().isBefore(h.getNgayBatDau())) {
             throw LoiNghiepVu.duLieuSai("ngayGhiNhan",
-                    "Ngày ghi nhận không được trước ngày bắt đầu của hộ (" + h.getNgayBatDau() + ").");
+                    "Ngày ghi nhận không được trước ngày bắt đầu của hộ (" + DinhDang.ngay(h.getNgayBatDau()) + ").");
         }
         String dinhDanh = NguoiDungService.rongThanhNull(req.soDinhDanh());
         if (dinhDanh != null && nhanKhauRepository.existsBySoDinhDanh(dinhDanh)) {
@@ -97,7 +97,7 @@ public class NhanKhauService {
 
         nhatKyService.ghi(nguoiThucHienId, "TAO_NHAN_KHAU", "NHAN_KHAU", n.getId(),
                 "Thêm nhân khẩu " + n.getMaNhanKhau() + " " + n.getHoTen() + " vào hộ " + h.getMaHo()
-                        + " (" + req.quanHe().getTen() + ") từ " + req.ngayGhiNhan());
+                        + " (" + req.quanHe().getTen() + ") từ " + DinhDang.ngay(req.ngayGhiNhan()));
         return sangDTO(n, true);
     }
 
@@ -147,7 +147,7 @@ public class NhanKhauService {
 
     private static void kiemTraNgay(LocalDate ngaySinh, LocalDate ngayGhiNhan) {
         if (ngaySinh.isAfter(ngayGhiNhan)) {
-            throw LoiNghiepVu.duLieuSai("ngaySinh", "Ngày sinh không được sau ngày ghi nhận (QD-06).");
+            throw LoiNghiepVu.duLieuSai("ngaySinh", "Ngày sinh không được sau ngày ghi nhận.");
         }
         if (ngaySinh.isAfter(LocalDate.now())) {
             throw LoiNghiepVu.duLieuSai("ngaySinh", "Ngày sinh không được sau ngày hôm nay.");

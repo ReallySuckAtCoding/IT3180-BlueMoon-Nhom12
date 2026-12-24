@@ -24,14 +24,15 @@ public interface NhanKhauRepository extends JpaRepository<NhanKhau, Long> {
     boolean existsBySoDinhDanhAndIdNot(String soDinhDanh, Long id);
 
     /**
+     * LG-16 (Sprint 5): :tuKhoa phải được thoát bằng TimKiemLike.thoat (ký tự thoát '!') để % và _ tìm đúng nghĩa đen.
      * Tìm nhân khẩu theo tên/mã/định danh; lọc theo hộ và trạng thái cư trú tại ngày cho trước.
      * dangCuTru: null = tất cả, true = đang thuộc một hộ tại ngày, false = không thuộc hộ nào tại ngày.
      */
     @Query("""
             select n from NhanKhau n
-            where (:tuKhoa is null or lower(n.hoTen) like lower(concat('%', :tuKhoa, '%'))
-                   or lower(n.maNhanKhau) like lower(concat('%', :tuKhoa, '%'))
-                   or n.soDinhDanh like concat('%', :tuKhoa, '%'))
+            where (:tuKhoa is null or lower(n.hoTen) like lower(concat('%', :tuKhoa, '%')) escape '!'
+                   or lower(n.maNhanKhau) like lower(concat('%', :tuKhoa, '%')) escape '!'
+                   or n.soDinhDanh like concat('%', :tuKhoa, '%') escape '!')
               and (:hoDanId is null or exists (select c from CuTru c where c.nhanKhau = n and c.hoDan.id = :hoDanId
                      and c.tuNgay <= :ngay and (c.denNgay is null or c.denNgay > :ngay)))
               and (:dangCuTru is null

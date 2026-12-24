@@ -137,6 +137,8 @@ public class KyThuService {
         hienCo.values().stream()
                 .filter(b -> b.getTrangThai() == TrangThaiBangKe.DU_THAO && dsHo.stream().noneMatch(h -> h.getId().equals(b.getHoDan().getId())))
                 .forEach(bangKeRepository::delete);
+        bangKeRepository.flush(); // xóa trước khi thêm để không vướng UNIQUE (can_ho_id, ky) – LG-22
+        Map<Long, String> chongLan = loiTrungCan(dauKy, dsHo);
         for (HoDan h : dsHo) {
             BangKeThu b = hienCo.get(h.getId());
             if (b != null && b.getTrangThai() != TrangThaiBangKe.DU_THAO) {
@@ -144,14 +146,16 @@ public class KyThuService {
                 continue;
             }
             KetQuaTinh kq = tinh(h, dauKy, dsLoai);
+            if (chongLan.containsKey(h.getId())) kq.loi.add(chongLan.get(h.getId()));
             if (!kq.loi.isEmpty()) {
                 soLoi++;
-                if (b != null) bangKeRepository.delete(b); // dự thảo cũ không còn đủ dữ liệu thì không giữ để phát hành nhầm
+                if (b != null) { bangKeRepository.delete(b); bangKeRepository.flush(); } // dự thảo cũ không còn đủ dữ liệu thì không giữ để phát hành nhầm
                 continue;
             }
             if (b == null) {
                 b = new BangKeThu();
                 b.setHoDan(h);
+                b.setCanHo(h.getCanHo());
                 b.setKy(dauKy);
                 soMoi++;
             } else {
@@ -185,12 +189,15 @@ public class KyThuService {
         List<LoaiPhi> dsLoai = loaiPhiRepository.findAll(Sort.by("id"));
         List<BangKeThu> duThao = bangKeRepository.khoaTheoKyVaTrangThai(dauKy, TrangThaiBangKe.DU_THAO);
         List<KyThuDTO.HoLoi> biChan = new ArrayList<>(hoLoi(dauKy, dsLoai, duThao));
+        Map<Long, String> chongLanKhiPhatHanh = loiTrungCan(dauKy, hoHieuLucTai(dauKy));
         List<String> ma = new ArrayList<>();
         BigDecimal tong = BigDecimal.ZERO;
         LocalDateTime luc = LocalDateTime.now();
         for (BangKeThu b : duThao) {
             // Kiểm tra lại ngay lúc phát hành: dữ liệu đổi sau khi lập dự thảo thì tính theo dữ liệu mới nhất tại ngày 1 (AC-014B)
             KetQuaTinh kq = tinh(b.getHoDan(), dauKy, dsLoai);
+            String trungCan = chongLanKhiPhatHanh.get(b.getHoDan().getId());
+            if (trungCan != null) kq.loi.add(trungCan);
             if (!kq.loi.isEmpty()) {
                 biChan.add(new KyThuDTO.HoLoi(b.getHoDan().getId(), b.getHoDan().getMaHo(), b.getHoDan().getCanHo().getMaCanHo(),
                         b.getHoDan().getTenChuHo(), kq.loi));
@@ -214,7 +221,7 @@ public class KyThuService {
         bangKeRepository.flush();
         nhatKyService.ghi(nguoiThucHienId, "PHAT_HANH_KY_THU", "KY_THU", null,
                 "Phát hành " + ma.size() + " thông báo kỳ " + ym.format(HIEN_THI) + ", tổng " + tong.toPlainString()
-                        + " đ, hạn nộp " + hanNop + (biChan.isEmpty() ? "" : "; chặn " + biChan.size() + " hộ lỗi dữ liệu"));
+                        + " đ, hạn nộp " + DinhDang.ngay(hanNop) + (biChan.isEmpty() ? "" : "; chặn " + biChan.size() + " hộ lỗi dữ liệu"));
         String tb = "Đã phát hành thành công " + ma.size() + " thông báo thu phí kỳ " + ym.format(HIEN_THI) + "."
                 + (biChan.isEmpty() ? "" : " " + biChan.size() + " hộ lỗi dữ liệu không được phát hành.");
         return new PhatHanhDTO(ym.format(DINH_DANG_THANG), hanNop, ma.size(), tong, ma, biChan, tb);
@@ -294,15 +301,43 @@ public class KyThuService {
                 .toList();
     }
 
+    /**
+     * LG-22 (Sprint 5): một căn chỉ được một thông báo phí mỗi kỳ. Nếu dữ liệu cũ (trước khi sửa LG-10) còn hai hộ cùng cư trú
+     * tại ngày 1 của kỳ ở một căn, cả hai hộ bị đưa vào danh sách lỗi thay vì sinh hai bảng kê; bảng kê đã phát hành của căn
+     * được giữ và hộ còn lại bị chặn. Trả về hoDanId → lý do.
+     */
+    Map<Long, String> loiTrungCan(LocalDate dauKy, List<HoDan> dsHo) {
+        Map<Long, List<HoDan>> theoCan = new HashMap<>();
+        dsHo.forEach(h -> theoCan.computeIfAbsent(h.getCanHo().getId(), k -> new ArrayList<>()).add(h));
+        Map<Long, BangKeThu> daCoTheoCan = new HashMap<>();
+        bangKeRepository.theoKy(dauKy).forEach(b -> daCoTheoCan.put(b.getCanHo().getId(), b));
+        Map<Long, String> kq = new HashMap<>();
+        for (List<HoDan> ds : theoCan.values()) {
+            if (ds.size() < 2) continue;
+            HoDan dau = ds.get(0);
+            BangKeThu daCo = daCoTheoCan.get(dau.getCanHo().getId());
+            String maCacHo = ds.stream().map(HoDan::getMaHo).sorted().reduce((a, b) -> a + ", " + b).orElse("");
+            for (HoDan h : ds) {
+                if (daCo != null && daCo.getTrangThai() != TrangThaiBangKe.DU_THAO && daCo.getHoDan().getId().equals(h.getId())) continue;
+                kq.put(h.getId(), "Căn " + h.getCanHo().getMaCanHo() + " có " + ds.size() + " hộ cùng cư trú tại " + hienThi(dauKy)
+                        + " (" + maCacHo + "). Một căn chỉ được một thông báo phí mỗi kỳ: sửa ngày ngừng/ngày bắt đầu của hộ trước khi lập kỳ.");
+            }
+        }
+        return kq;
+    }
+
     /** Hộ hiệu lực tại ngày 1 nhưng chưa có bảng kê và không tính được (Tab lỗi). */
     private List<KyThuDTO.HoLoi> hoLoi(LocalDate dauKy, List<LoaiPhi> dsLoai, List<BangKeThu> daCo) {
         List<Long> coBangKe = new ArrayList<>();
         daCo.forEach(b -> coBangKe.add(b.getHoDan().getId()));
         bangKeRepository.theoKy(dauKy).forEach(b -> coBangKe.add(b.getHoDan().getId()));
         List<KyThuDTO.HoLoi> kq = new ArrayList<>();
-        for (HoDan h : hoHieuLucTai(dauKy)) {
+        List<HoDan> dsHo = hoHieuLucTai(dauKy);
+        Map<Long, String> chongLan = loiTrungCan(dauKy, dsHo);
+        for (HoDan h : dsHo) {
             if (coBangKe.contains(h.getId())) continue;
             KetQuaTinh t = tinh(h, dauKy, dsLoai);
+            if (chongLan.containsKey(h.getId())) t.loi.add(chongLan.get(h.getId()));
             if (!t.loi.isEmpty()) {
                 kq.add(new KyThuDTO.HoLoi(h.getId(), h.getMaHo(), h.getCanHo().getMaCanHo(), h.getTenChuHo(), t.loi));
             }
