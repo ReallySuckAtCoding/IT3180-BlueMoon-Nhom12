@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8">
+  <link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thông báo – BlueMoon</title><link rel="stylesheet" href="css/layout.css"></head>
+<body>
+<main class="noi-dung">
+  <div class="tieu-de-trang"><div><h1>Thông báo</h1><p>Hộ quá hạn phí bắt buộc và các đợt đóng góp mới mở.</p></div>
+    <div class="nhom-nut"><button class="nut nut-phu" type="button" id="nut-doc-het">Đánh dấu tất cả đã đọc</button></div></div>
+  <div class="thong-bao thong-tin">Chưa gửi email/SMS: thông báo chỉ hiện trong ứng dụng. Mỗi sự kiện chỉ có một thông báo, không lặp lại khi hệ thống quét lại.</div>
+  <form class="thanh-loc" id="form-loc">
+    <div><label class="nhan-truong" for="loai">Loại</label><select class="o-nhap" id="loai" name="loai">
+      <option value="">Tất cả</option><option value="QUA_HAN_PHI">Quá hạn phí bắt buộc</option><option value="DOT_DONG_GOP_MOI">Đợt đóng góp mới</option></select></div>
+    <div><label class="nhan-truong" for="chiChuaDoc">Hiển thị</label><select class="o-nhap" id="chiChuaDoc" name="chiChuaDoc">
+      <option value="false">Tất cả</option><option value="true">Chỉ chưa đọc</option></select></div>
+    <button class="nut nut-chinh" type="submit">Lọc</button>
+  </form>
+  <div id="loi" class="thong-bao loi an" role="alert"></div>
+  <p class="goi-y" id="tom-tat"></p>
+  <div id="ds-thong-bao"><div class="trang-thai-bang">Đang tải…</div></div>
+  <div id="phan-trang"></div>
+</main>
+<script src="js/common.js"></script>
+<script src="js/thong-bao.js"></script>
+<script src="js/auth.js"></script>
+<script>
+if (AUTH.batDauTrang('thong-bao-ung-dung', 'KHOAN_THU_XEM', 'Tra cứu & báo cáo / <b>Thông báo</b>')) {
+  const form = document.getElementById('form-loc'), loi = document.getElementById('loi');
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('loai')) form.loai.value = qs.get('loai');
+  async function tai(p = 0) {
+    loi.classList.add('an');
+    try {
+      const k = await goiApi(`/thong-bao-ung-dung?page=${p}&size=20&` + truyVan({ loai: form.loai.value, chiChuaDoc: form.chiChuaDoc.value }));
+      document.getElementById('tom-tat').textContent = `${k.tongSo} thông báo · ${k.soChuaDoc} chưa đọc`;
+      document.getElementById('ds-thong-bao').innerHTML = k.items.length ? k.items.map(t => `
+        <div class="the" style="padding:16px 20px;margin-bottom:12px;${t.daDoc ? 'opacity:.8' : 'border-left:3px solid var(--chinh)'}" data-id="${t.id}">
+          <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <span><span class="nhan-tt ${t.loai === 'QUA_HAN_PHI' ? 'tt-do' : 'tt-lam'}">${e(THONG_BAO.ICON[t.loai] || 'Thông báo')}</span> <b>${e(t.tieuDe)}</b></span>
+            <span class="goi-y">${ngayGio(t.thoiDiemTao)} ${t.daDoc ? '<span class="nhan-tt tt-xam">Đã đọc</span>' : '<span class="nhan-tt tt-vang">Mới</span>'}
+              ${t.conHieuLuc === false ? '<span class="nhan-tt tt-xanh">Đã nộp</span>' : ''}</span></div>
+          <p style="margin:8px 0">${e(t.noiDung)}</p>
+          <div class="nhom-nut">${t.lienKet ? `<a class="nut nut-phu nut-nho" href="${e(t.lienKet)}" data-mo="${t.id}">Mở</a>` : ''}
+            ${t.daDoc ? '' : `<button class="nut nut-phu nut-nho" type="button" data-doc="${t.id}">Đánh dấu đã đọc</button>`}</div>
+        </div>`).join('')
+        : '<div class="the trang-thai-bang">Không có thông báo nào theo bộ lọc.</div>';
+      document.getElementById('phan-trang').innerHTML = phanTrangHtml(k, 'taiTrang');
+      document.querySelectorAll('[data-doc]').forEach(b => b.addEventListener('click', async () => {
+        try { await goiApi('/thong-bao-ung-dung/' + b.dataset.doc + '/da-doc', { method: 'POST' }); THONG_BAO.capNhat(); tai(p); } catch (err) { toast(err.message, 'loi'); }
+      }));
+      document.querySelectorAll('[data-mo]').forEach(a => a.addEventListener('click', async ev => {
+        ev.preventDefault();
+        try { await goiApi('/thong-bao-ung-dung/' + a.dataset.mo + '/da-doc', { method: 'POST' }); } catch (err) { /* vẫn mở trang */ }
+        location.href = a.getAttribute('href');
+      }));
+    } catch (err) { loi.textContent = err.message; loi.classList.remove('an'); }
+  }
+  window.taiTrang = tai;
+  form.addEventListener('submit', ev => { ev.preventDefault(); tai(0); });
+  document.getElementById('nut-doc-het').addEventListener('click', async () => {
+    try { const r = await goiApi('/thong-bao-ung-dung/da-doc-tat-ca', { method: 'POST' }); toast(r.thong_bao); THONG_BAO.capNhat(); tai(0); } catch (err) { toast(err.message, 'loi'); }
+  });
+  tai(0);
+}
+</script>
+</body></html>

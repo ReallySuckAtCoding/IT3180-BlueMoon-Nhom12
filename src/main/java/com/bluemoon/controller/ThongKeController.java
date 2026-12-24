@@ -35,4 +35,28 @@ public class ThongKeController {
                                                 @RequestParam(required = false) String ngayChot) {
         return service.thongKeDongGop(dotId, ngayChot);
     }
+
+    // ======================== Sprint 5 – MH-10 mở rộng (Phần 04) ========================
+    private final com.bluemoon.service.thongke.ThongKeDongGopService thongKeDongGopService;
+
+    @io.swagger.v3.oas.annotations.Operation(summary = "MH-10 (Sprint 5): mục tiêu, thực nhận, % hoàn thành, theo ngày/so sánh đợt, "
+            + "hộ chưa đóng góp (không phải nợ); lọc khoảng ngày, tòa, tầng")
+    @PreAuthorize("hasAuthority('KHOAN_THU_XEM')")
+    @GetMapping("/dong-gop/mh10")
+    public com.bluemoon.service.thongke.ThongKeDongGopService.KetQua dongGopMh10(
+            @RequestParam(required = false) Long dotId,
+            @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate tuNgay,
+            @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate denNgay,
+            @RequestParam(required = false) String toaNha,
+            @RequestParam(required = false) Integer tang) {
+        return thongKeDongGopService.thongKe(new com.bluemoon.service.thongke.ThongKeDongGopService.BoLoc(dotId, tuNgay, denNgay, toaNha, tang));
+    }
+
+    @io.swagger.v3.oas.annotations.Operation(summary = "MH-10 (Sprint 5): chi tiết giao dịch đóng góp của một hộ (kèm số phiếu để in lại biên nhận)")
+    @PreAuthorize("hasAuthority('KHOAN_THU_XEM')")
+    @GetMapping("/dong-gop/ho/{hoDanId}")
+    public com.bluemoon.service.thongke.ThongKeDongGopService.ChiTietHo dongGopCuaHo(@org.springframework.web.bind.annotation.PathVariable Long hoDanId,
+                                                                                  @RequestParam(required = false) Long dotId) {
+        return thongKeDongGopService.chiTietHo(hoDanId, dotId);
+    }
 }

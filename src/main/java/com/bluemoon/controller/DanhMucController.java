@@ -26,6 +26,7 @@ public class DanhMucController {
     private final HoDanRepository hoDanRepository;
     private final CanHoRepository canHoRepository;
     private final NguoiDungRepository nguoiDungRepository;
+    private final com.bluemoon.service.trangchu.TrangChuService trangChuService; // Sprint 5
 
     /** Danh mục vai trò/quyền/trạng thái dùng cho giao diện phân quyền. */
     @GetMapping("/danh-muc/phan-quyen")
@@ -44,7 +45,11 @@ public class DanhMucController {
         boolean quanTri = nd.vaiTro() == VaiTro.QUAN_TRI;
         Long soCan = xemHo ? canHoRepository.countByTrangThai(TrangThaiHieuLuc.HIEU_LUC) : null;
         Long soHo = xemHo ? hoDanRepository.countByTrangThai(TrangThaiHieuLuc.HIEU_LUC) : null;
-        return new TongQuanDTO(soHo, soCan, xemHo ? Math.max(0, soCan - soHo) : null,
-                quanTri ? nguoiDungRepository.countByTrangThai(TrangThaiTaiKhoan.CHO_DUYET) : null);
+        // Sprint 5 (LG-10): căn trống = căn không có hộ nào cư trú hôm nay (hộ ngừng với ngày tương lai vẫn đang ở)
+        Long soCanTrong = xemHo ? Math.max(0, soCan - hoDanRepository.demCanCoHoCuTruTai(java.time.LocalDate.now())) : null;
+        boolean xemThu = nd.quyen().contains(Quyen.KHOAN_THU_XEM) || quanTri;
+        return new TongQuanDTO(soHo, soCan, soCanTrong,
+                quanTri ? nguoiDungRepository.countByTrangThai(TrangThaiTaiKhoan.CHO_DUYET) : null,
+                xemThu ? trangChuService.taiChinh() : null);
     }
 }
