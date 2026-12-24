@@ -5,8 +5,16 @@
 <title>Trang chủ – BlueMoon</title><link rel="stylesheet" href="css/layout.css"></head>
 <body>
 <main class="noi-dung" id="noi-dung">
-  <div class="tieu-de-trang"><div><h1 id="loi-chao">Trang chủ</h1><p>GUI-00 · Tổng quan theo quyền của bạn</p></div></div>
+  <div class="tieu-de-trang"><div><h1 id="loi-chao">Trang chủ</h1><p>Tổng quan theo quyền của bạn.</p></div></div>
   <div class="hang-so-lieu" id="so-lieu"><div class="trang-thai-bang">Đang tải…</div></div>
+  <!-- Sprint 5 (Phần 04): số liệu tài chính, chỉ hiện với người có quyền Xem khoản thu -->
+  <div class="the an" id="the-tai-chinh">
+    <h2>Tài chính <span class="goi-y" id="tc-ky"></span></h2>
+    <div class="hang-so-lieu" id="tai-chinh"></div>
+    <p class="goi-y" id="tc-ghi-chu"></p>
+    <h2 style="margin-top:20px">Đợt đóng góp đang mở</h2>
+    <div id="dot-dang-mo"></div>
+  </div>
   <div class="the">
     <h2>Lối tắt</h2>
     <div class="nhom-nut" id="loi-tat"></div>
@@ -14,7 +22,7 @@
   <div class="the">
     <h2>Quyền của bạn</h2>
     <div id="quyen"></div>
-    <p class="goi-y">Nếu quản trị thay đổi vai trò hoặc quyền, phiên hiện tại hết hiệu lực và bạn cần đăng nhập lại (QD-04).</p>
+    <p class="goi-y">Nếu quản trị thay đổi vai trò hoặc quyền, phiên hiện tại hết hiệu lực và bạn cần đăng nhập lại.</p>
   </div>
 </main>
 <script src="js/common.js"></script>
@@ -23,15 +31,15 @@
   if (AUTH.batDauTrang('trang-chu', null, '<b>Trang chủ</b>')) (async () => {
     const n = AUTH.nguoiDung();
     document.getElementById('loi-chao').textContent = 'Xin chào, ' + n.hoTen;
-    const tenQuyen = { HO_DAN_XEM: 'Xem hộ và căn hộ', HO_DAN_SUA: 'Tạo/sửa hộ và căn hộ' };
+    const tenQuyen = { HO_DAN_XEM: 'Xem hộ và căn hộ', HO_DAN_SUA: 'Tạo/sửa hộ và căn hộ', KHOAN_THU_XEM: 'Xem khoản thu', KHOAN_THU_CAU_HINH: 'Cấu hình khoản thu', THU_TIEN: 'Thu tiền' };
     document.getElementById('quyen').innerHTML = `<dl class="danh-sach-thong-tin">
       <dt>Vai trò</dt><dd>${e({ QUAN_TRI: 'Quản trị', THANH_VIEN_BQT: 'Thành viên BQT' }[n.vaiTro] || '—')}</dd>
       <dt>Quyền nghiệp vụ</dt><dd>${(n.danhSachQuyen || []).map(q => `<span class="nhan-tt tt-lam">${e(tenQuyen[q] || q)}</span>`).join(' ') || 'Chưa được giao quyền nghiệp vụ'}</dd></dl>`;
     const loiTat = [];
     if (AUTH.coQuyen('HO_DAN_XEM')) loiTat.push('<a class="nut nut-phu" href="ho-dan.html">Tra cứu hộ dân</a>', '<a class="nut nut-phu" href="can-ho.html">Danh sách căn hộ</a>');
-    if (AUTH.coQuyen('HO_DAN_SUA')) loiTat.push('<a class="nut nut-chinh" href="ho-dan.html?tao=1">+ Tạo hồ sơ hộ</a>');
+    if (AUTH.coQuyen('HO_DAN_SUA')) loiTat.push('<a class="nut nut-phu" href="ho-dan.html?tao=1">+ Tạo hồ sơ hộ</a>');
     if (AUTH.coQuyen('KHOAN_THU_XEM')) loiTat.push('<a class="nut nut-phu" href="ky-thu.html">Kỳ thu &amp; phát hành</a>');
-    if (AUTH.coQuyen('THU_TIEN')) loiTat.push('<a class="nut nut-chinh" href="thu-phi.html">Thu phí</a>', '<a class="nut nut-phu" href="thu-dong-gop.html">Ghi nhận đóng góp</a>');
+    if (AUTH.coQuyen('THU_TIEN')) loiTat.push('<a class="nut nut-phu" href="thu-phi.html">Thu phí</a>', '<a class="nut nut-phu" href="thu-dong-gop.html">Ghi nhận đóng góp</a>');
     if (AUTH.laQuanTri()) loiTat.push('<a class="nut nut-phu" href="phan-quyen.html">Duyệt yêu cầu đăng ký</a>');
     loiTat.push('<a class="nut nut-phu" href="ho-so.html">Thông tin cá nhân</a>');
     document.getElementById('loi-tat').innerHTML = loiTat.join('');
@@ -43,6 +51,23 @@
       document.getElementById('so-lieu').innerHTML = o.length
         ? o.map(([nhan, so]) => `<div class="o-so-lieu"><div class="so">${e(so)}</div><div class="nhan">${e(nhan)}</div></div>`).join('')
         : '<div class="o-so-lieu"><div class="nhan">Bạn chưa được giao quyền xem số liệu nghiệp vụ.</div></div>';
+      const tc = t.taiChinh;
+      if (tc) {
+        document.getElementById('the-tai-chinh').classList.remove('an');
+        document.getElementById('tc-ky').textContent = tc.kyHienTai ? '· kỳ ' + thangVN(tc.kyHienTai) : '';
+        document.getElementById('tai-chinh').innerHTML = [
+          ['tc-da-thu', 'Đã thu trong kỳ', tien(tc.daThu), 'thong-ke-thu-phi.html' + (tc.kyHienTai ? '?thang=' + tc.kyHienTai : '')],
+          ['tc-con-thieu', 'Còn thiếu trong kỳ', tien(tc.conThieu), 'thong-ke-thu-phi.html' + (tc.kyHienTai ? '?thang=' + tc.kyHienTai : '')],
+          ['tc-qua-han', 'Hộ quá hạn phí bắt buộc (mọi kỳ)' + (tc.soHoQuaHan ? ' · ' + tien(tc.tienQuaHan) : ''), tc.soHoQuaHan + ' hộ', 'thong-bao-ung-dung.html?loai=QUA_HAN_PHI'],
+          ['tc-dot-mo', 'Đợt đóng góp đang mở', tc.dotDangMo.length, 'thong-ke-dong-gop.html'],
+        ].map(([id, nhan, so, href]) => `<a class="o-so-lieu" href="${href}" style="text-decoration:none"><div class="so" id="${id}">${e(so)}</div><div class="nhan">${e(nhan)}</div></a>`).join('');
+        document.getElementById('tc-ghi-chu').textContent = tc.ghiChu.replace(/[^.]$/, '$&.') + (tc.tyLeDaThu !== null ? ' Tỷ lệ đã thu theo tiền: ' + tyLe(tc.tyLeDaThu) + '.' : '')
+          + ' Đã thu/còn thiếu khớp màn hình Thống kê phí bắt buộc của kỳ; số hộ quá hạn tính trên mọi kỳ đã phát hành, tới hôm nay.';
+        document.getElementById('dot-dang-mo').innerHTML = tc.dotDangMo.length ? '<div class="vung-bang"><table class="bang"><thead><tr><th>Mã đợt</th><th>Tên đợt</th><th>Hạn</th><th class="so">Đã nhận</th><th class="so">Mục tiêu</th><th class="so">Hộ tham gia</th></tr></thead><tbody>'
+          + tc.dotDangMo.map(d => `<tr><td><a href="thong-ke-dong-gop.html?dotId=${d.id}"><b>${e(d.maDot)}</b></a></td><td>${e(d.ten)}</td><td>${ngay(d.denNgay)}</td>
+              <td class="so">${tien(d.tongDaNhan)}</td><td class="so">${d.mucTieu ? tien(d.mucTieu) + ' (' + tyLe(d.phanTramMucTieu) + ')' : '—'}</td><td class="so">${d.soHoThamGia}</td></tr>`).join('') + '</tbody></table></div>'
+          : '<p class="goi-y">Không có đợt nào đang mở.</p>';
+      }
     } catch (err) {
       document.getElementById('so-lieu').innerHTML = `<div class="thong-bao loi">${e(err.message)}</div>`;
     }
