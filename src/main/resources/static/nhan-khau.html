@@ -5,7 +5,7 @@
 <title>Nhân khẩu – BlueMoon</title><link rel="stylesheet" href="css/layout.css"></head>
 <body>
 <main class="noi-dung">
-  <div class="tieu-de-trang"><div><h1>Nhân khẩu</h1><p>GUI-10 Danh sách · Thêm/sửa nhân khẩu gắn hộ · BM-US-007</p></div>
+  <div class="tieu-de-trang"><div><h1>Nhân khẩu</h1><p>Danh sách nhân khẩu, thêm mới và cập nhật thông tin gắn với hộ.</p></div>
     <button class="nut nut-chinh an" type="button" id="nut-tao">+ Thêm nhân khẩu</button></div>
   <div class="luoi-tach">
     <section>
@@ -85,7 +85,7 @@ if (AUTH.batDauTrang('nhan-khau', 'HO_DAN_XEM', 'Dân cư / <b>Nhân khẩu</b>'
     const n = dangChon, khung = document.getElementById('chi-tiet');
     const cuTru = (n.lichSuCuTru || []).map(c => `<tr><td>${e(c.maHo)} · ${e(c.maCanHo)}</td><td>${e(TEN_QUAN_HE[c.quanHe])}</td><td>${ngay(c.tuNgay)}</td><td>${c.denNgay ? 'trước ' + ngay(c.denNgay) : 'nay'}</td></tr>`).join('');
     const bienDong = (n.bienDong || []).map(b => `<li>${ngay(b.ngayHieuLuc)} – <b>${e(TEN_BIEN_DONG[b.loai])}</b>${b.maHoCu ? ' từ ' + e(b.maHoCu) : ''}${b.maHoMoi && b.loai !== 'DOI_QUAN_HE' ? ' vào ' + e(b.maHoMoi) : ''}${b.quanHeMoi ? ' (' + e(TEN_QUAN_HE[b.quanHeMoi]) + ')' : ''} · ${e(b.lyDo)}</li>`).join('');
-    const ttv = (n.tamTruTamVang || []).map(t => `<li>${nhanTrangThai(t.loai)} ${ngay(t.tuNgay)} → ${t.denNgay ? 'trước ' + ngay(t.denNgay) : 'chưa xác định'} ${nhanTrangThai(t.trangThai)}</li>`).join('');
+    const ttv = (n.tamTruTamVang || []).map(t => `<li>${nhanTrangThai(t.loai)} ${ngay(t.tuNgay)} → ${t.denNgay ? 'hết ' + ngay(t.denNgay) : 'chưa xác định'} ${nhanTrangThai(t.trangThai)}</li>`).join('');
     const nhatKy = (n.nhatKy || []).slice(0, 6).map(k => `<li>${ngayGio(k.thoiGian)} – ${e(k.noiDung)}</li>`).join('');
     khung.innerHTML = `<h2>${e(n.hoTen)} ${nhanTrangThai(n.trangThaiCuTru)}</h2>
       <dl class="danh-sach-thong-tin">
@@ -138,7 +138,7 @@ if (AUTH.batDauTrang('nhan-khau', 'HO_DAN_XEM', 'Dân cư / <b>Nhân khẩu</b>'
   }
 
   function moTao() {
-    const hop = moHopThoai('Thêm nhân khẩu (GUI-10)', `
+    const hop = moHopThoai('Thêm nhân khẩu', `
       <form id="form-tao" novalidate><div class="loi-chung thong-bao loi an" role="alert"></div>
       <div class="luoi-2">
         <div class="truong"><label for="hoDanIdTao">Hộ <span class="bat-buoc">*</span></label>
@@ -181,7 +181,7 @@ if (AUTH.batDauTrang('nhan-khau', 'HO_DAN_XEM', 'Dân cư / <b>Nhân khẩu</b>'
     const n = dangChon;
     const hop = moHopThoai('Sửa hồ sơ ' + n.maNhanKhau, `
       <form id="form-sua" novalidate><div class="loi-chung thong-bao loi an" role="alert"></div>
-      <p class="chu-thich">Đổi hộ hoặc quan hệ dùng màn <a href="bien-dong.html?nhanKhauId=${n.id}">Biến động</a> để giữ lịch sử cư trú (AC-007C).</p>
+      <p class="chu-thich">Đổi hộ hoặc quan hệ dùng màn <a href="bien-dong.html?nhanKhauId=${n.id}">Biến động</a> để giữ lịch sử cư trú.</p>
       <div class="luoi-2">${truongHoSo(n)}</div>
       <div class="nhom-nut" style="justify-content:flex-end"><button type="button" class="nut nut-phu" data-dong>Hủy</button>
         <button type="submit" class="nut nut-chinh" id="nut-luu-sua">Lưu thay đổi</button></div></form>`);

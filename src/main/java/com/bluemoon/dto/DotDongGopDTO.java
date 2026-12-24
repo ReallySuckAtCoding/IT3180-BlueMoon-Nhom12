@@ -13,5 +13,5 @@ import java.time.LocalDate;
 public record DotDongGopDTO(Long id, String maDot, String ten, String mucDich, LocalDate tuNgay, LocalDate denNgay,
                             TrangThaiDotDongGop trangThai, String trangThaiHienThi, LocalDate ngayKetThucThucTe,
                             boolean laTuNguyen, boolean nhanDongGop, long soGiaoDich, long soHoThamGia,
-                            BigDecimal tongDaNhan, boolean duocXoa) {
+                            BigDecimal tongDaNhan, boolean duocXoa, BigDecimal mucTieu) {
 }

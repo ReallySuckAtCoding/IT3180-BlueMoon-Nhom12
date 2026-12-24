@@ -79,12 +79,12 @@ public class BienDongService {
                 if (req.quanHeMoi() == null) throw LoiNghiepVu.duLieuSai("quanHeMoi", "Chọn quan hệ với chủ hộ.");
                 if (dangMo.isPresent()) {
                     throw xungDot("Nhân khẩu đang cư trú ở hộ " + dangMo.get().getHoDan().getMaHo() + " từ "
-                            + dangMo.get().getTuNgay() + ". Ghi chuyển đi khỏi hộ đó trước khi chuyển đến hộ mới.");
+                            + DinhDang.ngay(dangMo.get().getTuNgay()) + ". Ghi chuyển đi khỏi hộ đó trước khi chuyển đến hộ mới.");
                 }
                 LocalDate ketThucCuoi = lichSu.stream().map(CuTru::getDenNgay).max(Comparator.naturalOrder()).orElse(null);
                 if (ketThucCuoi != null && d.isBefore(ketThucCuoi)) {
-                    throw xungDot("Ngày chuyển đến " + d + " chồng lên lịch sử cư trú đã có (đến " + ketThucCuoi
-                            + "). Chọn ngày từ " + ketThucCuoi + " trở đi.");
+                    throw xungDot("Ngày chuyển đến " + DinhDang.ngay(d) + " chồng lên lịch sử cư trú đã có (đến " + DinhDang.ngay(ketThucCuoi)
+                            + "). Chọn ngày từ " + DinhDang.ngay(ketThucCuoi) + " trở đi.");
                 }
                 HoDan h = hoDanRepository.findById(req.hoDanMoiId())
                         .orElseThrow(() -> LoiNghiepVu.duLieuSai("hoDanMoiId", "Hộ không tồn tại."));
@@ -92,7 +92,7 @@ public class BienDongService {
                     throw LoiNghiepVu.xungDotTruong("HO_DAN_DA_NGUNG", "hoDanMoiId", "Hộ " + h.getMaHo() + " đã ngừng hiệu lực.");
                 }
                 if (d.isBefore(h.getNgayBatDau())) {
-                    throw xungDot("Hộ " + h.getMaHo() + " bắt đầu từ " + h.getNgayBatDau() + ", không nhận chuyển đến trước ngày này.");
+                    throw xungDot("Hộ " + h.getMaHo() + " bắt đầu từ " + DinhDang.ngay(h.getNgayBatDau()) + ", không nhận chuyển đến trước ngày này.");
                 }
                 if (req.quanHeMoi() == QuanHeChuHo.CHU_HO) chanHaiChuHo(cuTruRepository, h, n.getId(), d);
                 moBanGhi(n, h, req.quanHeMoi(), d);
@@ -118,7 +118,7 @@ public class BienDongService {
         }
         b = bienDongRepository.save(b);
         nhatKyService.ghi(nguoiThucHienId, "GHI_BIEN_DONG", "NHAN_KHAU", n.getId(),
-                req.loai().getTen() + " " + n.getMaNhanKhau() + " từ " + d
+                req.loai().getTen() + " " + n.getMaNhanKhau() + " từ " + DinhDang.ngay(d)
                         + (b.getHoCu() != null ? ", hộ cũ " + b.getHoCu().getMaHo() : "")
                         + (b.getHoMoi() != null ? ", hộ mới " + b.getHoMoi().getMaHo() : "")
                         + (b.getQuanHeMoi() != null ? ", quan hệ " + b.getQuanHeMoi().getTen() : "")
@@ -129,7 +129,7 @@ public class BienDongService {
     private CuTru canBanGhiMo(Optional<CuTru> dangMo, LocalDate d, String thaoTac) {
         CuTru c = dangMo.orElseThrow(() -> xungDot("Nhân khẩu hiện không cư trú ở hộ nào nên không thể " + thaoTac + "."));
         if (!d.isAfter(c.getTuNgay())) {
-            throw xungDot("Ngày " + thaoTac + " phải sau ngày bắt đầu cư trú hiện tại (" + c.getTuNgay() + ") ở hộ "
+            throw xungDot("Ngày " + thaoTac + " phải sau ngày bắt đầu cư trú hiện tại (" + DinhDang.ngay(c.getTuNgay()) + ") ở hộ "
                     + c.getHoDan().getMaHo() + ".");
         }
         return c;
@@ -147,11 +147,11 @@ public class BienDongService {
     /** Chuyển đi khi còn tạm trú/tạm vắng kéo qua ngày D là mâu thuẫn: yêu cầu kết thúc bản ghi đó trước. */
     private void chanTamTruTamVangQuaNgay(NhanKhau n, LocalDate d) {
         tamTruRepository.findByNhanKhauIdOrderByTuNgayDesc(n.getId()).stream()
-                .filter(t -> t.getDenNgay() == null || t.getDenNgay().isAfter(d))
+                .filter(t -> t.getDenNgay() == null || !t.getDenNgay().isBefore(d)) // LG-21: ngày kết thúc tính cả ngày
                 .findFirst()
                 .ifPresent(t -> {
-                    throw xungDot("Nhân khẩu có " + t.getLoai().getTen().toLowerCase() + " từ " + t.getTuNgay()
-                            + (t.getDenNgay() == null ? " chưa kết thúc" : " đến " + t.getDenNgay())
+                    throw xungDot("Nhân khẩu có " + t.getLoai().getTen().toLowerCase() + " từ " + DinhDang.ngay(t.getTuNgay())
+                            + (t.getDenNgay() == null ? " chưa kết thúc" : " đến hết " + DinhDang.ngay(t.getDenNgay()))
                             + ". Kết thúc bản ghi đó trước khi ghi chuyển đi.");
                 });
     }
@@ -161,7 +161,7 @@ public class BienDongService {
         List<CuTru> ds = repo.cungQuanHeTuNgay(h.getId(), QuanHeChuHo.CHU_HO, nhanKhauId, tu);
         if (!ds.isEmpty()) {
             CuTru c = ds.get(0);
-            String tb = "Hộ " + h.getMaHo() + " đã có chủ hộ " + c.getNhanKhau().getHoTen() + " từ " + c.getTuNgay()
+            String tb = "Hộ " + h.getMaHo() + " đã có chủ hộ " + c.getNhanKhau().getHoTen() + " từ " + DinhDang.ngay(c.getTuNgay())
                     + ". Ghi đổi quan hệ của chủ hộ hiện tại trước.";
             throw new LoiNghiepVu(HttpStatus.CONFLICT, "QUAN_HE_XUNG_DOT", tb, Map.of("quanHeMoi", tb, "quanHe", tb));
         }

@@ -5,7 +5,7 @@
 <title>Tạm trú / tạm vắng – BlueMoon</title><link rel="stylesheet" href="css/layout.css"></head>
 <body>
 <main class="noi-dung">
-  <div class="tieu-de-trang"><div><h1>Tạm trú / tạm vắng</h1><p>GUI-13 · Khoảng [từ ngày, đến ngày) · BM-US-009</p></div>
+  <div class="tieu-de-trang"><div><h1>Tạm trú / tạm vắng</h1><p>Khai báo tạm trú, tạm vắng của nhân khẩu theo khoảng ngày.</p></div>
     <button class="nut nut-chinh an" type="button" id="nut-tao">+ Ghi tạm trú / tạm vắng</button></div>
   <form class="thanh-loc" id="form-loc">
     <div><label class="nhan-truong" for="tuKhoa">Tên, mã nhân khẩu hoặc mã hộ</label><input class="o-nhap" id="tuKhoa" name="tuKhoa"></div>
@@ -58,7 +58,7 @@ if (AUTH.batDauTrang('tam-tru', 'HO_DAN_XEM', 'Dân cư / <b>Tạm trú / tạm 
   async function moTao() {
     let ds = [];
     try { ds = (await goiApi('/nhan-khau?dangCuTru=true&size=100')).items; } catch (err) { toast(err.message, 'loi'); return; }
-    const hop = moHopThoai('Ghi tạm trú / tạm vắng (GUI-13)', `
+    const hop = moHopThoai('Ghi tạm trú / tạm vắng', `
       <form id="form-tao" novalidate><div class="loi-chung thong-bao loi an" role="alert"></div>
       <div class="luoi-2">
         <div class="truong"><label for="nhanKhauIdTao">Nhân khẩu <span class="bat-buoc">*</span></label>
@@ -70,8 +70,8 @@ if (AUTH.batDauTrang('tam-tru', 'HO_DAN_XEM', 'Dân cư / <b>Tạm trú / tạm 
           <div class="loi-truong" data-cho="loai"></div></div>
         <div class="truong"><label for="tuNgay">Từ ngày <span class="bat-buoc">*</span></label>
           <input class="o-nhap" type="date" id="tuNgay" name="tuNgay" value="${homNay()}"><div class="loi-truong" data-cho="tuNgay"></div></div>
-        <div class="truong"><label for="denNgay">Đến ngày (không gồm ngày này)</label>
-          <input class="o-nhap" type="date" id="denNgay" name="denNgay"><div class="goi-y">Để trống nếu chưa biết ngày kết thúc.</div>
+        <div class="truong"><label for="denNgay">Đến hết ngày (tính cả ngày này)</label>
+          <input class="o-nhap" type="date" id="denNgay" name="denNgay"><div class="goi-y">Để trống nếu chưa biết ngày kết thúc. Tạm vắng 1 ngày: chọn đến ngày = từ ngày.</div>
           <div class="loi-truong" data-cho="denNgay"></div></div>
         <div class="truong"><label for="diaChi">Địa chỉ <span class="bat-buoc">*</span></label>
           <input class="o-nhap" id="diaChi" name="diaChi" maxlength="255" placeholder="Tạm vắng: nơi đến · Tạm trú: nơi thường trú gốc">
@@ -87,7 +87,7 @@ if (AUTH.batDauTrang('tam-tru', 'HO_DAN_XEM', 'Dân cư / <b>Tạm trú / tạm 
       const d = duLieuForm(f), loi = {};
       if (!d.nhanKhauId) loi.nhanKhauId = 'Chọn nhân khẩu.';
       if (!d.tuNgay) loi.tuNgay = 'Nhập ngày bắt đầu.';
-      if (d.tuNgay && d.denNgay && d.denNgay <= d.tuNgay) loi.denNgay = 'Ngày kết thúc phải sau ngày bắt đầu.';
+      if (d.tuNgay && d.denNgay && d.denNgay < d.tuNgay) loi.denNgay = 'Ngày kết thúc không được trước ngày bắt đầu.';
       if (!d.diaChi.trim()) loi.diaChi = 'Nhập địa chỉ.';
       if (!d.lyDo.trim()) loi.lyDo = 'Nhập lý do.';
       if (Object.keys(loi).length) return hienLoiForm(f, { loiTruong: loi, message: '' });
@@ -107,7 +107,7 @@ if (AUTH.batDauTrang('tam-tru', 'HO_DAN_XEM', 'Dân cư / <b>Tạm trú / tạm 
     const hop = moHopThoai('Kết thúc ' + (t.loai === 'TAM_TRU' ? 'tạm trú' : 'tạm vắng'), `
       <form id="form-kt" novalidate><div class="loi-chung thong-bao loi an" role="alert"></div>
       <p>${e(t.hoTen)} · từ ${ngay(t.tuNgay)}. Bản ghi được giữ trong lịch sử, không bị xóa.</p>
-      <div class="truong"><label for="denNgayKt">Ngày kết thúc (ngày đầu tiên không còn hiệu lực) <span class="bat-buoc">*</span></label>
+      <div class="truong"><label for="denNgayKt">Ngày kết thúc (ngày cuối cùng còn hiệu lực) <span class="bat-buoc">*</span></label>
         <input class="o-nhap" type="date" id="denNgayKt" name="denNgay" value="${homNay()}"><div class="loi-truong" data-cho="denNgay"></div></div>
       <div class="nhom-nut" style="justify-content:flex-end"><button type="button" class="nut nut-phu" data-dong>Hủy</button>
         <button type="submit" class="nut nut-canh-bao" id="nut-kt">Kết thúc</button></div></form>`);
@@ -116,7 +116,7 @@ if (AUTH.batDauTrang('tam-tru', 'HO_DAN_XEM', 'Dân cư / <b>Tạm trú / tạm 
       ev.preventDefault();
       const d = duLieuForm(f);
       if (!d.denNgay) return hienLoiForm(f, { loiTruong: { denNgay: 'Nhập ngày kết thúc.' }, message: '' });
-      if (d.denNgay <= t.tuNgay) return hienLoiForm(f, { loiTruong: { denNgay: 'Ngày kết thúc phải sau ngày bắt đầu.' }, message: '' });
+      if (d.denNgay < t.tuNgay) return hienLoiForm(f, { loiTruong: { denNgay: 'Ngày kết thúc không được trước ngày bắt đầu.' }, message: '' });
       await dangXuLy(hop.querySelector('#nut-kt'), 'Đang lưu…', async () => {
         try { await goiApi(`/tam-tru-tam-vang/${t.id}/ket-thuc`, { method: 'PUT', body: d }); hop.dong(); toast('Đã kết thúc bản ghi.'); taiDanhSach(0); }
         catch (err) { hienLoiForm(f, err); }

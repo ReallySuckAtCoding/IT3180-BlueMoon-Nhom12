@@ -11,6 +11,8 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingRequestHeaderException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -60,6 +62,21 @@ public class XuLyLoiChung {
     public ResponseEntity<PhanHoiLoi> saiKieuThamSo(MethodArgumentTypeMismatchException e) {
         return ResponseEntity.badRequest().body(PhanHoiLoi.of("DU_LIEU_KHONG_HOP_LE",
                 "Tham số " + e.getName() + " không hợp lệ."));
+    }
+
+    /** LG-18 (Sprint 5): thiếu tham số bắt buộc trên URL → 400 kèm tên tham số, không còn rơi vào lỗi hệ thống 500. */
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<PhanHoiLoi> thieuThamSo(MissingServletRequestParameterException e) {
+        String ten = e.getParameterName();
+        return ResponseEntity.badRequest().body(PhanHoiLoi.of("THIEU_THAM_SO",
+                "Thiếu tham số bắt buộc: " + ten + ".", Map.of(ten, "Tham số này là bắt buộc.")));
+    }
+
+    /** LG-18: thiếu header bắt buộc (nếu API khai báo) → 400. */
+    @ExceptionHandler(MissingRequestHeaderException.class)
+    public ResponseEntity<PhanHoiLoi> thieuHeader(MissingRequestHeaderException e) {
+        return ResponseEntity.badRequest().body(PhanHoiLoi.of("THIEU_THAM_SO",
+                "Thiếu thông tin bắt buộc trong yêu cầu: " + e.getHeaderName() + "."));
     }
 
     @ExceptionHandler(AccessDeniedException.class)

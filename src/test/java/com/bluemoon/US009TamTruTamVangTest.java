@@ -48,8 +48,10 @@ class US009TamTruTamVangTest extends KiemThuCoSo {
                 .andExpect(jsonPath("$.ma_loi").value("KHOANG_CU_TRU_XUNG_DOT"));
         // Trước ngày ghi nhận vào hộ: không thuộc hộ nào
         goi(POST("/api/v1/tam-tru-tam-vang"), t, ttv(nk, "TAM_VANG", "2025-12-01", "2025-12-20")).andExpect(status().isBadRequest());
-        // Liền kề [08-01, …) không chồng
-        goi(POST("/api/v1/tam-tru-tam-vang"), t, ttv(nk, "TAM_VANG", "2026-08-01", "2026-09-01")).andExpect(status().isCreated());
+        // Sprint 5 (LG-21): khoảng [từ, đến] tính cả ngày kết thúc → 08-01 vẫn thuộc bản ghi trước, chồng nhau
+        goi(POST("/api/v1/tam-tru-tam-vang"), t, ttv(nk, "TAM_VANG", "2026-08-01", "2026-09-01")).andExpect(status().isConflict());
+        // Liền kề từ 08-02 không chồng
+        goi(POST("/api/v1/tam-tru-tam-vang"), t, ttv(nk, "TAM_VANG", "2026-08-02", "2026-09-01")).andExpect(status().isCreated());
         assertThat(tamTruRepo.count()).isEqualTo(2);
     }
 

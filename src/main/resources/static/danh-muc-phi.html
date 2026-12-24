@@ -5,11 +5,11 @@
 <title>Biểu phí bắt buộc – BlueMoon</title><link rel="stylesheet" href="css/layout.css"></head>
 <body>
 <main class="noi-dung">
-  <div class="tieu-de-trang"><div><h1>Biểu phí bắt buộc</h1><p>MH-01 Cài đặt biểu phí · BM-US-011</p></div>
+  <div class="tieu-de-trang"><div><h1>Biểu phí bắt buộc</h1><p>Đơn giá các khoản phí bắt buộc và ngày bắt đầu áp dụng.</p></div>
     <button class="nut nut-chinh an" type="button" id="nut-tao">+ Thêm mức giá mới</button></div>
   <div class="hang-so-lieu" id="the-loai-phi"></div>
   <div class="thong-bao" style="margin:12px 0">Mỗi lần đổi giá là một <b>phiên bản mới</b> áp dụng từ tháng được chọn. Phiên bản đã lưu chỉ xem, không sửa giá,
-    nên số tiền của các kỳ trước không đổi (AC-011C). Tính theo tháng tròn: hiệu lực bắt đầu từ ngày 1 của tháng (QD-08, chờ nhóm chốt).</div>
+    nên số tiền của các kỳ trước không đổi. Tính theo tháng tròn: hiệu lực bắt đầu từ ngày 1 của tháng.</div>
   <form class="thanh-loc" id="form-loc">
     <div><label class="nhan-truong" for="loaiPhiId">Loại phí</label><select class="o-nhap" id="loaiPhiId" name="loaiPhiId"><option value="">Tất cả</option></select></div>
     <button class="nut nut-chinh" type="submit">Lọc</button>
@@ -51,7 +51,7 @@ if (AUTH.batDauTrang('danh-muc-phi', 'KHOAN_THU_XEM', 'Thu phí / <b>Biểu phí
 
   function moTao() {
     const d0 = new Date(); const thangSau = `${d0.getMonth() === 11 ? d0.getFullYear() + 1 : d0.getFullYear()}-${String((d0.getMonth() + 1) % 12 + 1).padStart(2, '0')}`;
-    const hop = moHopThoai('Thêm mức giá mới (MH-01)', `
+    const hop = moHopThoai('Thêm mức giá mới', `
       <form id="form-tao" novalidate><div class="loi-chung thong-bao loi an" role="alert"></div>
       <div class="luoi-2">
         <div class="truong"><label for="loaiTao">Loại phí <span class="bat-buoc">*</span></label>

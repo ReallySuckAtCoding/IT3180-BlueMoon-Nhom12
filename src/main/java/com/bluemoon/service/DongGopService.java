@@ -61,7 +61,7 @@ public class DongGopService {
             throw LoiNghiepVu.xungDot("DOT_DA_KET_THUC", "Đợt vận động này đã kết thúc, hệ thống ngừng tiếp nhận đóng góp bổ sung.");
         }
         if (homNay.isBefore(d.getTuNgay())) {
-            throw LoiNghiepVu.xungDot("DOT_CHUA_BAT_DAU", "Đợt vận động bắt đầu từ " + d.getTuNgay() + ", chưa nhận đóng góp.");
+            throw LoiNghiepVu.xungDot("DOT_CHUA_BAT_DAU", "Đợt vận động bắt đầu từ " + DinhDang.ngay(d.getTuNgay()) + ", chưa nhận đóng góp.");
         }
         BigDecimal soTien = req.soTien();
         if (soTien.signum() <= 0 || soTien.stripTrailingZeros().scale() > 0) {

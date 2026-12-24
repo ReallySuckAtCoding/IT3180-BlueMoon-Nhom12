@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 
-/** Khoảng [tuNgay, denNgay); denNgay trống = chưa xác định ngày kết thúc (AC-009A). */
+/** Khoảng đóng [tuNgay, denNgay] – tính cả ngày cuối (Sprint 5, LG-21); denNgay trống = chưa xác định ngày kết thúc (AC-009A). */
 public record TamTruTamVangRequest(
         @NotNull(message = "Chọn nhân khẩu.") Long nhanKhauId,
         @NotNull(message = "Chọn loại tạm trú hoặc tạm vắng.") LoaiTamTruTamVang loai,

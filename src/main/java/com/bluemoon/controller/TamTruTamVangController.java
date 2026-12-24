@@ -38,7 +38,7 @@ public class TamTruTamVangController {
         return service.danhSach(loai, nhanKhauId, tuKhoa, hieuLucNgay, page, size);
     }
 
-    @Operation(summary = "Ghi tạm trú/tạm vắng [tuNgay, denNgay) (AC-009A/B)")
+    @Operation(summary = "Ghi tạm trú/tạm vắng [tuNgay, denNgay] – tính cả ngày cuối (AC-009A/B, LG-21)")
     @PreAuthorize("hasAuthority('HO_DAN_SUA')")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)

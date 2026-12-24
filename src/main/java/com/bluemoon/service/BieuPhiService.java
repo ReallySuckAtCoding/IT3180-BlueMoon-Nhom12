@@ -76,11 +76,11 @@ public class BieuPhiService {
                 .orElseThrow(() -> LoiNghiepVu.duLieuSai("loaiPhiId", "Vui lòng chọn loại phí cần cấu hình."));
         LocalDate tu = req.tuNgay(), den = req.denNgay();
         if (tu.getDayOfMonth() != 1) {
-            throw LoiNghiepVu.duLieuSai("tuNgay", "Ngày bắt đầu hiệu lực phải là ngày 1 của tháng (tính phí theo tháng tròn, QD-08).");
+            throw LoiNghiepVu.duLieuSai("tuNgay", "Ngày bắt đầu hiệu lực phải là ngày 1 của tháng (tính phí theo tháng tròn).");
         }
         LocalDate dauThangNay = LocalDate.now().withDayOfMonth(1);
         if (tu.isBefore(dauThangNay)) {
-            throw LoiNghiepVu.duLieuSai("tuNgay", "Không tạo biểu phí cho tháng đã qua; giá của kỳ cũ được giữ nguyên (AC-011C).");
+            throw LoiNghiepVu.duLieuSai("tuNgay", "Không tạo biểu phí cho tháng đã qua; giá của kỳ cũ được giữ nguyên.");
         }
         if (den != null && !den.isAfter(tu)) {
             throw LoiNghiepVu.duLieuSai("denNgay", "Ngày kết thúc phải sau ngày bắt đầu hiệu lực.");
@@ -98,8 +98,8 @@ public class BieuPhiService {
                 dongLai = v;
                 continue;
             }
-            String tb = "Khoảng thời gian hiệu lực bị xung đột với biểu phí hiện có (" + v.getTuNgay() + " – "
-                    + (v.getDenNgay() == null ? "không thời hạn" : "trước " + v.getDenNgay()) + ", đơn giá "
+            String tb = "Khoảng thời gian hiệu lực bị xung đột với biểu phí hiện có (" + DinhDang.ngay(v.getTuNgay()) + " – "
+                    + (v.getDenNgay() == null ? "không thời hạn" : "trước " + DinhDang.ngay(v.getDenNgay())) + ", đơn giá "
                     + v.getDonGia().stripTrailingZeros().toPlainString() + ").";
             throw new LoiNghiepVu(HttpStatus.CONFLICT, MA_CHONG, tb, Map.of("tuNgay", tb));
         }
@@ -116,9 +116,9 @@ public class BieuPhiService {
         b = bieuPhiRepository.save(b);
         nhatKyService.ghi(nguoiThucHienId, "THEM_BIEU_PHI", "BIEU_PHI", b.getId(),
                 "Thêm biểu phí " + loai.getTen() + " " + b.getDonGia().stripTrailingZeros().toPlainString()
-                        + " đ (" + loai.getCachTinh().getTen() + ") từ " + tu + (den == null ? "" : " đến trước " + den)
-                        + (dongLai == null ? "" : "; phiên bản trước (từ " + dongLai.getTuNgay() + ", đơn giá "
-                        + dongLai.getDonGia().stripTrailingZeros().toPlainString() + ") kết thúc tại " + tu));
+                        + " đ (" + loai.getCachTinh().getTen() + ") từ " + DinhDang.ngay(tu) + (den == null ? "" : " đến trước " + DinhDang.ngay(den))
+                        + (dongLai == null ? "" : "; phiên bản trước (từ " + DinhDang.ngay(dongLai.getTuNgay()) + ", đơn giá "
+                        + dongLai.getDonGia().stripTrailingZeros().toPlainString() + ") kết thúc tại " + DinhDang.ngay(tu)));
         return BieuPhiDTO.tu(b, LocalDate.now());
     }
 
@@ -128,7 +128,7 @@ public class BieuPhiService {
         LoaiPhi loai = loaiPhiRepository.findById(loaiPhiId).orElseThrow(() -> LoiNghiepVu.khongTimThay("loại phí"));
         LocalDate d = ngay == null ? LocalDate.now() : ngay;
         BieuPhi b = apDung(loaiPhiId, d).orElseThrow(() -> new LoiNghiepVu(HttpStatus.NOT_FOUND, "CHUA_CO_BIEU_PHI",
-                "Chưa có biểu phí " + loai.getTen() + " hiệu lực tại " + d + "."));
+                "Chưa có biểu phí " + loai.getTen() + " hiệu lực tại " + DinhDang.ngay(d) + "."));
         BigDecimal soTien;
         String congThuc;
         if (loai.getCachTinh() == CachTinhPhi.THEO_M2) {

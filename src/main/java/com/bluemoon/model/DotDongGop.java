@@ -40,4 +40,8 @@ public class DotDongGop extends BaseEntity {
 
     @Column(name = "nguoi_tao_id")
     private Long nguoiTaoId;
+
+    /** Sprint 5 (MH-10): mục tiêu tiền của đợt, không bắt buộc. Chỉ để so sánh tiến độ, không sinh nợ cho hộ nào. */
+    @Column(name = "muc_tieu", precision = 14, scale = 0)
+    private java.math.BigDecimal mucTieu;
 }
