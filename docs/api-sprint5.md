@@ -11,7 +11,7 @@ Ngày trong `thong_bao` luôn dạng **dd/MM/yyyy** (LG-12); tham số ngày tr�
 | POST | `/thong-bao-ung-dung/{id}/da-doc` | như trên | Đánh dấu đã đọc cho người đang đăng nhập (gọi lại không lỗi). |
 | POST | `/thong-bao-ung-dung/da-doc-tat-ca` | như trên | Đánh dấu tất cả đã đọc. |
 | GET | `/thong-ke/dong-gop/mh10?dotId=&tuNgay=&denNgay=&toaNha=&tang=` | KHOAN_THU_XEM | MH-10 mở rộng: `tongMucTieu`, `tongThucNhan`, `phanTramHoanThanh`, `theoDot[]`, `kieuBieuDo` (`THEO_NGAY` khi chọn đợt, `SO_SANH_DOT` khi không), `theoNgay[]` (kèm `luyKe`), `hoThamGia[]`, `hoChuaDongGop[]` (mỗi hộ có `ghiChu` "Không phải nợ – đóng góp là tự nguyện"), `rong`, `thongBaoRong`, `danhSachToaNha`, `danhSachTang` (theo tòa đang chọn). |
-| GET | `/thong-ke/dong-gop/ho/{hoDanId}?dotId=` | KHOAN_THU_XEM | Chi tiết giao dịch đóng góp của một hộ, kèm `soPhieu` để in lại biên nhận (`phieu-thu.html?soPhieu=`). |
+| GET | `/thong-ke/dong-gop/ho/{hoDanId}?dotId=` | KHOAN_THU_XEM | Chi tiết giao dịch đóng góp của một hộ, kèm `soPhieu` để in lại biên nhận (`phieu-thu.html?so=`). |
 | GET | `/nhat-ky-kiem-toan?loai=&doiTuong=&ketQua=&tenDangNhap=&tuNgay=&denNgay=&page=&size=` | QUAN_TRI | Nhật ký kiểm toán, mới nhất trước. Không có POST/PUT/DELETE (PUT → 405). |
 
 ## 2. API thay đổi
@@ -30,6 +30,7 @@ Ngày trong `thong_bao` luôn dạng **dd/MM/yyyy** (LG-12); tham số ngày tr�
 | POST `/ky-thu/{thang}/du-thao`, `/phat-hanh` | LG-22: một căn một bảng kê mỗi kỳ; căn có ≥ 2 hộ tại ngày 1 → cả hai vào `hoLoi`/`hoBiChan` | – |
 | POST `/thu-phi`, `/dong-gop` | Ghi nhật ký `GHI_NHAN_THU_PHI` / `GHI_NHAN_DONG_GOP` kèm số phiếu | không đổi |
 | GET `/trang-chu/tong-quan` | Thêm `taiChinh` (chỉ khi có KHOAN_THU_XEM hoặc Quản trị): `kyHienTai`, `laThangHienTai`, `phaiThu`, `daThu`, `conThieu`, `tyLeDaThu`, `soHoQuaHan` (mọi kỳ), `tienQuaHan`, `dotDangMo[]`, `ghiChu`. `soCanHoTrong` tính theo hộ cư trú hôm nay. | – |
+| POST `/auth/dang-nhap` | Sai 5 lần liên tiếp cùng một tên đăng nhập → chặn 5 phút, kể cả khi nhập đúng | 429 `DANG_NHAP_SAI_QUA_NHIEU` |
 | Mọi API ghi bị từ chối quyền | Ghi `TRUY_CAP_BI_TU_CHOI` vào nhật ký; phản hồi giữ nguyên 403 `KHONG_CO_QUYEN` | 403 |
 
 ## 3. Cấu hình

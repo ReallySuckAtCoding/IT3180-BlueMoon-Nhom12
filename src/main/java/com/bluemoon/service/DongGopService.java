@@ -20,6 +20,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -48,7 +49,9 @@ public class DongGopService {
     private final PhieuThuService phieuThuService;
     private final NhatKyService nhatKyService;
 
-    @Transactional
+    // READ_COMMITTED: sau khi chờ khóa phải đọc được giao dịch vừa ghi của yêu cầu trùng mã thao tác
+    // (mức REPEATABLE READ mặc định của MySQL đọc theo ảnh chụp cũ nên không thấy).
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public ThuPhiService.KetQua ghiNhan(DongGopRequest req, Long nguoiThuId) {
         Optional<ThuPhiService.KetQua> cu = ketQuaCu(req);
         if (cu.isPresent()) return cu.get();

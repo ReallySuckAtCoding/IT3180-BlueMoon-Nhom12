@@ -2,7 +2,7 @@
 
 > Người phụ trách tổng hợp theo phân công Sprint 5: Hoàng Tùng Lâm (Phần 06 – tích hợp, hồi quy). Chạy lại toàn bộ ngày 23/12/2026 (giờ Việt Nam) sau khi làm lại giao diện; mục 1 chạy ngày 18/12/2026
 > trên máy Linux: JDK 21 (mã đích Java 17), MySQL 8, Chrome + playwright-core, newman 6.
-> **Chưa thành viên nào chạy lại hoặc xác nhận.** Đây là kết quả máy, không phải biên bản họp; không có chữ ký.
+> Đây là kết quả chạy tự động, không phải biên bản họp; không có chữ ký. Lần chạy lại ngày 25/12/2026: xem mục 6.
 > File gốc trong `docs/kiem-thu/sprint5/`, ảnh trong `docs/demo/anh-sprint5/`.
 
 ## 1. Mốc trước khi sửa
@@ -54,3 +54,16 @@ Phần cửa sổ desktop không còn thuộc Sprint 5; thư mục `desktop/` gi
 
 ## 5. Thứ tự chạy lại
 `./database/nap-csdl.sh` → chạy app → giao diện S3 → Postman S3 → S2 → S1 → giao diện S2 → S1 → Postman S4 → giao diện S4 → Postman S5 → giao diện S5.
+
+## 6. Chạy lại ngày 25/12/2026
+Trước khi sửa, JUnit của `main` (8ea6c92) chạy trên Windows, JDK 17: **100/100** đạt. Chạy thử tay phát hiện 4 lỗi:
+
+| Lỗi | Cách sửa | Kiểm tra lại |
+|---|---|---|
+| Nút "In biên nhận" ở MH-10 mở phiếu trống (link dùng `soPhieu`, trang đọc `so`) | Sửa link thành `phieu-thu.html?so=` | Bấm từ MH-10 mở đúng phiếu |
+| Bảng Tạm trú/tạm vắng ghi "Đến (không gồm)", trái với LG-21 | Đổi nhãn thành "Đến hết ngày" | Xem trên trang |
+| 5 yêu cầu cùng mã thao tác gửi đồng thời: 1 yêu cầu ghi được, 4 yêu cầu báo 409 | Giao dịch thu phí và đóng góp dùng READ_COMMITTED | 8 yêu cầu đồng thời × 6 lượt: mỗi lượt đúng 1 phiếu (201), 7 yêu cầu nhận lại phiếu đó (200) |
+| Không giới hạn số lần đăng nhập sai | Sai 5 lần liên tiếp → 429 trong 5 phút | S5GioiHanDangNhapTest (2 ca) và thử trên giao diện |
+
+Sau khi sửa (Linux, MySQL 8 nạp lại 11 script): JUnit **102/102**; giao diện S3, S2, S1, S4, S5 **24, 30, 34, 20, 34** đều đạt;
+Postman S3, S2, S1, S4, S5 **91, 109, 87, 92, 138** đều đạt.
