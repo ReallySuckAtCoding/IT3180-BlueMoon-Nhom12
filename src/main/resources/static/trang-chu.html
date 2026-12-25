@@ -51,6 +51,7 @@
       document.getElementById('so-lieu').innerHTML = o.length
         ? o.map(([nhan, so]) => `<div class="o-so-lieu"><div class="so">${e(so)}</div><div class="nhan">${e(nhan)}</div></div>`).join('')
         : '<div class="o-so-lieu"><div class="nhan">Bạn chưa được giao quyền xem số liệu nghiệp vụ.</div></div>';
+      document.getElementById('so-lieu').classList.toggle('an', !o.length && !!t.taiChinh);
       const tc = t.taiChinh;
       if (tc) {
         document.getElementById('the-tai-chinh').classList.remove('an');
